@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hookes0215-eng.github.io/sitemap.xml
