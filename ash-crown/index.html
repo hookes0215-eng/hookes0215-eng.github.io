@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if(location.host!=='ash-crown-mmo.onrender.com'&&!window.__mmoUrl){window.__mmoUrl='wss://ash-crown-mmo.onrender.com/ws';}</script>
-<title>애쉬 크라운 · ASH CROWN v3.2</title>
+<title>애쉬 크라운 · ASH CROWN v3.3</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc4;font-family:"Noto Sans CJK KR","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none}
@@ -78,8 +78,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc
 @keyframes tst{0%{opacity:0;transform:scale(1.3)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 #bossBanner{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:22px;color:#ff5a3a;text-shadow:0 0 12px #000,0 0 4px #a00;pointer-events:none;display:none;letter-spacing:2px;background:linear-gradient(90deg,transparent,rgba(60,0,0,.7),transparent);padding:6px}
 /* modal */
-#modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center}
-#modal.show{display:flex}
+#modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:20}
+#modal.show{display:flex;z-index:20}
 #mbox{width:820px;height:370px;display:flex;flex-direction:column;padding:0}
 #mtabs{display:flex;gap:2px;padding:4px 4px 0;border-bottom:1px solid #6a5032;align-items:flex-end}
 .tab{padding:5px 12px;font-size:11px;font-weight:700;border:1px solid #5a4028;border-bottom:none;background:#1a120c;color:#a8987a;border-radius:3px 3px 0 0;cursor:pointer}
@@ -123,8 +123,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc
 .stat{display:flex;align-items:center;justify-content:space-between;font-size:11px;padding:3px 6px;border:1px solid #3a2a1e;background:rgba(0,0,0,.35);border-radius:3px}
 .seg{display:flex;gap:2px}.seg .btn{padding:3px 8px;font-size:10px}.seg .btn.on{border-color:#ffd36a;color:#ffe08a;background:linear-gradient(#5a3a1a,#2a1a0a)}
 /* reveal */
-#reveal{position:absolute;inset:0;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:5}
-#reveal.show{display:flex}
+#reveal{position:absolute;inset:0;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:21}
+#reveal.show{display:flex;z-index:21}
 #revCards{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:720px}
 .rv{width:60px;height:96px;position:relative;perspective:400px}
 .rv .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
@@ -570,7 +570,7 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 </style>
 </head>
 <body>
-<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.2</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
+<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.3</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
 <script>
@@ -2778,9 +2778,17 @@ function spawnMob(anywhere) {
   const hp = Math.round(3 * (20 + 6 * lv) * Math.pow(1.035, lv) * 1.75); // v1.7 monster buff
   R.mobs.push({ def, mfilter: def.filter, name: def.name, shape: def.shape, col: def.col, col2: def.col2, lv, x, y, hp, maxHp: hp, atk: (9 + lv * 2.6) * 1.5, def: lv * 0.65 + 1, face: 1, walk: 0, atkT: -1, atkCd: rand(0.5, 1.5), aggro: false, wander: null, hit: 0, stun: 0, poison: 0, poisonDmg: 0, ranged: def.ranged, range: def.ranged ? 200 : 34, spd: (def.shape === 'wolf' || def.shape === 'lizard' ? 85 : 60) * 0.68, spawnT: 0.6, uid: R.uid++ });
 }
+// v3.3 패치2: 월드 보스(V32 모듈)가 해당 존을 점유 중인지 — 모듈 스코프 밖에서도 안전하게 확인
+function wbOccupies(zi) {
+  try { if (window.V32 && V32.WB && V32.WB.active && V32.WB.zone === zi) return true; } catch (e) { }
+  try { if (typeof WB !== 'undefined' && WB && WB.active && WB.zone === zi) return true; } catch (e) { }
+  return false;
+}
 function summonBoss() {
   const z = zoneData(); if (z.town || R.boss) return false;
   const zi = S.zone; if (S.gauge[zi] < 100) return false;
+  // v3.3 패치2: 월드 보스가 같은 존에 활성인 동안에는 필드 보스를 소환하지 않는다 (중복 출현 방지)
+  if (wbOccupies(zi)) return false;
   S.gauge[zi] = 0;
   const lv = z.maxLv > 90 ? Math.max(z.minLv + 5, S.lv + 3) : z.maxLv + 1;
   const hp = Math.round(3 * (20 + 6 * lv) * Math.pow(1.035, lv) * 18 * 1.8); // v1.7 boss +80%
@@ -3615,7 +3623,7 @@ const UI = (() => {
   function showTitle() {
     const has = loadSave();
     { const bb = document.getElementById('bossBanner'); if (bb) bb.style.display = 'none'; }  // v3.1: body 직속 배너는 타이틀 복귀 시 숨김
-    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.2</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
+    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.3</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
     root.appendChild(t);
     const box = $('#classes', t);
     CLASS_ORDER.forEach((id) => {
@@ -5666,6 +5674,8 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
   }
   function spawnHere(zi) {
     if (S.zone !== zi || R.boss || !document.getElementById('hud')) return;
+    // v3.3 패치2: 월드 보스가 이 존에 있으면 필드 보스는 출현하지 않는다
+    if (wbOccupies(zi)) return;
     S.gauge[zi] = 100; if (!summonBoss()) return; const b = R.boss;
     const a = Math.random() * TAU; b.x = clamp(P.x + Math.cos(a) * 420, 120, W - 120); b.y = clamp(P.y + Math.sin(a) * 420, 120, W - 120); b.fieldBoss = true; stat.fbSpawns++;
   }
@@ -5674,13 +5684,23 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     ZONES.forEach((z, i) => {
       if (z.dungeon) return;  // v3.1 던전 지역은 필드 보스 알림/스폰 제외
       const st = S.fb[i]; if (!st) return;
+      // v3.3 패치2: 월드 보스 활성 존은 필드 보스 타이머를 동결하고 알림/소환을 모두 막는다 (중복 출현 방지)
+      const wbHere = wbOccupies(i);
+      if (wbHere) {
+        if (!st._wbPaused) { st._wbPaused = true; st._wbPauseAt = now; }
+        if (st._wbPauseAt) { const held = now - st._wbPauseAt; st.next = st.next + held; st._wbPauseAt = now; }
+        return;
+      }
+      if (st._wbPaused) { st._wbPaused = false; st._wbPauseAt = 0; }
       if (!st.alive && now >= st.next) { st.alive = true; if (document.getElementById('hud')) { announce(`⚔ [필드 보스 출현] <b>${z.name}</b>에 <b class="bn">${z.boss.name}</b>${josa(z.boss.name, '이', '가')} 출현했습니다!`, i === S.zone ? 'here' : ''); if (i === S.zone || S.lv >= z.minLv) Audio2.play(i === S.zone ? 'boss' : 'rare'); log(`<b class="r">⚔ [필드 보스 출현] ${z.name} · ${z.boss.name}</b>`); } }
       if (st.alive && i === S.zone && !R.boss) spawnHere(i);
     });
   }
   setInterval(fbTick, 250);
   const _kill = killMob; killMob = function (m) {
-    const wasBoss = m.boss && S.zone >= 0; const zi = S.zone; const r = _kill.apply(this, arguments);
+    // v3.3 패치2: 서버 월드 보스 몹(wb:1)은 필드 보스 처치 처리에서 완전히 제외
+    if (m && m.wb) { const r0 = _kill.apply(this, arguments); return r0; }
+    const wasBoss = m.boss && !m.wb && S.zone >= 0; const zi = S.zone; const r = _kill.apply(this, arguments);
     if (wasBoss && S.fb && S.fb[zi]) { const z = ZONES[zi]; S.fb[zi] = { alive: false, next: Date.now() + (90 + Math.random() * 90) * 1000 }; stat.fbKills++;
       const bonus = Math.round(500 * (ZONE_ORDER.indexOf(zi) + 1)); S.crown += bonus;
       announce(`🏆 [필드 보스 처치] <b>${z.boss.name}</b> 토벌 완료! 기여도 보상 획득! <span class="y">+${fmt(bonus)} 골드</span> · 다음 출현 ${mmss(S.fb[zi].next - Date.now())}`, 'win'); save(); }
@@ -6642,6 +6662,9 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
 #v32wb .go{pointer-events:auto;margin-left:auto;padding:1px 8px!important;font-size:9px!important;font-weight:900;border-radius:9px!important;height:17px!important;min-height:0!important;background:linear-gradient(180deg,#7a2a12,#3a1206)!important;border:1px solid #ff9a6a!important;color:#ffe0c0!important}
 #v32wb.live{border-color:#ff5a3a;box-shadow:inset 0 0 12px rgba(255,60,20,.25),0 0 8px rgba(255,80,40,.35)}
 #v32wb.dead .bar i{background:#4a4a4a}
+#v32wb.wb-hidden{display:none!important}
+/* [v3.3 패치2] 월드 보스 패널 구분: 이름 강조 */
+#v32wb.live .nm{color:#ffd36a}
 #onPill.wake{color:#a8760a;background:#fff6d8!important}
 #v30hud #v32pty{flex:1 1 100%;text-align:center;font-size:10px;font-weight:900;padding:2px 6px;border-radius:12px;background:#fff4d8!important;color:#a86a10;white-space:nowrap;display:none}
 #v30hud #v32pty.on{display:block}
@@ -6872,33 +6895,50 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
   function wbZoneMin() { try { return ZONES[WB.zone] ? ZONES[WB.zone].minLv : 1; } catch (e) { return 1; } }
 
   function removeWBMob(burst) {
-    if (!wbMob) return;
     try {
-      const i = R.mobs.indexOf(wbMob);
-      if (i >= 0) R.mobs.splice(i, 1);
-      if (burst) {
-        addFx({ type: 'burst', x: wbMob.x, y: wbMob.y, col: '#ff6a3a', life: 1.1, r: 110 });
-        addFx({ type: 'ring', x: wbMob.x, y: wbMob.y, col: '#ffd36a', life: 0.8, r: 120 });
+      if (R.mobs) {
+        for (let i = R.mobs.length - 1; i >= 0; i--) {
+          const mm = R.mobs[i];
+          if (mm && mm.wb) {
+            if (burst) { addFx({ type: 'burst', x: mm.x, y: mm.y, col: '#ff6a3a', life: 1.1, r: 110 }); addFx({ type: 'ring', x: mm.x, y: mm.y, col: '#ffd36a', life: 0.8, r: 120 }); }
+            R.mobs.splice(i, 1);
+          }
+        }
       }
     } catch (e) { }
     wbMob = null;
+    try { if (typeof wbForceT !== 'undefined') wbForceT = 0; } catch (e) { }
   }
 
   function ensureWBMob() {
     if (!hasS() || !WB.active || S.zone !== WB.zone || P.dead > 0) { removeWBMob(false); return; }
     try {
+      // v3.3 패치2: R.mobs 안의 wb:1 몹은 항상 1마리만 유지 (참조가 어긋나도 정리)
+      if (R.mobs) {
+        let kept = null;
+        for (let i = R.mobs.length - 1; i >= 0; i--) {
+          const mm = R.mobs[i];
+          if (mm && mm.wb) {
+            if (!kept) { kept = mm; } else { R.mobs.splice(i, 1); }
+          }
+        }
+        if (kept) { wbMob = kept; }
+      }
       if (wbMob && R.mobs.indexOf(wbMob) >= 0) {
-        wbMob.name = WB.name; wbMob.lv = WB.lv; wbMob.maxHp = WB.maxHp;
+        wbMob.name = '🌍 월드 보스 · ' + WB.name; wbMob.title = WB.name; wbMob.lv = WB.lv; wbMob.maxHp = WB.maxHp;
+        wbMob.shape = WB.shape || 'goblin'; wbMob.col = WB.col || '#7aa03a'; wbMob.col2 = WB.col2 || '#8a2a1a';
+        wbMob.scale = 2.9; wbMob.wb = 1; wbMob.boss = true; wbMob.wbAura = 1;
         const now = performance.now();
         if (now - wbForceT > 2000 || WB.hp < wbMob.hp) { wbMob.hp = Math.max(1, WB.hp); wbForceT = now; }
         return;
       }
+      wbMob = null;
       const spawnX = W / 2 + (Math.random() < 0.5 ? -1 : 1) * 170;
       const spawnY = W / 2 - 150;
       wbMob = {
-        def: { lvOff: 0 }, wb: 1, boss: true,
-        name: WB.name, shape: WB.shape || 'goblin', col: WB.col || '#7aa03a', col2: WB.col2 || '#8a2a1a',
-        scale: 2.5, lv: WB.lv, x: spawnX, y: spawnY, hp: Math.max(1, WB.hp), maxHp: WB.maxHp,
+        def: { lvOff: 0 }, wb: 1, boss: true, wbAura: 1,
+        name: '🌍 월드 보스 · ' + WB.name, title: WB.name, shape: WB.shape || 'goblin', col: WB.col || '#7aa03a', col2: WB.col2 || '#8a2a1a',
+        scale: 2.9, lv: WB.lv, x: spawnX, y: spawnY, hp: Math.max(1, WB.hp), maxHp: WB.maxHp,
         atk: (9 + WB.lv * 2.6) * 1.55, def: WB.lv * 0.9, face: 1, walk: 0, atkT: -1, atkCd: 1.6,
         aggro: true, wander: null, hit: 0, stun: 0, poison: 0, poisonDmg: 0, ranged: false, range: 58,
         spd: 58 * 0.68, slamCd: 5, spawnT: 0.9, uid: R.uid++,
@@ -6998,10 +7038,41 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     el._t = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
+  // v3.3 패치1: 메뉴/모달/소환결과/프로필/클라우드/타이틀이 떠 있는 동안 월드 보스 패널을 숨긴다
+  // 오버레이가 실제로 화면에 떠 있는지 (position:fixed 요소는 offsetParent가 null이므로 rect로 판정)
+  function wbOverlayOpen(sel) {
+    const el = document.querySelector(sel);
+    if (!el) return false;
+    try { if (el.style.display === 'none') return false; } catch (e) { }
+    try { return el.getClientRects().length > 0; } catch (e) { return false; }
+  }
+  function isWBPanelHidden() {
+    try {
+      if (document.querySelector('#modal.show')) return true;
+      if (document.querySelector('#reveal.show')) return true;
+      if (document.querySelector('#v32cloud.show')) return true;
+      if (document.querySelector('#v32prof.show')) return true;
+      if (wbOverlayOpen('#pvModal')) return true;
+      if (wbOverlayOpen('#v32cloud')) return true;
+      if (wbOverlayOpen('#v32prof')) return true;
+      if (wbOverlayOpen('#title')) return true;
+      if (wbOverlayOpen('#charSel')) return true;
+      return false;
+    } catch (e) { return false; }
+  }
+
   function paintWB() {
     const el = $('#v32wb'); if (!el) return;
     const live = WB.active && hasS() && S.zone === WB.zone;
     const here = WB.active;
+    const hidden = isWBPanelHidden();
+    el.classList.toggle('wb-hidden', hidden);
+    if (hidden) {
+      el.style.display = 'none';
+      el.classList.toggle('live', live);
+      el.classList.toggle('dead', !WB.active);
+      return;
+    }
     el.style.display = here || (WB.nextAt && hasS()) ? 'block' : 'none';
     el.classList.toggle('live', live);
     el.classList.toggle('dead', !WB.active);
@@ -7350,7 +7421,7 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     get stop() { return STOP.t; },
   };
   window.V32 = api;
-  try { console.log('[Ash Crown v3.2] 협동·클라우드·타격감 모듈 로드'); } catch (e) { }
+  try { console.log('[Ash Crown v3.3] 협동·클라우드·타격감 모듈 로드 + 월드보스/필드보스 중복·패널 가림 패치'); } catch (e) { }
 })();
 </script>
 
