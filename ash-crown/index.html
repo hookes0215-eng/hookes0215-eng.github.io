@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if(location.host!=='ash-crown-mmo.onrender.com'&&!window.__mmoUrl){window.__mmoUrl='wss://ash-crown-mmo.onrender.com/ws';}</script>
-<title>애쉬 크라운 · ASH CROWN v3.5</title>
+<title>애쉬 크라운 · ASH CROWN v3.6</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc4;font-family:"Noto Sans CJK KR","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none}
@@ -581,7 +581,6 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 #v32wb.live .w1 .zn{display:none}  /* 보스 존에서는 존 이름이 중복이라 이름에 공간을 준다 */
 /* 월드 보스 패널과 겹치지 않게 채팅 버튼을 오른쪽으로 비켜 배치 */
 #ui #chatBtn{left:250px!important}
-@media (max-width:430px){#ui #chatBtn{left:232px!important}}
 #v34top .empty{color:#b8a888}
 #log .v34toplist{margin-top:2px;line-height:12.5px}
 #log .v34toplist div{white-space:normal}
@@ -607,32 +606,6 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 #qsk .qk.ready{box-shadow:inset 0 -3px 0 #7dff8a,0 0 0 1px #000}
 #qsk .qk.dis:not(.locked){box-shadow:inset 0 0 0 2px #ff5a5a,0 0 0 1px #000}
 #qsk .qk.ready .cd::before,#qsk .qk.ready .cd::after{display:none}
-@media (max-width:430px){
-  #side{gap:3px!important;flex-wrap:wrap;justify-content:flex-end;width:268px}
-  #side .sbtn{width:50px!important;height:40px!important;font-size:7.5px!important;padding:0!important}
-  #side .sbtn svg{width:18px;height:18px}
-  #tl{width:224px;height:58px}
-  #tlname{font-size:10px}
-  #buffs{top:66px}
-  #qtrack{top:88px;width:168px}
-  #zoneName{font-size:11px!important;max-width:150px;overflow:hidden;text-overflow:ellipsis}
-  #log{width:196px;height:62px;font-size:8.5px;line-height:11.5px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
-  #qs{width:352px;flex-wrap:wrap;justify-content:flex-end;row-gap:3px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
-  #qcons .slot,#qsk .slot{width:50px!important;height:50px!important}
-  #autoBtn{width:50px!important;height:50px!important}
-  #qs .pgb{height:50px;width:30px;font-size:7.5px}
-  #qsk .qk .cd{font-size:15px!important}
-  #v32wb{width:220px;bottom:calc(78px + env(safe-area-inset-bottom,0px));font-size:9px}
-  #v34top{font-size:8.5px;line-height:11px}
-}
-@media (max-width:360px){
-  #side{width:214px}
-  #side .sbtn{width:50px!important;height:48px!important}
-  #log{width:168px;height:56px}
-  #qs{width:340px}
-  #qcons .slot,#qsk .slot,#autoBtn{width:52px!important;height:52px!important}
-  #v32wb{width:200px}
-}
 </style>
 
 <style id="v35-style">
@@ -667,9 +640,51 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 @media(max-width:430px){#mapM .wnode{width:78px;min-height:58px;padding:2px}#mapM .wnode .v35-thumb{height:24px}.v35-grade-tabs{gap:2px}.v35-grade-tabs .btn{padding:3px 4px;font-size:8px}}
 </style>
 
+<style id="v36-style">
+/* =====================================================================
+   v3.6 — HUD 재배치: 우측 세로 레일 + 한 줄 퀵바 (겹침·잘림 제거)
+   #ui 안의 설계 공간은 항상 844×390 이상이므로(LW/LH = vw/SCALE),
+   물리 폭이 아니라 이 설계 공간 기준으로 크기를 고정한다.
+   ===================================================================== */
+#hud #rrail{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:6;max-height:calc(100% - 12px);pointer-events:none}
+#hud #rrail.mmhide{display:none!important}
+#rrail>#tr,#rrail>#side,#rrail>#minimap,#rrail>#v30hud{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;pointer-events:auto;flex:none!important}
+#rrail>#tr{display:flex!important;gap:4px;align-items:center;width:auto!important}
+#rrail #tr .cur{min-width:78px!important;height:26px!important}
+#rrail>#side{display:grid!important;grid-template-columns:repeat(4,44px);grid-auto-rows:44px;justify-content:end!important;align-items:stretch;gap:3px!important;flex-wrap:nowrap!important;width:auto!important}
+#rrail #side .sbtn.v30b{width:44px!important;height:44px!important;font-size:12px!important;border-radius:5px!important;flex-direction:column!important;gap:1px!important}
+#rrail #side .sbtn.v30b span{font-size:8px!important;letter-spacing:-.4px}
+#rrail #side .sbtn{width:44px!important;height:44px!important;font-size:8px!important;line-height:1;gap:1px!important;padding:0!important}
+#rrail #side .sbtn svg{width:18px;height:18px}
+#rrail #side .sbtn .qic{font-size:15px;line-height:16px;height:16px}
+#rrail>#minimap{width:144px!important;height:auto!important;padding:2px!important;border-width:2px!important;border-radius:6px!important}
+#rrail #minimap canvas{width:136px!important;height:75px!important;display:block}
+#rrail #minimap .mmcap{font-size:8px!important;line-height:11px;padding:1px 1px 0!important}
+#rrail>#v30hud{display:flex!important;flex-wrap:wrap!important;gap:3px!important;justify-content:flex-end!important;width:auto!important}
+#rrail #v30hud #onPill{flex:1 1 100%!important;font-size:9px!important;line-height:12px!important;padding:2px 6px!important;text-align:center;border-radius:9px!important}
+#rrail #v30hud .v30b{flex:1 1 0!important;min-width:0!important;width:auto!important;height:26px!important;padding:0 1px!important;font-size:11px!important;border-radius:8px!important;gap:1px!important}
+#rrail #v30hud .v30b span{font-size:8px!important;letter-spacing:-.4px}
+
+/* 하단 퀵바: 한 줄 고정(줄바꿈 금지) */
+#qs{position:absolute!important;right:6px!important;left:auto!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;display:flex!important;flex-wrap:nowrap!important;align-items:flex-end!important;justify-content:flex-end!important;gap:4px!important;row-gap:0!important;width:auto!important;max-width:none!important}
+#qs>#qcons,#qs>#qsk{display:flex!important;flex-wrap:nowrap!important;gap:3px!important;align-items:flex-end!important;flex:0 0 auto!important;padding:3px 4px!important}
+#qs .slot,#qs #qcons .slot,#qs #qsk .slot{width:44px!important;height:44px!important;flex:0 0 auto!important}
+#qs .qcol{flex:0 0 auto!important;gap:0!important}
+#qs .pgb{width:40px!important;height:44px!important;flex:0 0 auto!important;margin-bottom:0!important;font-size:7px!important;line-height:9px!important;border-radius:6px!important}
+#qs .pgb b{font-size:10px!important}
+#qs #autoBtn{width:52px!important;height:52px!important;flex:0 0 auto!important;margin-bottom:0!important}
+#qs .slot.sq{border-radius:6px!important}
+
+/* 좌하단: 로그·채팅·월드보스 패널 간격 정리(겹침 0) */
+#log{width:190px!important;height:74px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;font-size:9px!important;line-height:12px!important}
+#ui #chatBtn{left:230px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+#chatBox{left:6px!important;bottom:calc(122px + env(safe-area-inset-bottom,0px))!important}
+#v32wb{width:216px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+</style>
+
 </head>
 <body>
-<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.5</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
+<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.6</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
 <script>
@@ -2631,13 +2646,19 @@ SPR.monster = ART.monster;
   function distToRoads(x, y, roads) { let best = 1e9; for (const pts of roads) for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const dx = bx - ax, dy = by - ay; const tt = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); const d = Math.hypot(x - ax - dx * tt, y - ay - dy * tt); if (d < best) best = d; } return best; }
 
   SPR.buildGround = function (zone, W, R, roads) {
-    const pad = 240, cw = W * 2 + pad * 2, ch = W + pad * 2;
+    // v3.6: 월드가 커져도 모바일 캔버스 한계(한 변 4096px·면적 16.7M px)를 넘지 않도록
+    // 지형 텍스처만 K배 축소해 굽고, 좌표(ox/oy·그리기 위치)는 월드 단위 그대로 유지한다.
+    const pad = 240, vw = W * 2 + pad * 2, vh = W + pad * 2;
+    const K = Math.min(1, 4096 / vw, 4096 / vh, Math.sqrt(16777216 / (vw * vh)));
+    const DS = Math.min(2.6, 0.5 / K); // 축소된 텍스처에서 사라지지 않도록 작은 디테일을 키우는 배율
+    const AR = Math.pow(W / 1500, 2); // 월드 면적 배율(디테일 밀도 유지용)
+    const cw = Math.max(1, Math.round(vw * K)), ch = Math.max(1, Math.round(vh * K));
     const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d');
     const G = zone.ground, ox = W + pad, oy = pad;
     const bg = c.createLinearGradient(0, 0, 0, ch); bg.addColorStop(0, '#040306'); bg.addColorStop(1, shade(G.edge, -0.3)); c.fillStyle = bg; c.fillRect(0, 0, cw, ch);
-    const iso = () => c.setTransform(1, 0.5, -1, 0.5, ox, oy);
+    const iso = () => c.setTransform(K, 0.5 * K, -K, 0.5 * K, ox * K, oy * K);
     // cliff walls (south faces)
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.setTransform(K, 0, 0, K, 0, 0);
     const cliffH = 46;
     const P = (x, y) => [x - y + ox, (x + y) / 2 + oy];
     const [ax, ay] = P(0, W), [bx, by] = P(W, W), [dx, dy] = P(W, 0);
@@ -2668,8 +2689,8 @@ SPR.monster = ART.monster;
       }
     }
     if (!stone) {
-      for (let i = 0; i < 320; i++) { const x = R() * W, y = R() * W, r = 30 + R() * 120, col = R() < 0.5 ? G.b : G.c; c.fillStyle = rg(c, x, y, 0, r, [[0, col + 'bb'], [1, col + '00']]); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-      for (let i = 0; i < 14000; i++) { c.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,230'},${0.04 + R() * 0.06})`; c.fillRect(R() * W, R() * W, 1 + R() * 2.5, 1 + R() * 2.5); }
+      for (let i = 0; i < Math.round(320 * Math.min(2.2, Math.pow(W / 1500, 1.2))); i++) { const x = R() * W, y = R() * W, r = (30 + R() * 120) * 1.4, col = R() < 0.5 ? G.b : G.c; c.fillStyle = rg(c, x, y, 0, r, [[0, col + 'bb'], [1, col + '00']]); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+      for (let i = 0; i < Math.round(14000 * Math.min(1.6, Math.pow(W / 1500, 1.0))); i++) { c.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,230'},${0.04 + R() * 0.06})`; c.fillRect(R() * W, R() * W, (1 + R() * 2.5) * DS, (1 + R() * 2.5) * DS); }
       if (zone.id === 'caldera') { c.save(); c.lineCap = 'round'; for (let i = 0; i < 90; i++) { let x = R() * W, y = R() * W; const pts = [[x, y]]; for (let k = 0; k < 6; k++) { x += (R() - 0.5) * 70; y += (R() - 0.5) * 70; pts.push([x, y]); } c.strokeStyle = '#1a0806'; c.lineWidth = 6; poly(c, pts); c.shadowColor = '#ff5a10'; c.shadowBlur = 12; c.strokeStyle = `rgb(255,${100 + R() * 90},30)`; c.lineWidth = 1.6 + R() * 2; poly(c, pts); c.shadowBlur = 0; c.strokeStyle = '#fff2a0'; c.lineWidth = 0.6; poly(c, pts); } c.restore(); }
     }
     if (SPR.groundTex) SPR.groundTex(c, zone, W, R);
@@ -2689,23 +2710,24 @@ SPR.monster = ART.monster;
       }
     });
     // pebbles on roads
-    for (let i = 0; i < 1600; i++) { const x = R() * W, y = R() * W; if (distToRoads(x, y, roads) > 38) continue; c.fillStyle = shade(G.path, (R() - 0.3) * 0.6); c.beginPath(); c.ellipse(x, y, 1.5 + R() * 2.5, 1.2 + R() * 2, R() * 3, 0, TAU); c.fill(); }
+    for (let i = 0; i < Math.round(1600 * AR * 0.9); i++) { const x = R() * W, y = R() * W; if (distToRoads(x, y, roads) > 38) continue; c.fillStyle = shade(G.path, (R() - 0.3) * 0.6); c.beginPath(); c.ellipse(x, y, (1.5 + R() * 2.5) * DS, (1.2 + R() * 2) * DS, R() * 3, 0, TAU); c.fill(); }
     // edge darken
     c.strokeStyle = 'rgba(0,0,0,0.65)'; c.lineWidth = 5; c.strokeRect(0, 0, W, W);
     // ---- upright details in screen space (grass tufts, flowers, bones)
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.setTransform(K, 0, 0, K, 0, 0);
     const grassy = zone.id === 'valen' || zone.id === 'brackwood';
-    const nTuft = grassy ? 5200 : zone.id === 'dunhold' ? 1200 : 0;
+    const nTuft = grassy ? Math.round(5200 * AR * 0.58) : zone.id === 'dunhold' ? Math.round(1200 * AR * 0.6) : 0;
     for (let i = 0; i < nTuft; i++) {
       const x = R() * W, y = R() * W; if (distToRoads(x, y, roads) < 44) continue;
       const [sx, sy] = P(x, y); const n = 3 + ((R() * 4) | 0);
       const gc = zone.id === 'dunhold' ? '#4a5a3a' : (R() < 0.5 ? G.b : G.a);
-      for (let k = 0; k < n; k++) { const h = 3 + R() * 6, lean = (R() - 0.5) * 4; c.strokeStyle = shade(gc, -0.2 + R() * 0.55); c.lineWidth = 1; c.beginPath(); c.moveTo(sx + k * 1.4 - n * 0.7, sy); c.quadraticCurveTo(sx + k * 1.4 - n * 0.7 + lean * 0.3, sy - h * 0.6, sx + k * 1.4 - n * 0.7 + lean, sy - h); c.stroke(); }
+      for (let k = 0; k < n; k++) { const h = (3 + R() * 6) * DS, lean = (R() - 0.5) * 4 * DS; c.strokeStyle = shade(gc, -0.2 + R() * 0.55); c.lineWidth = Math.max(1, DS * 0.8); c.beginPath(); c.moveTo(sx + k * 1.4 * DS - n * 0.7 * DS, sy); c.quadraticCurveTo(sx + k * 1.4 * DS - n * 0.7 * DS + lean * 0.3, sy - h * 0.6, sx + k * 1.4 * DS - n * 0.7 * DS + lean, sy - h); c.stroke(); }
     }
-    if (grassy) for (let i = 0; i < 260; i++) { const x = R() * W, y = R() * W; if (distToRoads(x, y, roads) < 44) continue; const [sx, sy] = P(x, y); const col = ['#e8d84a', '#f0f0f8', '#d84a8a', '#8ab0ff', '#ff7a4a'][(R() * 5) | 0]; for (let k = 0; k < 4; k++) { const fx = sx + R() * 12, fy = sy + R() * 6; c.strokeStyle = '#3a5a2a'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy - 4); c.stroke(); ell(c, fx, fy - 4.5, 1.4, 1.2, col); } }
-    if (zone.id === 'dunhold' || zone.id === 'caldera') for (let i = 0; i < 70; i++) { const [sx, sy] = P(R() * W, R() * W); ell(c, sx, sy, 2.4, 1.6, '#d8d0b8'); c.fillStyle = '#d8d0b8'; c.save(); c.translate(sx + 2, sy); c.rotate(R() * 3); c.fillRect(0, -0.6, 7, 1.2); c.restore(); }
+    if (grassy) for (let i = 0; i < Math.round(260 * AR * 1.1); i++) { const x = R() * W, y = R() * W; if (distToRoads(x, y, roads) < 44) continue; const [sx, sy] = P(x, y); const col = ['#e8d84a', '#f0f0f8', '#d84a8a', '#8ab0ff', '#ff7a4a'][(R() * 5) | 0]; for (let k = 0; k < 4; k++) { const fx = sx + R() * 12 * DS, fy = sy + R() * 6 * DS; c.strokeStyle = '#3a5a2a'; c.lineWidth = Math.max(1, 0.7 * DS); c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy - 4 * DS); c.stroke(); ell(c, fx, fy - 4.5 * DS, 1.4 * DS, 1.2 * DS, col); } }
+    if (zone.id === 'dunhold' || zone.id === 'caldera') for (let i = 0; i < Math.round(70 * AR * 1.1); i++) { const [sx, sy] = P(R() * W, R() * W); ell(c, sx, sy, 2.4 * DS, 1.6 * DS, '#d8d0b8'); c.fillStyle = '#d8d0b8'; c.save(); c.translate(sx + 2 * DS, sy); c.rotate(R() * 3); c.fillRect(0, -0.6 * DS, 7 * DS, 1.2 * DS); c.restore(); }
     // ambient occlusion vignette along map edges
-    return { canvas: cv, ox, oy };
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    return { canvas: cv, ox, oy, w: vw, h: vh, k: K };
   };
 
   // ---------------- props ----------------
@@ -2753,7 +2775,7 @@ SPR.monster = ART.monster;
 <script>
 // Ash Crown — core game: state, combat, world, rendering
 'use strict';
-const W = 1500; // world size (units)
+const W = 3355; // world size (units) — v3.6: 1500 → 3355 (면적 5배). 모바일 캔버스 4096px 한계 때문에 선형 5배(7500)는 지형이 3.8배 확대돼 뿌옇게 보여, 면적 5배를 택했다(확대 1.75배).
 let S = null; // saved state
 const R = { decals: [], amb: [], mobs: [], drops: [], projs: [], fx: [], texts: [], props: [], tele: [], t: 0, cam: { x: 0, y: 0 }, shake: 0, flash: null, boss: null, autoPause: 0, uid: 1 };
 const P = { x: 750, y: 750, hp: 100, mp: 50, face: 1, walk: 0, atkT: -1, atkCd: 0, target: null, moveTo: null, hit: 0, dead: 0, regenT: 0, buffs: {}, nextCrit: false, cds: new Array(12).fill(0), famX: 730, famY: 730 };
@@ -2862,28 +2884,34 @@ function buildZone() {
   if (z.town) roads.push([[W / 2, 100], [W / 2, W - 100]]);
   GROUND = SPR.buildGround(z, W, r, roads);
   R.props = [];
-  const n = z.town ? 34 : 70;
+  const AREA = Math.pow(W / 1500, 2); // v3.6: 월드 면적 배율(장식 밀도 유지용)
+  const n = Math.round((z.town ? 34 : 70) * AREA * 0.85); // 마을은 아래에서 중심부로 모은다
   for (let i = 0; i < n; i++) {
     const type = z.props[(r() * z.props.length) | 0];
-    let x = 60 + r() * (W - 120), y = 60 + r() * (W - 120);
-    if (Math.hypot(x - W / 2, y - W / 2) < 120) continue;
+    // v3.6: 마을은 중심 반경 500 유닛 안에 모아 두고, 사냥터만 월드 전체에 분포시킨다.
+    let x, y;
+    if (z.town) { x = W / 2 + (r() - 0.5) * 1000; y = W / 2 + (r() - 0.5) * 1000; }
+    else { x = 60 + r() * (W - 120); y = 60 + r() * (W - 120); }
+    if (Math.hypot(x - W / 2, y - W / 2) < W * 0.08) continue;
     R.props.push({ x, y, type, seed: (r() * 1000) | 0, solid: !['torch', 'bush', 'bones', 'lavapool', 'mushroom', 'fence', 'banner'].includes(type) });
   }
   // torches near center ring for ambience
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; R.props.push({ x: W / 2 + Math.cos(a) * 260, y: W / 2 + Math.sin(a) * 260, type: z.id === 'blackspire' ? 'brazier' : 'torch', seed: i * 37, solid: false }); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; R.props.push({ x: W / 2 + Math.cos(a) * W * 0.173, y: W / 2 + Math.sin(a) * W * 0.173, type: z.id === 'blackspire' ? 'brazier' : 'torch', seed: i * 37, solid: false }); }
   if (z.town) { R.npcs = [{ x: W / 2 + 120, y: W / 2 - 40, name: '상인 브라엔', role: 'shop' }, { x: W / 2 - 60, y: W / 2 + 130, name: '대장장이 고드릭', role: 'enchant' }, { x: W / 2 + 70, y: W / 2 + 150, name: '신관 세라핀', role: 'priest' }, { x: W / 2 - 130, y: W / 2 - 90, name: '텔레포터 일리아', role: 'map' }, { x: W / 2 - 5, y: W / 2 + 78, name: '길드장 알드릭', role: 'quest' }]; } else R.npcs = [];
   R.mobs = []; R.drops = []; R.projs = []; R.fx = []; R.texts = []; R.boss = null; R.tele = []; R.decals = []; R.amb = []; P.trail = [];
   P.x = W / 2; P.y = W / 2; P.target = null; P.moveTo = null; P.famX = P.x - 20; P.famY = P.y - 20;
   R.cam.x = iso(P.x, P.y).x; R.cam.y = iso(P.x, P.y).y;
-  if (!z.town) for (let i = 0; i < 12; i++) spawnMob(true);
+  if (!z.town) for (let i = 0; i < 16; i++) spawnMob(true);
   Audio2.setMood(Math.max(0, S.zone));
 }
 function mobLevel(def) { const z = zoneData(); return clamp(S.lv, z.minLv, z.maxLv) + def.lvOff; }
 function spawnMob(anywhere) {
   const z = zoneData(); if (z.town) return;
   const def = z.mobs[(Math.random() * z.mobs.length) | 0];
+  // v3.6: 맵이 커져도 사냥이 끊기지 않도록 플레이어 주변 사냥 반경(약 300~860 유닛) 안에 스폰한다.
+  const R0 = Math.max(260, W * 0.07), R1 = Math.max(R0 + 300, W * 0.16);
   let x, y, tries = 0;
-  do { x = rand(80, W - 80); y = rand(80, W - 80); tries++; } while (!anywhere && Math.hypot(x - P.x, y - P.y) < 300 && tries < 20);
+  do { const a = rand(0, Math.PI * 2), d = rand(R0, R1); x = clamp(P.x + Math.cos(a) * d, 80, W - 80); y = clamp(P.y + Math.sin(a) * d, 80, W - 80); tries++; } while (Math.hypot(x - P.x, y - P.y) < R0 * 0.85 && tries < 20);
   const lv = mobLevel(def);
   const hp = Math.round(3 * (20 + 6 * lv) * Math.pow(1.035, lv) * 1.75); // v1.7 monster buff
   R.mobs.push({ def, mfilter: def.filter, name: def.name, shape: def.shape, col: def.col, col2: def.col2, lv, x, y, hp, maxHp: hp, atk: (9 + lv * 2.6) * 1.5, def: lv * 0.65 + 1, face: 1, walk: 0, atkT: -1, atkCd: rand(0.5, 1.5), aggro: false, wander: null, hit: 0, stun: 0, poison: 0, poisonDmg: 0, ranged: def.ranged, range: def.ranged ? 200 : 34, spd: (def.shape === 'wolf' || def.shape === 'lizard' ? 85 : 60) * 0.68, spawnT: 0.6, uid: R.uid++ });
@@ -3104,6 +3132,13 @@ function nearestMob(maxD) {
   for (const m of R.mobs) { if (m.hp <= 0 || m.spawnT > 0) continue; const d = dist(P, m) - (m.boss ? 20 : 0); if (d < bd) { bd = d; best = m; } }
   return best;
 }
+// v3.6: 자동사냥이 다음에 향할 지점 — 가까운 몹이 없으면 필드 보스 쪽, 보스도 없으면 주변 260~640 유닛
+function v36HuntPoint() {
+  const b = R.boss;
+  if (b && b.hp > 0 && Math.hypot(b.x - P.x, b.y - P.y) > 460) return { x: b.x, y: b.y, hunt: 1 };
+  const a = Math.random() * Math.PI * 2, d = 260 + Math.random() * 380;
+  return { x: clamp(P.x + Math.cos(a) * d, 80, W - 80), y: clamp(P.y + Math.sin(a) * d, 80, W - 80), hunt: 1 };
+}
 function mobsNear(x, y, r) { return R.mobs.filter((m) => m.hp > 0 && Math.hypot(m.x - x, m.y - y) < r + (m.boss ? 20 : 0)); }
 
 function castSkill(i, manual) {
@@ -3212,6 +3247,10 @@ function update(dt) {
   // AI / auto
   const C = CLASSES[S.cls];
   let wantMove = null;
+  if (P.moveTo) {
+    // v3.6: 자동사냥이 이동 중에도 주변 몹을 놓치지 않게, 사냥 지점으로 가는 중이면 가까운 몹을 다시 찾는다.
+    if (P.moveTo.hunt && S.auto && S.zone >= 0) { const nm = nearestMob(560); if (nm) { P.target = nm; P.moveTo = null; } }
+  }
   if (P.moveTo) { wantMove = P.moveTo; if (Math.hypot(P.x - P.moveTo.x, P.y - P.moveTo.y) < 6) P.moveTo = null; }
   else {
     if (P.target && P.target.hp <= 0) P.target = null;
@@ -3219,7 +3258,9 @@ function update(dt) {
       if (!P.target) {
         const canAutoBoss = !(S.v30 && S.v30.autoBoss === false);
         const bossOk = !!(R.boss && R.boss.hp > 0 && dist(P, R.boss) < 600 && S.lv >= ((R.boss.lv || 1) - 1) && canAutoBoss);
-        P.target = bossOk ? R.boss : nearestMob();
+        P.target = bossOk ? R.boss : nearestMob(620);
+        // v3.6: 사냥 반경 안에 몹이 없으면 가까운 곳/필드 보스 쪽으로 이동해 계속 사냥한다(맵 끝까지 헤메지 않도록).
+        if (!P.target && !P.moveTo) P.moveTo = v36HuntPoint();
       }
       // skills off cooldown
       for (let i = 0; i < 12; i++) if (P.cds[i] <= 0) {
@@ -3306,7 +3347,16 @@ function updateWorld(dt) {
   }
   // separation
   for (let i = 0; i < R.mobs.length; i++) for (let j = i + 1; j < R.mobs.length; j++) { const a = R.mobs[i], b = R.mobs[j]; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, min = (a.boss || b.boss) ? 40 : 22; if (L < min) { const p = (min - L) / 2; a.x -= dx / L * p; a.y -= dy / L * p; b.x += dx / L * p; b.y += dy / L * p; } }
-  if (!z.town) { R.spawnT = (R.spawnT || 0) - dt; if (alive < 13 && R.spawnT <= 0) { spawnMob(false); R.spawnT = 1.05; } }
+  if (!z.town) {
+    R.spawnT = (R.spawnT || 0) - dt;
+    // v3.6: 맵이 넓어져 플레이어가 멀리 이동하면 주변 사냥감이 바닥나므로, 아주 먼 잡몹은 정리해 가까운 곳에 다시 채운다.
+    R.mobCullT = (R.mobCullT || 0) - dt;
+    if (R.mobCullT <= 0) {
+      R.mobCullT = 2;
+      for (let i = R.mobs.length - 1; i >= 0; i--) { const m = R.mobs[i]; if (!m.boss && !m.wb && m.hp > 0 && Math.hypot(m.x - P.x, m.y - P.y) > 1800) R.mobs.splice(i, 1); }
+    }
+    if (alive < 18 && R.spawnT <= 0) { spawnMob(false); R.spawnT = 0.8; }
+  }
   // telegraphs
   for (let i = R.tele.length - 1; i >= 0; i--) { const t = R.tele[i]; t.t += dt; if (t.t >= t.life) { R.tele.splice(i, 1); if (t.src.hp > 0) { addFx({ type: 'burst', x: t.x, y: t.y, col: '#ff5a2a', life: 0.6, r: t.r }); R.shake = 0.4; Audio2.play('slam'); if (Math.hypot(P.x - t.x, P.y - t.y) < t.r) hurtPlayer(t.dmg, t.src); } } }
   // projectiles
@@ -3395,9 +3445,10 @@ function render() {
   // ground
   const vw = VW / ZOOM, vh = VH / ZOOM;
   const gx = R.cam.x - vw / 2 + GROUND.ox, gy = R.cam.y - vh / 2 + GROUND.oy;
-  const sx0 = clamp(gx, 0, GROUND.canvas.width), sy0 = clamp(gy, 0, GROUND.canvas.height);
-  const sw = Math.min(GROUND.canvas.width - sx0, vw + 2), sh = Math.min(GROUND.canvas.height - sy0, vh + 2);
-  if (sw > 0 && sh > 0) ctx.drawImage(GROUND.canvas, sx0, sy0, sw, sh, sx0 - GROUND.ox, sy0 - GROUND.oy, sw, sh);
+  const gw = GROUND.w || GROUND.canvas.width, gh = GROUND.h || GROUND.canvas.height, gk = GROUND.k || 1;
+  const sx0 = clamp(gx, 0, gw), sy0 = clamp(gy, 0, gh);
+  const sw = Math.min(gw - sx0, vw + 2), sh = Math.min(gh - sy0, vh + 2);
+  if (sw > 0 && sh > 0) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GROUND.canvas, sx0 * gk, sy0 * gk, sw * gk, sh * gk, sx0 - GROUND.ox, sy0 - GROUND.oy, sw, sh); }
   const vis = (x, y, m) => { const p = iso(x, y); return p.x > R.cam.x - vw / 2 - m && p.x < R.cam.x + vw / 2 + m && p.y > R.cam.y - vh / 2 - m && p.y < R.cam.y + vh / 2 + m * 1.6; };
   for (const d of R.decals) { const p = iso(d.x, d.y), a = 1 - d.t / d.life; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, 0.5); ctx.fillStyle = `rgba(10,6,4,${0.55 * a})`; ctx.beginPath(); for (let k = 0; k < 14; k++) { const ang = k / 14 * Math.PI * 2, rr = d.r * (0.75 + ((k * 7) % 5) * 0.07); ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); } ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,90,20,${0.25 * a * a})`; ctx.beginPath(); ctx.arc(0, 0, d.r * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   // telegraphs (ground layer)
@@ -3744,7 +3795,7 @@ const UI = (() => {
   function showTitle() {
     const has = loadSave();
     { const bb = document.getElementById('bossBanner'); if (bb) bb.style.display = 'none'; }  // v3.1: body 직속 배너는 타이틀 복귀 시 숨김
-    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.5</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
+    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.6</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
     root.appendChild(t);
     const box = $('#classes', t);
     CLASS_ORDER.forEach((id) => {
@@ -5211,8 +5262,8 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     return cache;
   }
   function fit(cw, ch, pad) {
-    const g = GROUND.canvas; const sc = Math.min((cw - pad * 2) / g.width, (ch - pad * 2) / g.height);
-    return { sc, dx: (cw - g.width * sc) / 2, dy: (ch - g.height * sc) / 2 };
+    const sc = Math.min((cw - pad * 2) / (GROUND.w || GROUND.canvas.width), (ch - pad * 2) / (GROUND.h || GROUND.canvas.height));
+    return { sc, dx: (cw - (GROUND.w || GROUND.canvas.width) * sc) / 2, dy: (ch - (GROUND.h || GROUND.canvas.height) * sc) / 2 };
   }
   function w2m(f, x, y) { const p = iso(x, y); return [(p.x + GROUND.ox) * f.sc + f.dx, (p.y + GROUND.oy) * f.sc + f.dy]; }
   function m2w(f, mx, my) { const ix = (mx - f.dx) / f.sc - GROUND.ox, iy = (my - f.dy) / f.sc - GROUND.oy; return { x: iy + ix / 2, y: iy - ix / 2 }; }
@@ -5250,7 +5301,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
   }
   function drawMini() {
     const cv = $('#minimap canvas'); if (!cv || !ground()) return; const c = cv.getContext('2d'); const W2 = cv.width, H2 = cv.height;
-    frame(c, W2, H2); const f = fit(W2, H2, 2); c.save(); c.scale(1, 1); c.drawImage(cache, f.dx, f.dy, GROUND.canvas.width * f.sc, GROUND.canvas.height * f.sc);
+    frame(c, W2, H2); const f = fit(W2, H2, 2); c.save(); c.scale(1, 1); c.drawImage(cache, f.dx, f.dy, (GROUND.w || GROUND.canvas.width) * f.sc, (GROUND.h || GROUND.canvas.height) * f.sc);
     c.scale(1, 1); const k2 = { sc: f.sc, dx: f.dx, dy: f.dy }; c.lineWidth = 1; c.restore();
     c.save(); c.scale(1, 1); drawMarkersScaled(c, k2, 2); c.restore();
     const zn = $('#mmZone'); if (zn) zn.textContent = (S.zone < 0 ? '레이븐홀 마을' : ZONES[S.zone].name);
@@ -5276,7 +5327,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       body.innerHTML = `<canvas id="zmap"></canvas><div class="mleg"><span><i class="lg p"></i>나</span><span><i class="lg m"></i>몬스터</span><span><i class="lg b"></i>필드 보스</span><span><i class="lg n"></i>NPC</span><span><i class="lg q">★</i>퀘스트 목표</span></div>`;
       const cv = $('#zmap'); const r = body.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cw = Math.max(200, r.width - 8), ch = Math.max(120, r.height - 26); cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.width = cw * dpr; cv.height = ch * dpr;
-      const draw = () => { if (!$('#zmap') || !ground()) return; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); frame(c, cw, ch); const f = fit(cw, ch, 6); c.drawImage(cache, f.dx, f.dy, GROUND.canvas.width * f.sc, GROUND.canvas.height * f.sc); drawMarkers(c, f, true); cv._f = f; requestAnimationFrame(draw); };
+      const draw = () => { if (!$('#zmap') || !ground()) return; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); frame(c, cw, ch); const f = fit(cw, ch, 6); c.drawImage(cache, f.dx, f.dy, (GROUND.w || GROUND.canvas.width) * f.sc, (GROUND.h || GROUND.canvas.height) * f.sc); drawMarkers(c, f, true); cv._f = f; requestAnimationFrame(draw); };
       draw();
       cv.onclick = (e) => {
         const b = cv.getBoundingClientRect(); const f = cv._f || fit(cw, ch, 6); const w = m2w(f, e.clientX - b.left, e.clientY - b.top);
@@ -6555,7 +6606,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     if (!run || run.done) return;
     if (!isDgZone(S.zone)) { finishDungeon(false, true); return; }
     run.t -= dt; if (run.t <= 0) { finishDungeon(false); return; }
-    const alive = R.mobs.filter((m) => m.hp > 0).length; if (alive < 14) spawnMob(false);
+    const alive = R.mobs.filter((m) => m.hp > 0).length; if (alive < 20) spawnMob(false);
     fbGuard();
   }
   function showDgHud() {
@@ -6742,7 +6793,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       g.querySelector('#cdxBtn').onclick = (e) => { e.stopPropagation(); openPanel('cdx'); };
       g.querySelector('#rankBtn').onclick = (e) => { e.stopPropagation(); MMO.reqRanks(); openPanel('rank'); };
     }
-    { const g = $('#v30hud'), mm = $('#minimap'); if (g && mm && mm.offsetParent !== null) { const top = mm.offsetTop + mm.offsetHeight + 4; if (g._top !== top) { g._top = top; g.style.top = top + 'px'; g.style.width = mm.offsetWidth + 'px'; } } }
+    { const g = $('#v30hud'), mm = $('#minimap'); if (g && !(g.parentNode && g.parentNode.id === 'rrail') && mm && mm.offsetParent !== null) { const top = mm.offsetTop + mm.offsetHeight + 4; if (g._top !== top) { g._top = top; g.style.top = top + 'px'; g.style.width = mm.offsetWidth + 'px'; } } }
     const pill = $('#onPill'); const txt = (window.V32 && V32.srvText && V32.srvText()) || (MMO.online ? `🟢 접속 ${MMO.n}명` : '⚪ 솔로 모드'); if (pill.textContent !== txt) { pill.textContent = txt; pill.classList.toggle('on', MMO.online); }
     const dl = dgLeft('gold') + dgLeft('rune'); const db = $('#dgBtn'); if (db) db.classList.toggle('has', dl > 0 && !run);
     const lg = $('#log'); if (lg && !$('#chatBtn')) {
@@ -7134,9 +7185,9 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
         return;
       }
       wbMob = null;
-      const v35sp = window.V35 && V35.spawn[WB.zone] ? V35.spawn[WB.zone] : { bx: 1350, by: 750 };
-      const spawnX = Math.max(100, Math.min(W - 100, v35sp.bx));
-      const spawnY = Math.max(100, Math.min(W - 100, v35sp.by));
+      const bp = window.V35 ? V35.bossPoint(WB.zone) : { x: W * 0.9, y: W * 0.5 };
+      const spawnX = Math.max(100, Math.min(W - 100, bp.x));
+      const spawnY = Math.max(100, Math.min(W - 100, bp.y));
       wbMob = {
         def: { lvOff: 0 }, wb: 1, boss: true, wbAura: 1,
         name: '🌍 월드 보스 · ' + WB.name, title: WB.name, shape: WB.shape || 'goblin', col: WB.col || '#7aa03a', col2: WB.col2 || '#8a2a1a',
@@ -8061,32 +8112,33 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
   const TAU = Math.PI * 2;
   const mobile = () => Math.min(window.innerWidth || 999, window.innerHeight || 999) <= 430;
   const clamp35 = (v, a, b) => Math.max(a, Math.min(b, v));
+  // v3.6: 절대 좌표 대신 W 대비 비율(0~1)로 보관한다. 맵이 5배로 커져도 보스는 가장자리(약 89%)에, 플레이어는 반대쪽(약 10%)에 진입한다.
   const V35SPAWN = {
-    '-1': { px: 750, py: 750, bx: 750, by: 750 },
-    0: { px: 150, py: 160, bx: 1330, by: 1330 },
-    1: { px: 160, py: 1320, bx: 1320, by: 160 },
-    2: { px: 1320, py: 160, bx: 160, by: 1320 },
-    3: { px: 160, py: 160, bx: 1320, by: 1320 },
-    4: { px: 1320, py: 1320, bx: 160, by: 160 },
-    5: { px: 150, py: 750, bx: 1350, by: 750 },
-    6: { px: 750, py: 150, bx: 750, by: 1350 },
-    7: { px: 1350, py: 750, bx: 150, by: 750 },
-    8: { px: 750, py: 1350, bx: 750, by: 150 },
-    9: { px: 1320, py: 180, bx: 180, by: 1320 },
-    10: { px: 150, py: 150, bx: 1350, by: 1350 },
-    11: { px: 1350, py: 1350, bx: 150, by: 150 },
-    99: { px: 150, py: 750, bx: 1350, by: 750 },
-    100: { px: 750, py: 750, bx: 1350, by: 1350 },
-    101: { px: 750, py: 750, bx: 1350, by: 1350 }
+    '-1': { px: 0.50, py: 0.50, bx: 0.50, by: 0.50 },
+    0: { px: 0.10, py: 0.107, bx: 0.887, by: 0.887 },
+    1: { px: 0.107, py: 0.88, bx: 0.88, by: 0.107 },
+    2: { px: 0.88, py: 0.107, bx: 0.107, by: 0.88 },
+    3: { px: 0.107, py: 0.107, bx: 0.88, by: 0.88 },
+    4: { px: 0.88, py: 0.88, bx: 0.107, by: 0.107 },
+    5: { px: 0.10, py: 0.50, bx: 0.90, by: 0.50 },
+    6: { px: 0.50, py: 0.10, bx: 0.50, by: 0.90 },
+    7: { px: 0.90, py: 0.50, bx: 0.10, by: 0.50 },
+    8: { px: 0.50, py: 0.90, bx: 0.50, by: 0.10 },
+    9: { px: 0.88, py: 0.12, bx: 0.12, by: 0.88 },
+    10: { px: 0.10, py: 0.10, bx: 0.90, by: 0.90 },
+    11: { px: 0.90, py: 0.90, bx: 0.10, by: 0.10 },
+    99: { px: 0.10, py: 0.50, bx: 0.90, by: 0.50 },
+    100: { px: 0.50, py: 0.50, bx: 0.90, by: 0.90 },
+    101: { px: 0.50, py: 0.50, bx: 0.90, by: 0.90 }
   };
-  const V35SPAWN_DEFAULT = { px: 750, py: 750, bx: 1350, by: 1350 };
+  const V35SPAWN_DEFAULT = { px: 0.50, py: 0.50, bx: 0.90, by: 0.90 };
   const v35BossPoint = (zi) => {
     const s = V35SPAWN[zi] || V35SPAWN_DEFAULT;
-    return { x: clamp35(s.bx, 100, W - 100), y: clamp35(s.by, 100, W - 100) };
+    return { x: clamp35(s.bx * W, 100, W - 100), y: clamp35(s.by * W, 100, W - 100) };
   };
   const v35PlayerPoint = (zi) => {
     const s = V35SPAWN[zi] || V35SPAWN_DEFAULT;
-    return { x: clamp35(s.px, 100, W - 100), y: clamp35(s.py, 100, W - 100) };
+    return { x: clamp35(s.px * W, 100, W - 100), y: clamp35(s.py * W, 100, W - 100) };
   };
   function v35ClearArrival(zi) {
     if (!P || !R || !R.mobs) return;
@@ -8128,11 +8180,13 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     const out = _buildZone35.apply(this, arguments);
     try {
       const zi = Number(S.zone);
+      const TS = W / 1500; // v3.6: 마을 NPC·건물은 중심부에 0.55배로 모아 넓힌 마을에서도 한눈에 보이게 한다
+      const TP = (v) => W / 2 + (v - 750) * 0.55;
       if (zi < 0) {
         P.x = W / 2; P.y = W / 2;
-        R.npcs = V35TOWN_NPCS.map((n) => Object.assign({}, n));
-        R.props = R.props.filter((pr) => !pr.solid || !V35TOWN_NPCS.some((n) => Math.hypot(pr.x-n.x,pr.y-n.y)<72));
-        for (const q of V35TOWN_PROPS) R.props.push({ x: q.x, y: q.y, type: q.type, seed: (q.x * 17 + q.y * 7) % 997, solid: false, v35: true });
+        R.npcs = V35TOWN_NPCS.map((n) => Object.assign({}, n, { x: TP(n.x), y: TP(n.y) }));
+        R.props = R.props.filter((pr) => !pr.solid || !R.npcs.some((n) => Math.hypot(pr.x-n.x,pr.y-n.y)<72));
+        for (const q of V35TOWN_PROPS) R.props.push({ x: TP(q.x), y: TP(q.y), type: q.type, seed: (q.x * 17 + q.y * 7) % 997, solid: false, v35: true });
       } else {
         const pp = v35PlayerPoint(zi);
         P.x = pp.x; P.y = pp.y; P.famX = pp.x - 20; P.famY = pp.y - 20;
@@ -8249,7 +8303,8 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
       const z = id < 0 ? TOWN : ZONES[id];
       if (!z) return '';
       const rr = rng(1234 + (Number(id) + 2) * 977);
-      const roads = z.town ? [[[750,100],[750,1400]]] : [[[100,750],[400,500],[750,750],[1100,1000],[1400,750]]];
+      const TS = W / 1500;
+      const roads = z.town ? [[[750 * TS, 100 * TS], [750 * TS, 1400 * TS]]] : [[[100 * TS, 750 * TS], [400 * TS, 500 * TS], [750 * TS, 750 * TS], [1100 * TS, 1000 * TS], [1400 * TS, 750 * TS]]];
       const ground = SPR.buildGround(z, W, rr, roads);
       const cv = document.createElement('canvas'); cv.width = 144; cv.height = 76;
       const cc = cv.getContext('2d');
@@ -8550,6 +8605,50 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     cardEquip:function(type,oldId,newId){if(oldId!==newId)v35EquipBurst(type,newId,oldId);}
   };
   try{console.log('[Ash Crown v3.5] 13개 개선 패치 로드 · v3.4 세이브/보스/클라우드/편의 기능 보존');}catch(e){}
+})();
+</script>
+
+
+<script id="v36module">
+/* ===== Ash Crown v3.6 — HUD 우측 레일 · 아바타/펫 등급 정렬 ===== */
+(function () {
+  'use strict';
+  // ---------- 1) 아바타·펫: 등급 오름차순(일반 0 → 신화 5), 같은 등급은 기존 순서 유지 ----------
+  try {
+    const byGrade = (a, b) => ((a.grade || 0) - (b.grade || 0));
+    if (Array.isArray(AVATARS)) AVATARS.sort(byGrade);
+    if (Array.isArray(FAMILIARS)) FAMILIARS.sort(byGrade);
+  } catch (e) { console.warn('[v36] card sort', e); }
+
+  // ---------- 2) 우측 요소(통화·메뉴·미니맵·던전/도감/랭킹)를 하나의 세로 레일로 묶는다 ----------
+  function ensureRail() {
+    const hud = document.getElementById('hud'); if (!hud) return null;
+    let rail = document.getElementById('rrail');
+    if (!rail) { rail = document.createElement('div'); rail.id = 'rrail'; hud.appendChild(rail); }
+    // 던전·도감·랭킹 버튼은 메뉴 그리드에 합쳐 12칸(4x3)으로 배치한다 — 작은 버튼·겹침 방지.
+    const side = document.getElementById('side');
+    if (side) ['dgBtn', 'cdxBtn', 'rankBtn'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b && b.parentNode !== side) { b.classList.add('sbtn'); side.appendChild(b); }
+    });
+    const order = ['tr', 'side', 'minimap', 'v30hud'];
+    for (let i = 0; i < order.length; i++) {
+      const e = document.getElementById(order[i]);
+      if (!e) continue;
+      if (e.parentNode !== rail) rail.appendChild(e);
+      else if (rail.children[i] !== e) rail.appendChild(e);
+    }
+    return rail;
+  }
+  function tick() {
+    try {
+      const rail = ensureRail(); if (!rail) return;
+      const hide = !!document.querySelector('#modal.show');
+      if (rail.classList.contains('mmhide') !== hide) rail.classList.toggle('mmhide', hide);
+    } catch (e) {}
+  }
+  setInterval(tick, 400);
+  tick();
 })();
 </script>
 
