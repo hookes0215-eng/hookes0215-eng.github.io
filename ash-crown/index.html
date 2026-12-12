@@ -543,7 +543,7 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 /* v3.1 — 보스 출현 배너: #hud(높이 0) 밖 body 직속 + 뷰포트 기준 고정 위치 */
 #bossBanner{position:fixed!important;left:0;right:0;top:26vh;z-index:40;pointer-events:none!important}
 #bossBanner.show{opacity:1}
-/* v3.1 — 확인 모달(confirm() 대체): 게임 입력을 막고 바깥 탭으로 닫히지 않음 */
+/* v3.1 — 확인 모달(브라우저 기본 대화상자 대체): 게임 입력을 막고 바깥 탭으로 닫히지 않음 */
 #v30Ask{z-index:9999}
 #v30Ask .v30ask-box{width:min(360px,92vw);text-align:center;box-shadow:0 0 34px rgba(212,175,55,.25);background:linear-gradient(180deg,rgba(28,20,16,.97),rgba(10,7,6,.98))!important;border:2px solid #d4af37!important;color:#e8dcc4!important;border-radius:4px}
 #v30Ask .tt{color:#e8c46a!important;font-size:17px;letter-spacing:2px}
@@ -3771,7 +3771,7 @@ const UI = (() => {
     logLines.push(html); if (logLines.length > 6) logLines.shift(); if (!l) return;
     l.appendChild(el(`<div>${html}</div>`)); while (l.children.length > 6) l.removeChild(l.firstChild);
   }
-  // v3.1: 미니앱 웹뷰에서 confirm()이 항상 false라 자체 다크 판타지 확인 모달로 대체
+  // v3.1: 미니앱 웹뷰에서는 브라우저 확인 대화상자가 항상 false라 자체 다크 판타지 확인 모달로 대체
   let _askOpen = false;
   function ask(msg, onYes) {
     if (_askOpen) return;
@@ -7007,7 +7007,7 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     el.classList.toggle('dead', !WB.active);
     const nm = $('.nm', el), zn = $('.zn', el), tm = $('.tm', el), bar = $('.bar i', el), btxt = $('.bar b', el), go = $('.go', el);
     if (WB.active) {
-      nm.textContent = '🌍 ' + WB.name;
+      nm.textContent = '🌍 ' + WB.name; nm.title = WB.name;
       zn.textContent = `${WB.zoneName} · Lv.${WB.lv}`;
       const k = WB.maxHp ? Math.max(0, Math.min(1, WB.hp / WB.maxHp)) : 0;
       bar.style.width = (k * 100).toFixed(1) + '%';
