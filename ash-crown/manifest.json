@@ -1,0 +1,18 @@
+{
+  "name": "애쉬 크라운 · ASH CROWN",
+  "short_name": "애쉬 크라운",
+  "description": "애쉬 크라운 실시간 멀티플레이 테스트 서버 접속 앱",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05040a",
+  "theme_color": "#05040a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
