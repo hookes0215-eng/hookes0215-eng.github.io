@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if(location.host!=='ash-crown-mmo.onrender.com'&&!window.__mmoUrl){window.__mmoUrl='wss://ash-crown-mmo.onrender.com/ws';}</script>
-<title>애쉬 크라운 · ASH CROWN v3.1</title>
+<title>애쉬 크라운 · ASH CROWN v3.2</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc4;font-family:"Noto Sans CJK KR","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none}
@@ -570,7 +570,7 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 </style>
 </head>
 <body>
-<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.0</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
+<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.2</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
 <script>
@@ -2811,11 +2811,12 @@ function hitMob(m, mul, opts) {
   if (crit && !opts.dot) d *= ST.critDmg;
   d = Math.max(1, Math.round(d));
   m.hp -= d; m.hit = 1; m.aggro = true;
+  if (m.wb) { if (m.hp < 1) m.hp = 1; if (window.V32) V32.wbDamage(m, d); }
   if (!opts.dot && window.V14) V14.onHit(m, crit, d, opts);
   const sp = iso(m.x, m.y);
   if (opts.dot) addText(sp.x, sp.y - 40, d, '#8aff5a', 12);
-  else if (crit) { addText(sp.x, sp.y - 46, d, '#ffd23a', 20, 'crit'); Audio2.play('crit'); addFx({ type: 'spark', x: m.x, y: m.y, col: '#ffd23a', n: 10, life: 0.35 }); R.shake = Math.max(R.shake, 0.12); }
-  else { addText(sp.x, sp.y - 42, d, '#ffffff', 14); addFx({ type: 'spark', x: m.x, y: m.y, col: opts.col || '#ffe6b0', n: 5, life: 0.25 }); }
+  else if (crit) { addText(sp.x, sp.y - 46, d, '#ffd23a', 20, 'crit'); Audio2.play('crit'); addFx({ type: 'spark', x: m.x, y: m.y, col: '#ffd23a', n: 10, life: 0.35 }); R.shake = Math.max(R.shake, 0.12); if (window.V32) V32.critImpact(m, d); }
+  else { addText(sp.x, sp.y - 42, d, '#ffffff', 14); addFx({ type: 'spark', x: m.x, y: m.y, col: opts.col || '#ffe6b0', n: 5, life: 0.25 }); if (window.V32) V32.hitImpact(m, d, mul, opts); }
   if (ST.ls > 0 && !opts.dot) P.hp = Math.min(ST.maxHp, P.hp + d * ST.ls);
   if (opts.poison) { m.poison = 5; m.poisonDmg = ST.atk * 0.6; }
   if (P.buffs.oath > 0 && !opts.dot) { const h = d * 0.15; P.hp = Math.min(ST.maxHp, P.hp + h); }
@@ -3321,7 +3322,10 @@ function render() {
     const sc = tx.kind === 'crit' ? 1 + Math.max(0, 0.6 - k * 3) : 1;
     ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
     ctx.font = `900 ${Math.round(tx.size * sc)}px "Noto Serif CJK KR","Nanum Myeongjo",Georgia,serif`;
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(tx.txt, tx.x + tx.dx * k, y); ctx.fillStyle = tx.col; ctx.fillText(tx.txt, tx.x + tx.dx * k, y);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    if (tx.kind === 'crit') { ctx.shadowColor = 'rgba(255,140,40,0.95)'; ctx.shadowBlur = 10 + (1 - k) * 6; }
+    ctx.strokeText(tx.txt, tx.x + tx.dx * k, y); ctx.fillStyle = tx.col; ctx.fillText(tx.txt, tx.x + tx.dx * k, y);
+    if (tx.kind === 'crit') { ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; }
   }
   ctx.globalAlpha = 1;
   // screen-space overlays
@@ -3611,7 +3615,7 @@ const UI = (() => {
   function showTitle() {
     const has = loadSave();
     { const bb = document.getElementById('bossBanner'); if (bb) bb.style.display = 'none'; }  // v3.1: body 직속 배너는 타이틀 복귀 시 숨김
-    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.0</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
+    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.2</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
     root.appendChild(t);
     const box = $('#classes', t);
     CLASS_ORDER.forEach((id) => {
@@ -4154,7 +4158,7 @@ const UI = (() => {
       Audio2.unlock(); if (!S || P.dead > 0) return;
       const w = screenToWorld(e.clientX, e.clientY);
       // npc
-      for (const n of R.npcs) { if (n.peer) continue; const p = iso(n.x, n.y), q = iso(w.x, w.y); if (Math.abs(p.x - q.x) < 22 && q.y < p.y + 8 && q.y > p.y - 70) { if (n.role === 'priest') { P.hp = ST.maxHp; P.mp = ST.maxMp; addFx({ type: 'pillar', x: P.x, y: P.y, col: '#ffe9a0', life: 0.9, w: 16, r: 60 }); toast('신관 세라핀의 축복 · 체력/마나 완전 회복', 'lv'); return; } if (n.role === 'quest') { window.V17 && V17.questPopup(true); return; } openModal(n.role === 'shop' ? 'shop' : n.role === 'enchant' ? 'ench' : 'map'); return; } }
+      for (const n of R.npcs) { if (n.peer) { const p = iso(n.x, n.y), q = iso(w.x, w.y); if (Math.abs(p.x - q.x) < 28 && q.y < p.y + 16 && q.y > p.y - 78) { if (window.V32) V32.peerTap(n); return; } continue; } const p = iso(n.x, n.y), q = iso(w.x, w.y); if (Math.abs(p.x - q.x) < 22 && q.y < p.y + 8 && q.y > p.y - 70) { if (n.role === 'priest') { P.hp = ST.maxHp; P.mp = ST.maxMp; addFx({ type: 'pillar', x: P.x, y: P.y, col: '#ffe9a0', life: 0.9, w: 16, r: 60 }); toast('신관 세라핀의 축복 · 체력/마나 완전 회복', 'lv'); return; } if (n.role === 'quest') { window.V17 && V17.questPopup(true); return; } openModal(n.role === 'shop' ? 'shop' : n.role === 'enchant' ? 'ench' : 'map'); return; } }
       // monster pick (screen-space)
       let best = null, bd = 34;
       for (const m of R.mobs) { if (m.hp <= 0) continue; const p = iso(m.x, m.y), q = iso(w.x, w.y); const d = Math.hypot(p.x - q.x, (p.y - (m.boss ? 40 : 18)) - q.y) / (m.boss ? 2 : 1); if (d < bd) { bd = d; best = m; } }
@@ -6426,6 +6430,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     }
     function later() { setTimeout(connect, retry); retry = Math.min(30000, retry * 2); }
     function onMsg(m) {
+      if (window.V32) { try { V32.onMsg(m); } catch (e) { } }
       if (m.t === 'hello') { pid = m.pid; n = m.online; }
       else if (m.t === 'online') n = m.n;
       else if (m.t === 'snap') {
@@ -6453,13 +6458,14 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       return true;
     }
     function reqRanks() { if (online && ws && ws.readyState === 1) try { ws.send(JSON.stringify({ t: 'ranks' })); } catch (e) { } }
+    function send(obj) { if (online && ws && ws.readyState === 1) { try { ws.send(JSON.stringify(obj)); return true; } catch (e) { } } return false; }
     function localRanks() {
       const list = []; let slots = {}; try { slots = (window.V21 && V21.getSlots()) || {}; } catch (e) { }
       for (const id in slots) { const st = slots[id]; if (!st || !st.cls) continue; if (hasS() && id === S.charId) continue; list.push({ id, name: st.name || CLASSES[st.cls].name, cls: st.cls, lv: st.lv, cp: (st.v30 && st.v30.cp) || 0, avatarId: st.avatarEq, online: false }); }
       if (hasS()) list.push({ id: S.charId, name: S.name, cls: S.cls, lv: S.lv, cp: ST.cp, avatarId: S.avatarEq, online: true, me: true });
       return list.sort((a, b) => b.cp - a.cp).slice(0, 20).map((r, i) => Object.assign(r, { rank: i + 1 }));
     }
-    return { tick, chat, reqRanks, localRanks, peers, get online() { return online; }, get n() { return n; }, get ranks() { return ranks; }, get canNet() { return canNet; }, get pid() { return pid; } };
+    return { tick, chat, send, reqRanks, localRanks, peers, get online() { return online; }, get n() { return n; }, get ranks() { return ranks; }, get canNet() { return canNet; }, get pid() { return pid; } };
   })();
   function rankHtml() {
     const net = MMO.online && MMO.ranks; const list = net ? MMO.ranks : MMO.localRanks(); const medal = ['🥇', '🥈', '🥉'];
@@ -6517,7 +6523,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       g.querySelector('#rankBtn').onclick = (e) => { e.stopPropagation(); MMO.reqRanks(); openPanel('rank'); };
     }
     { const g = $('#v30hud'), mm = $('#minimap'); if (g && mm && mm.offsetParent !== null) { const top = mm.offsetTop + mm.offsetHeight + 4; if (g._top !== top) { g._top = top; g.style.top = top + 'px'; g.style.width = mm.offsetWidth + 'px'; } } }
-    const pill = $('#onPill'); const txt = MMO.online ? `🟢 접속 ${MMO.n}명` : '⚪ 솔로 모드'; if (pill.textContent !== txt) { pill.textContent = txt; pill.classList.toggle('on', MMO.online); }
+    const pill = $('#onPill'); const txt = (window.V32 && V32.srvText && V32.srvText()) || (MMO.online ? `🟢 접속 ${MMO.n}명` : '⚪ 솔로 모드'); if (pill.textContent !== txt) { pill.textContent = txt; pill.classList.toggle('on', MMO.online); }
     const dl = dgLeft('gold') + dgLeft('rune'); const db = $('#dgBtn'); if (db) db.classList.toggle('has', dl > 0 && !run);
     const lg = $('#log'); if (lg && !$('#chatBtn')) {
       const b = mk('<button class="btn" id="chatBtn" title="월드 채팅">💬</button>'); const box = mk('<div id="chatBox"><input id="chatIn" maxlength="60" placeholder="월드 채팅 (최대 60자) · Enter 전송" autocomplete="off"><button class="btn" id="chatSend">전송</button></div>');
@@ -6623,5 +6629,729 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
 })();
 
 </script>
+<style id="v32css">
+/* ===== v3.2 : 월드 보스 · 파티 · 클라우드 · 프로필 ===== */
+#v32wb{position:absolute;left:6px;bottom:92px;width:236px;box-sizing:border-box;padding:4px 6px 5px;border:1px solid rgba(196,72,52,.75);border-radius:5px;background:linear-gradient(#1d0e0be8,#0a0505ee);box-shadow:inset 0 0 10px rgba(0,0,0,.8),0 2px 8px rgba(0,0,0,.6);color:#e8dcc4;font-size:9.5px;line-height:13px;z-index:6;pointer-events:none;display:none}
+#v32wb .w1{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#v32wb .nm{font-weight:900;color:#ffb08a;font-size:10px;overflow:hidden;text-overflow:ellipsis}
+#v32wb .zn{color:#cbb894;font-size:9px}
+#v32wb .tm{margin-left:auto;color:#ffd36a;font-weight:900;font-size:9.5px}
+#v32wb .bar{height:8px;margin-top:3px;border-radius:4px;background:#150a08;border:1px solid #4a2a20;overflow:hidden;position:relative}
+#v32wb .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3a,#c41a1a);transition:width .25s linear}
+#v32wb .bar b{position:absolute;inset:0;text-align:center;font-size:8px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000;line-height:8px}
+#v32wb .go{pointer-events:auto;margin-left:auto;padding:1px 8px!important;font-size:9px!important;font-weight:900;border-radius:9px!important;height:17px!important;min-height:0!important;background:linear-gradient(180deg,#7a2a12,#3a1206)!important;border:1px solid #ff9a6a!important;color:#ffe0c0!important}
+#v32wb.live{border-color:#ff5a3a;box-shadow:inset 0 0 12px rgba(255,60,20,.25),0 0 8px rgba(255,80,40,.35)}
+#v32wb.dead .bar i{background:#4a4a4a}
+#onPill.wake{color:#a8760a;background:#fff6d8!important}
+#v30hud #v32pty{flex:1 1 100%;text-align:center;font-size:10px;font-weight:900;padding:2px 6px;border-radius:12px;background:#fff4d8!important;color:#a86a10;white-space:nowrap;display:none}
+#v30hud #v32pty.on{display:block}
+#chatBtn{left:212px!important;bottom:142px!important}
+#chatBox{bottom:176px!important}
+#v32cloudBtn{width:auto!important;min-width:30px;padding:0 7px!important;font-weight:900;font-size:12px;border-radius:16px!important}
+#v32banner{position:fixed;left:0;right:0;top:20vh;z-index:45;text-align:center;pointer-events:none;font-family:"Noto Serif CJK KR","Nanum Myeongjo",Georgia,serif;opacity:0;transition:opacity .35s}
+#v32banner.show{opacity:1}
+#v32banner .b1{font-size:26px;font-weight:900;color:#ffe08a;text-shadow:0 0 18px rgba(255,180,40,.85),0 2px 0 #3a1a00}
+#v32banner .b2{font-size:14px;color:#ffd8b0;text-shadow:0 2px 4px #000}
+#v32banner .b3{font-size:11px;color:#e8dcc4;text-shadow:0 2px 4px #000;margin-top:2px}
+#v32prof,#v32cloud{position:fixed;inset:0;z-index:60;background:rgba(20,10,14,.55);display:flex;align-items:center;justify-content:center}
+#v32prof .box,#v32cloud .box{width:min(340px,92vw);max-height:86vh;overflow:auto;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fff8ec,#f3e2c8);border:3px solid #d4af37;color:#5a3a20;box-shadow:0 10px 40px rgba(0,0,0,.55);font-size:12px}
+#v32prof .tt,#v32cloud .tt{font-family:"Noto Serif CJK KR",Georgia,serif;font-size:17px;font-weight:900;color:#8a4a20;text-align:center;margin-bottom:6px}
+#v32prof .row{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-radius:8px;background:#fffdf6;border:1px solid #f0d8b0;margin-bottom:3px}
+#v32prof .row b{color:#8a4a20}
+#v32prof .sub{font-size:10.5px;color:#8a6a4a;text-align:center;margin:4px 0 8px}
+#v32prof input,#v32cloud input{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:10px;border:2px solid #e0b88a;background:#fffdf6;color:#5a3a20;font-size:12px;outline:none;margin-bottom:6px}
+#v32cloud label{display:block;font-size:10.5px;font-weight:800;color:#8a6a4a;margin:2px 0 2px}
+#v32prof .btns,#v32cloud .btns{display:flex;gap:6px;margin-top:8px}
+#v32prof .btns .btn,#v32cloud .btns .btn{flex:1;padding:8px 0;border-radius:10px;font-weight:900;font-size:12px;background:linear-gradient(180deg,#fff,#f0dcc0);border:2px solid #d8b88a;color:#6a4020}
+#v32cloud .btns .btn.gold{background:linear-gradient(180deg,#ffe9a8,#e8b84a);border-color:#b8860b;color:#4a2a06}
+#v32cloud .st{font-size:10.5px;min-height:15px;margin-top:6px;color:#8a6a4a;text-align:center;line-height:14px}
+#v32cloud .st.err{color:#b03030}#v32cloud .st.ok{color:#2f7a3a}
+#v32cloud .hint{font-size:10px;color:#9a7a5a;line-height:14px;margin-top:4px}
+.wreply{color:#ffd36a;font-weight:900;text-decoration:underline;cursor:pointer;margin-left:3px}
+</style>
+<script>
+/* ===================== Ash Crown v3.2 =====================
+   1) 협동: 월드 보스 · 파티 버프 · 유저 프로필/귓속말
+   2) 클라우드 세이브 · 서버 상태 배지
+   3) 타격감: 히트스톱 · 치명타 강조 · 스킬 링/파티클 · 신규 효과음
+========================================================== */
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const mk = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
+  const esc = (v) => String(v == null ? '' : v).replace(/[<>&"'`]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch]));
+  const hasS = () => typeof S !== 'undefined' && !!S;
+  const fmtN = (n) => { try { return fmt(n); } catch (e) { return String(n); } };
+  const MMO = () => (window.V30 && window.V30.MMO) || null;
+
+  // ---------------- 1. 효과음 (v3.2) ----------------
+  const SFX = (() => {
+    let ctx = null, bus = null, noiseBuf = null;
+    const last = {};
+    function ac() {
+      let c = null;
+      try { c = Audio2._ctx && Audio2._ctx(); } catch (e) { c = null; }
+      if (!c) return null;
+      if (c !== ctx) {
+        ctx = c; bus = ctx.createGain(); bus.gain.value = 0.5; bus.connect(ctx.destination); noiseBuf = null;
+      }
+      return ctx;
+    }
+    function vol() { try { return Audio2.isMuted() ? 0 : (Audio2.getVolume ? Audio2.getVolume() : 1); } catch (e) { return 1; } }
+    function nb(c) {
+      if (!noiseBuf) {
+        noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.6), c.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      return noiseBuf;
+    }
+    function tone(f, t, dur, type, v, to, atk) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + (atk || 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.05);
+    }
+    function nz(t, dur, v, type, f, q, to) {
+      const s = ctx.createBufferSource(); s.buffer = nb(ctx);
+      const fl = ctx.createBiquadFilter(); fl.type = type || 'bandpass'; fl.frequency.setValueAtTime(f || 1200, t); fl.Q.value = q || 1.2;
+      if (to) fl.frequency.exponentialRampToValueAtTime(to, t + dur);
+      const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(fl); fl.connect(g); g.connect(bus);
+      s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.05);
+    }
+    function play(name) {
+      const c = ac(); if (!c) return;
+      if (vol() <= 0.001) return;
+      const now = c.currentTime;
+      if (last[name] && now - last[name] < 0.045) return;
+      last[name] = now;
+      bus.gain.setTargetAtTime(0.5 * vol(), now, 0.02);
+      const t = now + 0.004;
+      switch (name) {
+        case 'impact': // 스킬 적중: 묵직한 타격 + 금속 잔향
+          nz(t, 0.13, 0.42, 'bandpass', 1900, 1.4, 500);
+          tone(120, t, 0.11, 'triangle', 0.3, 52);
+          tone(760, t + 0.01, 0.09, 'square', 0.05, 420);
+          break;
+        case 'crit': // 치명타: 강한 저역 + 쇳소리 링
+          nz(t, 0.1, 0.5, 'highpass', 2600, 1, 6200);
+          tone(70, t, 0.24, 'sine', 0.5, 30);
+          tone(1180, t, 0.22, 'sine', 0.12, 1560);
+          tone(1770, t + 0.02, 0.18, 'triangle', 0.07, 2100);
+          break;
+        case 'wbh': // 월드 보스 피격: 둔탁한 강타
+          nz(t, 0.16, 0.3, 'lowpass', 900, 0.8, 160);
+          tone(62, t, 0.18, 'sawtooth', 0.22, 34);
+          break;
+        case 'wb_spawn': // 월드 보스 출현: 뿔피리
+          tone(58, t, 1.9, 'sawtooth', 0.3, 42, 0.18);
+          tone(87, t + 0.05, 1.8, 'sawtooth', 0.16, 60, 0.2);
+          tone(116, t + 0.1, 1.6, 'triangle', 0.1, 88, 0.2);
+          nz(t, 1.6, 0.16, 'lowpass', 700, 0.9, 120);
+          break;
+        case 'wb_clear': // 월드 보스 처치: 승리 아르페지오
+          [523, 659, 784, 1046, 1318].forEach((f, i) => { tone(f, t + i * 0.085, 0.85, 'triangle', 0.18); tone(f / 2, t + i * 0.085, 0.85, 'sine', 0.09); });
+          nz(t, 1.2, 0.14, 'highpass', 5200, 0.8);
+          tone(1568, t + 0.42, 1.1, 'sine', 0.09);
+          break;
+        case 'reward':
+          [784, 988, 1318].forEach((f, i) => tone(f, t + i * 0.07, 0.5, 'triangle', 0.14));
+          tone(2093, t + 0.2, 0.4, 'sine', 0.06);
+          break;
+        case 'whisper':
+          tone(1046, t, 0.12, 'sine', 0.12);
+          tone(1568, t + 0.09, 0.18, 'sine', 0.1);
+          break;
+        case 'cloud_ok':
+          tone(880, t, 0.1, 'sine', 0.12); tone(1174, t + 0.08, 0.16, 'sine', 0.1); tone(1568, t + 0.16, 0.3, 'triangle', 0.1);
+          break;
+        case 'cloud_err':
+          tone(240, t, 0.18, 'square', 0.1, 120); tone(180, t + 0.1, 0.22, 'sawtooth', 0.08, 90);
+          break;
+        case 'ui':
+          tone(760, t, 0.05, 'square', 0.04, 900);
+          break;
+      }
+    }
+    return { play };
+  })();
+
+  // ---------------- 2. 히트스톱 + 임팩트 ----------------
+  const STOP = { t: 0 };
+  function hitStop(sec) { if (!hasS()) return; STOP.t = Math.max(STOP.t, sec); }
+  const _update = update;
+  update = function (dt) {
+    if (STOP.t > 0) {
+      STOP.t = Math.max(0, STOP.t - dt);
+      return _update.call(this, dt * 0.1);
+    }
+    return _update.apply(this, arguments);
+  };
+
+  function fxRing(x, y, col, r, life) { try { addFx({ type: 'ring', x, y, col, life: life || 0.3, r: r || 28 }); } catch (e) { } }
+  function fxSpark(x, y, col, n, life) { try { addFx({ type: 'spark', x, y, col, n: n || 8, life: life || 0.32 }); } catch (e) { } }
+
+  function critImpact(m, d) {
+    if (!m || !hasS()) return;
+    hitStop(0.042);
+    try { R.shake = Math.max(R.shake, m.wb ? 0.32 : 0.2); } catch (e) { }
+    fxRing(m.x, m.y, '#ffd23a', m.boss ? 44 : 30, 0.3);
+    fxSpark(m.x, m.y, '#fff0a8', m.boss ? 18 : 12, 0.4);
+    try { addFx({ type: 'burst', x: m.x, y: m.y, col: '#ffb03a', life: 0.2, r: 18 }); } catch (e) { }
+    SFX.play('crit');
+  }
+
+  function hitImpact(m, d, mul, opts) {
+    if (!m || !hasS()) return;
+    const col = (opts && opts.col) || '#ffe6b0';
+    const skill = !!col && col !== '#ffe6b0' ? true : (mul || 1) >= 1.4;
+    if (!skill) return;
+    hitStop(0.028);
+    try { R.shake = Math.max(R.shake, 0.13); } catch (e) { }
+    fxRing(m.x, m.y, col, m.boss ? 40 : 24, 0.28);
+    fxSpark(m.x, m.y, col, 7, 0.28);
+    SFX.play('impact');
+  }
+
+  // 월드 보스 이름/체력 표시 (drawMob 은 boss 의 이름표를 그리지 않음)
+  const _drawMob = drawMob;
+  drawMob = function (m) {
+    const r = _drawMob.apply(this, arguments);
+    try {
+      if (m && m.wb && m.hp > 0 && m.spawnT <= 0) {
+        const c = (typeof ctx !== 'undefined' && ctx) ? ctx : null;
+        if (c) {
+          const p = iso(m.x, m.y); const top = p.y - 110;
+          const hpk = Math.max(0, Math.min(1, m.hp / m.maxHp));
+          c.save();
+          c.textAlign = 'center';
+          c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(p.x - 44, top - 2, 88, 7);
+          c.fillStyle = '#ff6a3a'; c.fillRect(p.x - 43, top - 1, 86 * hpk, 5);
+          c.font = '900 10px "Noto Sans CJK KR","Nanum Gothic",sans-serif';
+          c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.9)';
+          c.strokeText('🌍 ' + m.name, p.x, top - 6);
+          c.fillStyle = '#ffd8a0'; c.fillText('🌍 ' + m.name, p.x, top - 6);
+          c.restore();
+        }
+      }
+    } catch (e) { }
+    return r;
+  };
+
+  // ---------------- 3. 협동 파티 버프 ----------------
+  function partyN() {
+    if (!hasS()) return 0;
+    const M = MMO(); if (!M || !M.online) return 0;
+    let n = 0; const z = S.zone;
+    try { M.peers.forEach((p) => { if (p.zone === z) n++; }); } catch (e) { }
+    return Math.min(5, n);
+  }
+  const partyPct = () => partyN() * 10;
+
+  const _gainExp = gainExp;
+  gainExp = function (n) {
+    const p = partyPct();
+    if (p && n > 0) return _gainExp.call(this, Math.max(1, Math.round(n * (1 + p / 100))));
+    return _gainExp.apply(this, arguments);
+  };
+  const _dropAt = dropAt;
+  dropAt = function (x, y, d) {
+    const p = partyPct();
+    if (p && d && d.kind === 'crown' && d.amt) d.amt = Math.round(d.amt * (1 + p / 100));
+    return _dropAt.apply(this, arguments);
+  };
+
+  // ---------------- 4. 월드 보스 ----------------
+  const WB = { active: false, name: '', zone: -1, zoneName: '', lv: 1, hp: 0, maxHp: 1, nextAt: 0, attackers: 0, seenActive: false, seen: false };
+  let wbMob = null, wbPend = 0, wbSendT = 0, wbForceT = 0, wbSpawnT = 0;
+
+  function wbZoneMin() { try { return ZONES[WB.zone] ? ZONES[WB.zone].minLv : 1; } catch (e) { return 1; } }
+
+  function removeWBMob(burst) {
+    if (!wbMob) return;
+    try {
+      const i = R.mobs.indexOf(wbMob);
+      if (i >= 0) R.mobs.splice(i, 1);
+      if (burst) {
+        addFx({ type: 'burst', x: wbMob.x, y: wbMob.y, col: '#ff6a3a', life: 1.1, r: 110 });
+        addFx({ type: 'ring', x: wbMob.x, y: wbMob.y, col: '#ffd36a', life: 0.8, r: 120 });
+      }
+    } catch (e) { }
+    wbMob = null;
+  }
+
+  function ensureWBMob() {
+    if (!hasS() || !WB.active || S.zone !== WB.zone || P.dead > 0) { removeWBMob(false); return; }
+    try {
+      if (wbMob && R.mobs.indexOf(wbMob) >= 0) {
+        wbMob.name = WB.name; wbMob.lv = WB.lv; wbMob.maxHp = WB.maxHp;
+        const now = performance.now();
+        if (now - wbForceT > 2000 || WB.hp < wbMob.hp) { wbMob.hp = Math.max(1, WB.hp); wbForceT = now; }
+        return;
+      }
+      const spawnX = W / 2 + (Math.random() < 0.5 ? -1 : 1) * 170;
+      const spawnY = W / 2 - 150;
+      wbMob = {
+        def: { lvOff: 0 }, wb: 1, boss: true,
+        name: WB.name, shape: WB.shape || 'goblin', col: WB.col || '#7aa03a', col2: WB.col2 || '#8a2a1a',
+        scale: 2.5, lv: WB.lv, x: spawnX, y: spawnY, hp: Math.max(1, WB.hp), maxHp: WB.maxHp,
+        atk: (9 + WB.lv * 2.6) * 1.55, def: WB.lv * 0.9, face: 1, walk: 0, atkT: -1, atkCd: 1.6,
+        aggro: true, wander: null, hit: 0, stun: 0, poison: 0, poisonDmg: 0, ranged: false, range: 58,
+        spd: 58 * 0.68, slamCd: 5, spawnT: 0.9, uid: R.uid++,
+      };
+      R.mobs.push(wbMob);
+      addFx({ type: 'ring', x: spawnX, y: spawnY, col: '#ff6a3a', life: 0.9, r: 90 });
+      SFX.play('wb_spawn');
+    } catch (e) { }
+  }
+
+  function wbState(m) {
+    const was = WB.active;
+    WB.active = !!m.active;
+    WB.name = m.name || WB.name; WB.zone = typeof m.zone === 'number' ? m.zone : WB.zone;
+    WB.zoneName = m.zoneName || WB.zoneName; WB.lv = m.lv || WB.lv;
+    WB.hp = Math.max(0, m.hp || 0); WB.maxHp = m.maxHp || 1; WB.attackers = m.attackers || 0;
+    WB.shape = m.shape; WB.col = m.col; WB.col2 = m.col2;
+    if (!WB.active) {
+      const left = (typeof m.next === 'number' && typeof m.now === 'number') ? Math.max(0, m.next - m.now) : 0;
+      WB.nextAt = Date.now() + left * 1000;
+      WB.seenActive = false;
+      WB.seen = true;
+      removeWBMob(false);
+    } else {
+      WB.nextAt = 0;
+      const first = !WB.seen;
+      WB.seen = true;
+      if (!was && !first) {
+        WB.seenActive = true;
+        wbSpawnT = performance.now();
+        try {
+          log(`<b class="r">🌍 월드 보스 [${esc(WB.name)}] 출현!</b> ${esc(WB.zoneName)} (Lv.${WB.lv}) · 모두 함께 공략하세요`);
+          UI.toast(`🌍 월드 보스 출현 · ${WB.zoneName}`, 'rare');
+        } catch (e) { }
+        SFX.play('wb_spawn');
+        if (hasS() && S.zone !== WB.zone) {
+          try { addFx({ type: 'ring', x: P.x, y: P.y, col: '#ff6a3a', life: 0.8, r: 80 }); } catch (e) { }
+        }
+      }
+      ensureWBMob();
+    }
+    paintWB();
+  }
+
+  function wbDamage(m, d) {
+    if (!m || !m.wb) return;
+    wbPend += Math.max(1, Math.round(d));
+    if (SFX && Math.random() < 0.5) SFX.play('wbh');
+  }
+
+  function wbClear(m) {
+    const wasHere = hasS() && S.zone === WB.zone;
+    WB.active = false; WB.hp = 0;
+    WB.nextAt = Date.now() + (m.next || 120) * 1000;
+    WB.seenActive = false;
+    removeWBMob(true);
+    try {
+      R.flash = { col: 'rgba(255,200,90,', t: 0.5 };
+      R.shake = Math.max(R.shake, 0.5);
+    } catch (e) { }
+    let topTxt = '';
+    try {
+      const top = (m.top || []).slice(0, 3);
+      topTxt = top.map((t, i) => `${['🥇', '🥈', '🥉'][i]} ${esc(t.name)} ${fmtN(t.dmg)}`).join(' · ');
+      log(`<b class="y">🌍 월드 보스 [${esc(m.name)}] 처치!</b> ${topTxt ? '기여도: ' + topTxt : ''} · 보상 풀 <b class="y">${fmtN((m.reward || {}).gold || 0)} 골드</b>`);
+    } catch (e) { }
+    SFX.play('wb_clear');
+    banner('월드 보스 처치!', esc(m.name || ''), topTxt || '참여 보상이 지급됩니다');
+    if (hasS() && wasHere) hitStop(0.06);
+    paintWB();
+  }
+
+  function wbReward(m) {
+    if (!hasS()) return;
+    const gold = Math.max(0, Math.round(m.gold || 0));
+    const rune = Math.max(0, Math.round(m.rune || 0));
+    try {
+      S.crown += gold;
+      S.runes.wrune = (S.runes.wrune || 0) + Math.ceil(rune / 2);
+      S.runes.arune = (S.runes.arune || 0) + Math.floor(rune / 2);
+      log(`🎁 <b class="y">월드 보스 보상</b> +${fmtN(gold)} 골드 · 룬석 ${rune}개 (기여 ${((m.share || 0) * 100).toFixed(1)}%)`);
+      UI.toast(`🎁 월드 보스 보상 +${fmtN(gold)} 골드`, 'rare');
+      SFX.play('reward');
+      refreshStats(); UI.refreshAll(); save();
+    } catch (e) { }
+    paintWB();
+  }
+
+  function banner(a, b, c) {
+    let el = $('#v32banner');
+    if (!el) { el = mk('<div id="v32banner"><div class="b1"></div><div class="b2"></div><div class="b3"></div></div>'); document.body.appendChild(el); }
+    el.querySelector('.b1').textContent = a || '';
+    el.querySelector('.b2').textContent = b || '';
+    el.querySelector('.b3').textContent = c || '';
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function paintWB() {
+    const el = $('#v32wb'); if (!el) return;
+    const live = WB.active && hasS() && S.zone === WB.zone;
+    const here = WB.active;
+    el.style.display = here || (WB.nextAt && hasS()) ? 'block' : 'none';
+    el.classList.toggle('live', live);
+    el.classList.toggle('dead', !WB.active);
+    const nm = $('.nm', el), zn = $('.zn', el), tm = $('.tm', el), bar = $('.bar i', el), btxt = $('.bar b', el), go = $('.go', el);
+    if (WB.active) {
+      nm.textContent = '🌍 ' + WB.name;
+      zn.textContent = `${WB.zoneName} · Lv.${WB.lv}`;
+      const k = WB.maxHp ? Math.max(0, Math.min(1, WB.hp / WB.maxHp)) : 0;
+      bar.style.width = (k * 100).toFixed(1) + '%';
+      btxt.textContent = `${fmtN(WB.hp)} / ${fmtN(WB.maxHp)}${WB.attackers ? ` · ${WB.attackers}명 참전` : ''}`;
+      tm.textContent = '진행 중';
+      if (live) { go.style.display = 'none'; }
+      else {
+        go.style.display = 'block';
+        const okLv = S.lv >= wbZoneMin();
+        go.textContent = okLv ? '참전' : `Lv.${wbZoneMin()}`;
+        go.disabled = !okLv;
+        go.style.opacity = okLv ? '1' : '.6';
+      }
+    } else {
+      nm.textContent = '🌍 다음 월드 보스';
+      zn.textContent = WB.zoneName || '—';
+      const left = Math.max(0, Math.floor((WB.nextAt - Date.now()) / 1000));
+      const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
+      bar.style.width = '0%';
+      btxt.textContent = '처치 완료 · 잠시 후 다시 출현';
+      tm.textContent = `${mm}:${ss}`;
+      go.style.display = 'none';
+    }
+  }
+
+  // ---------------- 5. 피어 프로필 · 1:1 귓속말 ----------------
+  const CLASS_NM = (c) => { try { return (CLASSES[c] && CLASSES[c].name) || c || '-'; } catch (e) { return c || '-'; } };
+  const AV_NM = (id) => { if (!id) return ''; try { const a = AVATARS.find((x) => x.id === id); return a ? a.name : ''; } catch (e) { return ''; } };
+  const PET_NM = (id) => { if (!id) return ''; try { const a = FAMILIARS.find((x) => x.id === id); return a ? a.name : ''; } catch (e) { return ''; } };
+
+  function openProfile(p) {
+    closeProfile();
+    const rows = [];
+    rows.push(`<div class="row"><span>직업</span><b>${esc(CLASS_NM(p.cls))}</b></div>`);
+    rows.push(`<div class="row"><span>레벨</span><b>Lv.${p.lv | 0}</b></div>`);
+    rows.push(`<div class="row"><span>전투력</span><b>${fmtN(p.cp | 0)}</b></div>`);
+    const av = AV_NM(p.avatarId), pet = PET_NM(p.petId);
+    if (av) rows.push(`<div class="row"><span>아바타</span><b>${esc(av)}</b></div>`);
+    if (pet) rows.push(`<div class="row"><span>펫</span><b>${esc(pet)}</b></div>`);
+    const el = mk(`<div id="v32prof"><div class="box">
+      <div class="tt">${esc(p.name || '모험가')}</div>
+      <div class="sub">${MMO() && MMO().online ? '접속 중 · 같은 지역' : '솔로 모드'}</div>
+      ${rows.join('')}
+      <div style="margin-top:8px;font-size:10.5px;font-weight:800;color:#8a6a4a">1:1 귓속말</div>
+      <input id="v32wIn" maxlength="80" placeholder="보낼 메시지 (최대 80자)" autocomplete="off">
+      <div class="btns"><button class="btn" data-x="close">닫기</button><button class="btn gold" data-x="send">보내기</button></div>
+    </div></div>`);
+    document.body.appendChild(el);
+    const inp = el.querySelector('#v32wIn');
+    const send = () => {
+      const txt = String(inp.value || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 80);
+      if (!txt) { inp.focus(); return; }
+      if (whisper(p.pid, txt, p.name)) { inp.value = ''; closeProfile(); }
+    };
+    el.addEventListener('click', (e) => {
+      if (e.target === el) return closeProfile();
+      const b = e.target.closest('[data-x]'); if (!b) return;
+      if (b.dataset.x === 'close') closeProfile(); else send();
+    });
+    inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); if (e.key === 'Escape') closeProfile(); });
+    setTimeout(() => inp.focus(), 30);
+    SFX.play('ui');
+  }
+  function closeProfile() { const e = $('#v32prof'); if (e) e.remove(); }
+
+  function peerTap(n) {
+    if (!n || !n.peer) return;
+    const st = n.st || {};
+    openProfile({ pid: n.pid, name: st.name, cls: st.cls, lv: st.lv, cp: st.cp, avatarId: st.avatarId, petId: st.petId });
+  }
+
+  function whisper(pid, text, name) {
+    const M = MMO();
+    if (!M || !M.online) { try { UI.toast('솔로 모드에서는 귓속말을 보낼 수 없습니다', 'warn'); } catch (e) { } return false; }
+    const ok = M.send({ t: 'whisper', toPid: pid | 0, text });
+    if (!ok) { try { UI.toast('서버 연결이 끊겨 전송하지 못했습니다', 'warn'); } catch (e) { } return false; }
+    SFX.play('ui');
+    return true;
+  }
+
+  function onWhisper(m) {
+    try {
+      if (m.echo) {
+        if (!m.delivered) log(`<span class="wchat">[귓속말→${esc((m.to || {}).name || '')}]</span> <span class="small">상대가 접속 중이 아닙니다</span>`);
+        else log(`<span class="wchat me">[귓속말→${esc((m.to || {}).name || '')}] ${esc(m.text)}</span>`);
+      } else {
+        const f = m.from || {};
+        log(`<span class="wchat">[귓속말] ${esc(f.name)}:</span> ${esc(m.text)} <a class="wreply" data-wpid="${f.pid | 0}" data-wname="${esc(f.name)}" data-wcls="${esc(f.cls)}" data-wlv="${f.lv | 0}">답장</a>`);
+        try { UI.toast(`💬 ${f.name}의 귓속말`, 'zone'); } catch (e) { }
+        SFX.play('whisper');
+      }
+    } catch (e) { }
+  }
+  function onWhisperFail(m) {
+    try {
+      UI.toast(m.why === 'offline' ? '상대가 접속 중이 아닙니다' : '귓속말을 보낼 수 없습니다', 'warn');
+      SFX.play('cloud_err');
+    } catch (e) { }
+  }
+
+  // 로그의 [답장] 클릭 → 해당 유저 프로필
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('.wreply');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    openProfile({ pid: +a.dataset.wpid, name: a.dataset.wname, cls: a.dataset.wcls, lv: +a.dataset.wlv, cp: 0 });
+  }, true);
+
+  // ---------------- 6. 클라우드 세이브 ----------------
+  const CLOUD_LS = 'ashcrown_cloud_id';
+  function apiBase() {
+    const u = window.__mmoUrl;
+    if (!u) return '';
+    return String(u).replace(/^ws/, 'http').replace(/\/ws\/?$/, '');
+  }
+  function snapshot() {
+    let slots = {};
+    try { slots = (window.V21 && V21.getSlots()) || {}; } catch (e) { slots = {}; }
+    return {
+      v: 2, game: 'ashcrown', ver: '3.2', at: Date.now(),
+      char: hasS() ? JSON.parse(JSON.stringify(S)) : null,
+      slots,
+    };
+  }
+  async function cloudPost(route, body) {
+    const url = apiBase() + route;
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), mode: 'cors' });
+    let j = null;
+    try { j = await res.json(); } catch (e) { j = null; }
+    return { status: res.status, json: j || {} };
+  }
+
+  function openCloud() {
+    closeCloud();
+    let savedKey = '';
+    try { savedKey = localStorage.getItem(CLOUD_LS) || ''; } catch (e) { }
+    const el = mk(`<div id="v32cloud"><div class="box">
+      <div class="tt">☁️ 클라우드 세이브</div>
+      <div style="font-size:10.5px;color:#8a6a4a;text-align:center;margin:-2px 0 8px;line-height:15px">동기화 ID와 4자리 PIN만 있으면<br>다른 기기에서 이어서 플레이할 수 있습니다</div>
+      <label>동기화 ID (영문·숫자 4~32자)</label>
+      <input id="v32cKey" maxlength="32" placeholder="예: yongun-ash" autocomplete="off" spellcheck="false" value="${esc(savedKey)}">
+      <label>PIN (숫자 4자리)</label>
+      <input id="v32cPin" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••" autocomplete="off">
+      <div class="btns"><button class="btn" data-c="close">닫기</button><button class="btn" data-c="load">불러오기</button><button class="btn gold" data-c="save">저장</button></div>
+      <div class="st" id="v32cSt"></div>
+      <div class="hint">· 저장은 이 기기의 현재 캐릭터·모든 슬롯을 서버에 업로드합니다.<br>· 불러오기는 이 기기의 세이브를 덮어씁니다.<br>· 서버가 잠들어 있으면 최대 50초 걸릴 수 있습니다.</div>
+    </div></div>`);
+    document.body.appendChild(el);
+    const keyI = el.querySelector('#v32cKey'), pinI = el.querySelector('#v32cPin'), st = el.querySelector('#v32cSt');
+    const say = (t, cls) => { st.textContent = t; st.className = 'st' + (cls ? ' ' + cls : ''); };
+    pinI.addEventListener('keydown', (e) => { e.stopPropagation(); });
+    keyI.addEventListener('keydown', (e) => { e.stopPropagation(); });
+    el.querySelectorAll('input').forEach((i) => ['pointerdown', 'click'].forEach((t) => i.addEventListener(t, (e) => e.stopPropagation())));
+    const read = () => {
+      const key = String(keyI.value || '').trim(), pin = String(pinI.value || '').trim();
+      if (!/^[A-Za-z0-9_-]{4,32}$/.test(key)) { say('동기화 ID는 영문·숫자 4~32자입니다', 'err'); return null; }
+      if (!/^\d{4}$/.test(pin)) { say('PIN은 숫자 4자리입니다', 'err'); return null; }
+      return { key, pin };
+    };
+    const doSave = async () => {
+      const v = read(); if (!v) return;
+      const data = snapshot();
+      const bytes = JSON.stringify(data).length;
+      say('업로드 중… (' + Math.round(bytes / 1024) + 'KB)');
+      try {
+        const r = await cloudPost('/api/save', { key: v.key, pin: v.pin, data });
+        if (r.json.ok) {
+          try { localStorage.setItem(CLOUD_LS, v.key); } catch (e) { }
+          say(`저장 완료 · 캐릭터 ${r.json.chars || 0}명 · ${new Date((r.json.updated || 0) * 1000).toLocaleTimeString('ko-KR')}`, 'ok');
+          SFX.play('cloud_ok');
+        } else { say(r.json.error || ('저장 실패 (' + r.status + ')'), 'err'); SFX.play('cloud_err'); }
+      } catch (e) { say('서버에 연결하지 못했습니다 (잠든 상태일 수 있습니다)', 'err'); SFX.play('cloud_err'); }
+    };
+    const doLoad = async () => {
+      const v = read(); if (!v) return;
+      say('불러오는 중…');
+      let r;
+      try { r = await cloudPost('/api/load', { key: v.key, pin: v.pin }); }
+      catch (e) { say('서버에 연결하지 못했습니다 (잠든 상태일 수 있습니다)', 'err'); SFX.play('cloud_err'); return; }
+      if (!r.json.ok) { say(r.json.error || ('불러오기 실패 (' + r.status + ')'), 'err'); SFX.play('cloud_err'); return; }
+      const data = r.json.data || {};
+      const when = new Date((r.json.updated || 0) * 1000).toLocaleString('ko-KR');
+      const go = () => {
+        try {
+          applyCloud(data);
+          try { localStorage.setItem(CLOUD_LS, v.key); } catch (e) { }
+          SFX.play('cloud_ok');
+        } catch (err) { say(String(err.message || err), 'err'); SFX.play('cloud_err'); }
+      };
+      if (hasS() || (window.V21 && Object.keys(V21.getSlots() || {}).length)) {
+        say(`클라우드 세이브(${when})로 덮어씁니다…`);
+        window.__ask ? window.__ask(`클라우드 세이브(${when})를 불러옵니다.\n이 기기의 진행 상황을 덮어씁니다. 계속할까요?`, go) : go();
+      } else go();
+    };
+    el.addEventListener('click', (e) => {
+      if (e.target === el) return closeCloud();
+      const b = e.target.closest('[data-c]'); if (!b) return;
+      if (b.dataset.c === 'close') closeCloud();
+      else if (b.dataset.c === 'save') doSave();
+      else doLoad();
+    });
+    SFX.play('ui');
+  }
+  function closeCloud() { const e = $('#v32cloud'); if (e) e.remove(); }
+
+  function applyCloud(data) {
+    const slots = (data && data.slots && typeof data.slots === 'object') ? data.slots : {};
+    const cur = data && data.char;
+    if (cur && cur.charId) slots[cur.charId] = cur;
+    const ids = Object.keys(slots);
+    if (!ids.length) throw new Error('세이브에 캐릭터가 없습니다');
+    ids.sort((a, b) => ((slots[b] && slots[b].lastSave) || 0) - ((slots[a] && slots[a].lastSave) || 0));
+    const id = cur && cur.charId ? cur.charId : ids[0];
+    try {
+      localStorage.setItem('ashcrown_chars_v21', JSON.stringify(slots));
+      localStorage.setItem('ashcrown_v1_save', JSON.stringify(slots[id]));
+    } catch (e) { throw new Error('이 기기에 저장하지 못했습니다(용량 부족)'); }
+    closeCloud(); closeProfile();
+    if (window.V21 && hasS()) { V21.toCharSelect(); setTimeout(() => { try { V21.pick(id); } catch (e) { } }, 60); }
+    else if (window.V21) { V21.pick(id); }
+    else throw new Error('캐릭터 슬롯 모듈을 찾을 수 없습니다');
+  }
+
+  // ---------------- 7. 서버 상태 배지 / HUD ----------------
+  let offSince = 0;
+  function srvText() {
+    const M = MMO(); if (!M) return null;
+    if (!M.canNet) return '⚪ 솔로 모드';
+    if (!M.online) {
+      if (!offSince) offSince = Date.now();
+      const sec = Math.floor((Date.now() - offSince) / 1000);
+      if (sec > 50) return `🟡 서버 연결 재시도 중… (${sec}초)`;
+      return '🟡 서버 깨우는 중… (최대 50초)';
+    }
+    offSince = 0;
+    return `🟢 서버 · ${M.n}명`;
+  }
+
+  function ensureHudBits() {
+    const M = MMO();
+    // 파티 표시
+    const vh = $('#v30hud');
+    if (vh && !$('#v32pty', vh)) {
+      const p = mk('<span id="v32pty"></span>');
+      const on = $('#onPill', vh);
+      if (on && on.parentNode === vh) on.insertAdjacentElement('afterend', p); else vh.insertBefore(p, vh.firstChild);
+    }
+    const pty = $('#v32pty');
+    if (pty) {
+      const n = partyN();
+      if (n > 0) { pty.classList.add('on'); pty.textContent = `🤝 파티 +${partyPct()}% · ${n + 1}명`; }
+      else { pty.classList.remove('on'); pty.textContent = ''; }
+    }
+    // 서버 배지 색
+    const pill = $('#onPill');
+    if (pill) pill.classList.toggle('wake', !!(M && M.canNet && !M.online));
+    // 월드 보스 패널
+    const hud = $('#hud');
+    if (hud && !$('#v32wb')) {
+      const el = mk('<div id="v32wb"><div class="w1"><span class="nm"></span><span class="zn"></span><span class="tm"></span><button class="btn go">참전</button></div><div class="bar"><i></i><b></b></div></div>');
+      el.querySelector('.go').addEventListener('click', (e) => {
+        e.stopPropagation(); e.preventDefault();
+        if (!hasS() || !WB.active) return;
+        if (S.zone === WB.zone) { try { UI.toast('이미 월드 보스 지역에 있습니다', 'zone'); } catch (er) { } return; }
+        try { Audio2.play('click'); teleport(WB.zone); } catch (er) { }
+      });
+      hud.appendChild(el);
+    }
+    // 클라우드 버튼 (상단 툴바)
+    const tr = $('#tr');
+    if (tr && !$('#v32cloudBtn')) {
+      const b = mk('<button class="btn ibtn" id="v32cloudBtn" title="클라우드 저장 / 불러오기">☁</button>');
+      b.addEventListener('click', (e) => { e.stopPropagation(); if (typeof Audio2 !== 'undefined') Audio2.play('click'); openCloud(); });
+      const setBtn = $('#setBtn', tr);
+      if (setBtn) setBtn.insertAdjacentElement('afterend', b); else tr.appendChild(b);
+    }
+    // 타이틀 화면 불러오기 버튼
+    const row = $('#title #startRow');
+    if (row && !$('#v32cloudTitle', row)) {
+      const b = mk('<button class="btn serif" id="v32cloudTitle">☁️ 클라우드 불러오기</button>');
+      b.addEventListener('click', (e) => { e.stopPropagation(); if (typeof Audio2 !== 'undefined') { Audio2.unlock && Audio2.unlock(); Audio2.play('click'); } openCloud(); });
+      row.appendChild(b);
+    }
+    if (hasS()) paintWB();
+    else { const w = $('#v32wb'); if (w) w.style.display = 'none'; }
+  }
+
+  // ---------------- 8. 메시지 라우터 ----------------
+  function onMsg(m) {
+    if (!m || !m.t) return;
+    switch (m.t) {
+      case 'wb': case 'wb_spawn': wbState(m); break;
+      case 'wb_clear': wbClear(m); break;
+      case 'wb_reward': wbReward(m); break;
+      case 'whisper': onWhisper(m); break;
+      case 'whisper_fail': onWhisperFail(m); break;
+    }
+  }
+
+  // ---------------- 9. 틱: 파티/보스 동기화 ----------------
+  let tickT = 0;
+  const _tickMMO = null;
+  function tick(dt) {
+    if (!hasS()) return;
+    tickT += dt;
+    if (wbPend > 0) {
+      wbSendT += dt;
+      if (wbSendT >= 0.12) {
+        wbSendT = 0;
+        const M = MMO();
+        const dmg = Math.round(wbPend); wbPend = 0;
+        if (M && M.online && M.send) M.send({ t: 'wb_hit', dmg });
+      }
+    }
+    if (tickT > 0.2) {
+      tickT = 0;
+      ensureWBMob();
+      ensureHudBits();
+      if (WB.active && WB.nextAt) WB.nextAt = 0;
+      if (!WB.active && WB.nextAt && Date.now() > WB.nextAt && !WB.active) { /* 대기: 서버 wb_spawn 이 정본 */ }
+      paintWB();
+    }
+  }
+  // 게임 루프에 붙이기: v30 update 래퍼 안에서 MMO.tick(dt) 가 호출되므로, 우리 tick 은 update 래퍼에서 호출
+  const _upd32 = update;
+  update = function (dt) {
+    const r = _upd32.apply(this, arguments);
+    try { if (hasS()) tick(dt); } catch (e) { }
+    return r;
+  };
+
+  setInterval(() => { try { ensureHudBits(); } catch (e) { } }, 300);
+
+  const api = {
+    onMsg, peerTap, openProfile, closeProfile, whisper,
+    wbDamage, critImpact, hitImpact, srvText,
+    openCloud, closeCloud, applyCloud, snapshot, partyN, partyPct,
+    get WB() { return WB; },
+    get stop() { return STOP.t; },
+  };
+  window.V32 = api;
+  try { console.log('[Ash Crown v3.2] 협동·클라우드·타격감 모듈 로드'); } catch (e) { }
+})();
+</script>
+
 </body>
 </html>
