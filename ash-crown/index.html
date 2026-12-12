@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if(location.host!=='ash-crown-mmo.onrender.com'&&!window.__mmoUrl){window.__mmoUrl='wss://ash-crown-mmo.onrender.com/ws';}</script>
-<title>애쉬 크라운 · ASH CROWN v3.6</title>
+<title>애쉬 크라운 · ASH CROWN v3.7</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc4;font-family:"Noto Sans CJK KR","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none}
@@ -640,26 +640,40 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 @media(max-width:430px){#mapM .wnode{width:78px;min-height:58px;padding:2px}#mapM .wnode .v35-thumb{height:24px}.v35-grade-tabs{gap:2px}.v35-grade-tabs .btn{padding:3px 4px;font-size:8px}}
 </style>
 
-<style id="v36-style">
+<style id="v37-style">
 /* =====================================================================
-   v3.6 — HUD 재배치: 우측 세로 레일 + 한 줄 퀵바 (겹침·잘림 제거)
+   v3.7 — HUD 우측 레일 재배치
+   순서: #tr → #minimap → #v30hud → #sideTgl → #side
+   메뉴 버튼 34×34(4열×3행, gap 2px → 142×106), 접기/펼치기 토글 추가.
    #ui 안의 설계 공간은 항상 844×390 이상이므로(LW/LH = vw/SCALE),
    물리 폭이 아니라 이 설계 공간 기준으로 크기를 고정한다.
    ===================================================================== */
 #hud #rrail{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:6;max-height:calc(100% - 12px);pointer-events:none}
 #hud #rrail.mmhide{display:none!important}
-#rrail>#tr,#rrail>#side,#rrail>#minimap,#rrail>#v30hud{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;pointer-events:auto;flex:none!important}
+#rrail>#tr,#rrail>#side,#rrail>#sideTgl,#rrail>#minimap,#rrail>#v30hud{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;pointer-events:auto;flex:none!important}
 #rrail>#tr{display:flex!important;gap:4px;align-items:center;width:auto!important}
 #rrail #tr .cur{min-width:78px!important;height:26px!important}
-#rrail>#side{display:grid!important;grid-template-columns:repeat(4,44px);grid-auto-rows:44px;justify-content:end!important;align-items:stretch;gap:3px!important;flex-wrap:nowrap!important;width:auto!important}
-#rrail #side .sbtn.v30b{width:44px!important;height:44px!important;font-size:12px!important;border-radius:5px!important;flex-direction:column!important;gap:1px!important}
-#rrail #side .sbtn.v30b span{font-size:8px!important;letter-spacing:-.4px}
-#rrail #side .sbtn{width:44px!important;height:44px!important;font-size:8px!important;line-height:1;gap:1px!important;padding:0!important}
-#rrail #side .sbtn svg{width:18px;height:18px}
-#rrail #side .sbtn .qic{font-size:15px;line-height:16px;height:16px}
+
+/* 접기/펼치기 토글 (#side 밖, 레일의 형제 요소) */
+#rrail>#sideTgl{display:flex!important;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;align-self:flex-end;width:142px!important;height:22px!important;padding:0 6px!important;font-size:10px!important;font-weight:900;line-height:1!important;white-space:nowrap;border-radius:11px!important;background:linear-gradient(180deg,#e8e2ff,#b8abf2)!important;border:2px solid #7a68d0!important;color:#2b2160!important;text-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#rrail #sideTgl .stl{font-size:10px;font-weight:900}
+#rrail #sideTgl .sta{font-size:9px;line-height:1}
+
+/* 메뉴 그리드: 34px × 4열 × 3행 (12칸) */
+#rrail>#side{display:grid!important;grid-template-columns:repeat(4,34px);grid-auto-rows:34px;justify-content:end!important;align-items:stretch;gap:2px!important;flex-wrap:nowrap!important;width:auto!important}
+#rrail.sidecol>#side{display:none!important}
+#rrail #side .sbtn.v30b{width:34px!important;height:34px!important;font-size:12px!important;border-radius:5px!important;flex-direction:column!important;gap:1px!important}
+#rrail #side .sbtn.v30b span{font-size:7px!important;letter-spacing:-.4px}
+#rrail #side .sbtn{width:34px!important;height:34px!important;font-size:7px!important;line-height:1;gap:1px!important;padding:0!important;white-space:nowrap;letter-spacing:-.2px}
+#rrail #side .sbtn svg{width:15px!important;height:15px!important;flex:none}
+#rrail #side .sbtn .qic{font-size:13px;line-height:14px;height:14px}
+
+/* 미니맵 */
 #rrail>#minimap{width:144px!important;height:auto!important;padding:2px!important;border-width:2px!important;border-radius:6px!important}
 #rrail #minimap canvas{width:136px!important;height:75px!important;display:block}
 #rrail #minimap .mmcap{font-size:8px!important;line-height:11px;padding:1px 1px 0!important}
+
+/* 서버/파티 표시 */
 #rrail>#v30hud{display:flex!important;flex-wrap:wrap!important;gap:3px!important;justify-content:flex-end!important;width:auto!important}
 #rrail #v30hud #onPill{flex:1 1 100%!important;font-size:9px!important;line-height:12px!important;padding:2px 6px!important;text-align:center;border-radius:9px!important}
 #rrail #v30hud .v30b{flex:1 1 0!important;min-width:0!important;width:auto!important;height:26px!important;padding:0 1px!important;font-size:11px!important;border-radius:8px!important;gap:1px!important}
@@ -684,7 +698,7 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 
 </head>
 <body>
-<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.6</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
+<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.7</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
 <script>
@@ -3795,7 +3809,7 @@ const UI = (() => {
   function showTitle() {
     const has = loadSave();
     { const bb = document.getElementById('bossBanner'); if (bb) bb.style.display = 'none'; }  // v3.1: body 직속 배너는 타이틀 복귀 시 숨김
-    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.6</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
+    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.7</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
     root.appendChild(t);
     const box = $('#classes', t);
     CLASS_ORDER.forEach((id) => {
@@ -8609,37 +8623,91 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
 </script>
 
 
-<script id="v36module">
-/* ===== Ash Crown v3.6 — HUD 우측 레일 · 아바타/펫 등급 정렬 ===== */
+<script id="v37module">
+/* ===== Ash Crown v3.7 — HUD 우측 레일(미니맵↔메뉴 교환 · 34px 메뉴 · 접기/펼치기) · 아바타/펫 등급 정렬 ===== */
 (function () {
   'use strict';
-  // ---------- 1) 아바타·펫: 등급 오름차순(일반 0 → 신화 5), 같은 등급은 기존 순서 유지 ----------
+  if (window.__ashCrownV37) return;
+  window.__ashCrownV37 = 1;
+
+  // ---------- 1) 아바타·펫: 등급 오름차순(일반 0 → 신화 5), 같은 등급은 기존 순서 유지 (v3.6 기능 유지) ----------
   try {
     const byGrade = (a, b) => ((a.grade || 0) - (b.grade || 0));
     if (Array.isArray(AVATARS)) AVATARS.sort(byGrade);
     if (Array.isArray(FAMILIARS)) FAMILIARS.sort(byGrade);
-  } catch (e) { console.warn('[v36] card sort', e); }
+  } catch (e) { console.warn('[v37] card sort', e); }
 
-  // ---------- 2) 우측 요소(통화·메뉴·미니맵·던전/도감/랭킹)를 하나의 세로 레일로 묶는다 ----------
+  // ---------- 2) 메뉴 접기/펼치기 상태 (localStorage "1"=펼침 / "0"=접힘, 기본 펼침) ----------
+  const KEY = 'ashcrown_v37_side_open';
+  let sideOpen = true;
+  try { sideOpen = localStorage.getItem(KEY) !== '0'; } catch (e) { sideOpen = true; }
+  function saveState() {
+    try { localStorage.setItem(KEY, sideOpen ? '1' : '0'); } catch (e) {}
+  }
+
+  // 현재 상태를 레일(클래스)과 토글(라벨·aria)에 반영 — 값이 다를 때만 DOM을 건드리는 멱등 함수
+  function applyState() {
+    const rail = document.getElementById('rrail');
+    const t = document.getElementById('sideTgl');
+    if (rail && rail.classList.contains('sidecol') === sideOpen) rail.classList.toggle('sidecol', !sideOpen);
+    if (t) {
+      const ex = sideOpen ? 'true' : 'false';
+      if (t.getAttribute('aria-expanded') !== ex) t.setAttribute('aria-expanded', ex);
+      const arrow = t.querySelector('.sta');
+      const ch = sideOpen ? '▾' : '▸';
+      if (arrow && arrow.textContent !== ch) arrow.textContent = ch;
+      const ti = sideOpen ? '메뉴 접기' : '메뉴 펼치기';
+      if (t.title !== ti) t.title = ti;
+    }
+  }
+
+  // 토글 버튼: #side 밖(레일의 자식)에 둔다 → #side 안은 12개 .sbtn만 유지(nth-child 색 줄무늬 보존)
+  function ensureToggle(rail) {
+    let t = document.getElementById('sideTgl');
+    if (!t) {
+      t = document.createElement('button');
+      t.id = 'sideTgl';
+      t.className = 'btn stgl';   // .sbtn 이 아니므로 buildHud 의 #side .sbtn 바인딩에 걸리지 않는다
+      t.type = 'button';
+      t.setAttribute('aria-controls', 'side');
+      t.innerHTML = '<span class="stl">메뉴</span><span class="sta">▾</span>';
+      t.onclick = function (e) {
+        e.stopPropagation();
+        try { if (typeof Audio2 !== 'undefined' && Audio2 && Audio2.play) Audio2.play('click'); } catch (er) {}
+        sideOpen = !sideOpen;
+        saveState();
+        applyState();
+      };
+      rail.appendChild(t);
+    }
+    return t;
+  }
+
+  // ---------- 3) 우측 요소를 하나의 세로 레일로 묶고 순서를 강제한다 ----------
+  // 순서: 통화줄(#tr) → 미니맵 → 서버/파티(#v30hud) → 토글(#sideTgl) → 메뉴(#side)
   function ensureRail() {
     const hud = document.getElementById('hud'); if (!hud) return null;
     let rail = document.getElementById('rrail');
     if (!rail) { rail = document.createElement('div'); rail.id = 'rrail'; hud.appendChild(rail); }
-    // 던전·도감·랭킹 버튼은 메뉴 그리드에 합쳐 12칸(4x3)으로 배치한다 — 작은 버튼·겹침 방지.
+    // 던전·도감·랭킹 버튼은 메뉴 그리드에 합쳐 12칸(4x3)으로 배치한다.
     const side = document.getElementById('side');
     if (side) ['dgBtn', 'cdxBtn', 'rankBtn'].forEach((id) => {
       const b = document.getElementById(id);
       if (b && b.parentNode !== side) { b.classList.add('sbtn'); side.appendChild(b); }
     });
-    const order = ['tr', 'side', 'minimap', 'v30hud'];
+    ensureToggle(rail);
+    const order = ['tr', 'minimap', 'v30hud', 'sideTgl', 'side'];
+    let pos = 0; // 실제로 존재하는 요소만 세어, 일부가 없어도 불필요한 DOM 이동이 반복되지 않는다
     for (let i = 0; i < order.length; i++) {
       const e = document.getElementById(order[i]);
       if (!e) continue;
-      if (e.parentNode !== rail) rail.appendChild(e);
-      else if (rail.children[i] !== e) rail.appendChild(e);
+      if (rail.children[pos] !== e) rail.insertBefore(e, rail.children[pos] || null);
+      pos++;
     }
+    applyState();
     return rail;
   }
+
   function tick() {
     try {
       const rail = ensureRail(); if (!rail) return;
