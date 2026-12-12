@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if(location.host!=='ash-crown-mmo.onrender.com'&&!window.__mmoUrl){window.__mmoUrl='wss://ash-crown-mmo.onrender.com/ws';}</script>
-<title>애쉬 크라운 · ASH CROWN v3.3</title>
+<title>애쉬 크라운 · ASH CROWN v3.4</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc4;font-family:"Noto Sans CJK KR","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none}
@@ -568,9 +568,70 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 #title .sub{margin:2px 0 6px}
 #title .gbtn,#title .ccard{-webkit-tap-highlight-color:transparent}
 </style>
+<style id="v34style">
+/* ===== v3.4 : 보스존 · 편의 UI · 모바일 · 스킬 쿨타임 ===== */
+#v34top{margin-top:4px;padding-top:3px;border-top:1px solid rgba(255,150,90,.35);font-size:9px;line-height:12px;color:#ffd8b0;display:none}
+#v34top .t{font-weight:900;color:#ffd36a;margin-bottom:1px}
+#v34top .r{display:flex;justify-content:space-between;gap:4px}
+#v34top .r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v34top .r b{flex:none;color:#fff;font-weight:800;white-space:nowrap}
+#v32wb .w1 .nm{min-width:0}
+#v32wb .w1 .tm{flex:none}
+#v34top .empty{color:#b8a888}
+#log .v34toplist{margin-top:2px;line-height:12.5px}
+#log .v34toplist div{white-space:normal}
+.v34-h{font-weight:900;color:#ffd36a;font-size:12px;margin:8px 0 4px}
+.v34-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.v34-row>span{font-size:11px}
+.v34-row input[type=number],.v34-row input[type=text]{width:64px;min-height:26px;font-size:12px;padding:2px 4px;border-radius:4px;border:1px solid #8a6a3a;background:#1a120c;color:#ffe8b0;box-sizing:border-box}
+.v34-btn{min-height:30px;min-width:40px;padding:4px 10px;border-radius:6px;border:1px solid #8a6a3a;background:linear-gradient(180deg,#3a2a1e,#1a120c);color:#e8dcc4;font-weight:800;font-size:11px;cursor:pointer;font-family:inherit}
+.v34-btn.primary{background:linear-gradient(180deg,#7a2a12,#3a1206);border-color:#ff9a6a;color:#ffe0c0}
+.v34-btn.on{background:linear-gradient(180deg,#ffe27a,#c08a20);border-color:#ffd36a;color:#2a1a05}
+.v34-check{display:flex;align-items:center;gap:6px;min-height:32px;font-size:11px;font-weight:800}
+.v34-note{font-size:9.5px;color:#b8a888;line-height:12px}
+.v34-msg{min-height:14px;font-size:10px;color:#ffd36a;line-height:13px}
+.v34-codebox{margin-top:6px}
+.v34-codebox textarea{width:100%;min-height:56px;max-height:120px;font-size:9.5px;line-height:12px;background:#0a0705;color:#ffe8b0;border:1px solid #6a5032;border-radius:4px;padding:4px;box-sizing:border-box;word-break:break-all}
+.v34-enhance{border:1px solid rgba(176,138,58,.55);border-radius:8px;padding:6px;background:rgba(0,0,0,.32)}
+/* 스킬 쿨타임 가시성: 남은 초 + 진행 바 */
+#qsk .qk .cd{z-index:2}
+#qsk .qk .cd::before{content:'';position:absolute;left:0;bottom:0;height:5px;width:var(--p,0%);background:linear-gradient(90deg,#ffe27a,#ff9a2a);box-shadow:0 0 4px rgba(255,200,90,.6)}
+#qsk .qk .cd::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.5)}
+#qsk .qk.cooling .cd{font-size:14px!important;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 1px 0 #000}
+#qsk .qk.cooling{filter:grayscale(.5) brightness(.82)}
+#qsk .qk.ready{box-shadow:inset 0 -3px 0 #7dff8a,0 0 0 1px #000}
+#qsk .qk.dis:not(.locked){box-shadow:inset 0 0 0 2px #ff5a5a,0 0 0 1px #000}
+#qsk .qk.ready .cd::before,#qsk .qk.ready .cd::after{display:none}
+@media (max-width:430px){
+  #side{gap:3px!important;flex-wrap:wrap;justify-content:flex-end;width:268px}
+  #side .sbtn{width:50px!important;height:40px!important;font-size:7.5px!important;padding:0!important}
+  #side .sbtn svg{width:18px;height:18px}
+  #tl{width:224px;height:58px}
+  #tlname{font-size:10px}
+  #buffs{top:66px}
+  #qtrack{top:88px;width:168px}
+  #zoneName{font-size:11px!important;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  #log{width:196px;height:62px;font-size:8.5px;line-height:11.5px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  #qs{width:352px;flex-wrap:wrap;justify-content:flex-end;row-gap:3px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  #qcons .slot,#qsk .slot{width:50px!important;height:50px!important}
+  #autoBtn{width:50px!important;height:50px!important}
+  #qs .pgb{height:50px;width:30px;font-size:7.5px}
+  #qsk .qk .cd{font-size:15px!important}
+  #v32wb{width:220px;bottom:calc(78px + env(safe-area-inset-bottom,0px));font-size:9px}
+  #v34top{font-size:8.5px;line-height:11px}
+}
+@media (max-width:360px){
+  #side{width:214px}
+  #side .sbtn{width:50px!important;height:48px!important}
+  #log{width:168px;height:56px}
+  #qs{width:340px}
+  #qcons .slot,#qsk .slot,#autoBtn{width:52px!important;height:52px!important}
+  #v32wb{width:200px}
+}
+</style>
 </head>
 <body>
-<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.3</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
+<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.4</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
 <script>
@@ -861,6 +922,17 @@ const ZONES = [
     boss: { name: '천공의 수호룡 에테리온', shape: 'wyvern', col: '#ffe08a', col2: '#fff', scale: 2.3, filter: 'sepia(0.8) saturate(2.4) brightness(1.25)' },
   },
 ];
+// v3.4: 월드 보스 전용 존 (index 99 — 기존 사냥터 0~9, 일일 던전 10~11과 충돌하지 않음)
+ZONES[99] = {
+  id: 'ash_throne', name: '재의 왕좌 · 보스 아레나', minLv: 1, maxLv: 99, tier: 4, bossZone: true,
+  ground: { a: '#2a1a36', b: '#35224a', c: '#201428', path: '#8a6a4a', edge: '#120a1e' },
+  fog: 'rgba(255,90,40,0.10)', props: ['pillar', 'brazier', 'statue', 'torch', 'rubble', 'pillar'],
+  mobs: [
+    { name: '재의 파수꾼', shape: 'knight', col: '#3a3a48', col2: '#ff6a3a', lvOff: 0, ranged: false, filter: 'sepia(0.5) saturate(1.6) brightness(0.9) hue-rotate(-20deg)' },
+    { name: '왕좌 망령', shape: 'ghost', col: '#c8b8ff', col2: '#7a4aff', lvOff: 1, ranged: true, proj: '#c8b8ff' },
+  ],
+  boss: null,
+};
 // v1.9: display order by level band
 const ZONE_ORDER = [0, 1, 5, 2, 6, 7, 3, 8, 4, 9];
 const ZONE_BAND = (z) => z.maxLv > 90 ? `Lv.${z.minLv}~50+` : `Lv.${z.minLv}~${z.maxLv}`;
@@ -2784,8 +2856,18 @@ function wbOccupies(zi) {
   try { if (typeof WB !== 'undefined' && WB && WB.active && WB.zone === zi) return true; } catch (e) { }
   return false;
 }
+// v3.4: 세이브 zone 마이그레이션 — 기존 0~9는 그대로, 보스 전용 존 99만 허용하고 그 외 손상값은 0~9로 보정
+function clampZoneV34(zi) {
+  zi = Number(zi);
+  if (!Number.isFinite(zi)) return 0;
+  if (zi === 99) return 99;
+  if (zi < 0) return 0;
+  if (zi > 9) return 9;
+  return Math.floor(zi);
+}
 function summonBoss() {
   const z = zoneData(); if (z.town || R.boss) return false;
+  if (!z.boss) return false; // v3.4: 보스 전용 존은 필드 보스 없음
   const zi = S.zone; if (S.gauge[zi] < 100) return false;
   // v3.3 패치2: 월드 보스가 같은 존에 활성인 동안에는 필드 보스를 소환하지 않는다 (중복 출현 방지)
   if (wbOccupies(zi)) return false;
@@ -3219,16 +3301,17 @@ function goTown() {
   UI.refreshAll(); save();
 }
 function teleport(zi) {
-  const z = ZONES[zi];
-  if (S.lv < z.minLv) { UI.toast(`Lv.${z.minLv} 이상 입장 가능`, 'warn'); return false; }
+  zi = clampZoneV34(zi);
+  const z = ZONES[zi] || ZONES[0];
+  if (!z.bossZone && S.lv < z.minLv) { UI.toast(`Lv.${z.minLv} 이상 입장 가능`, 'warn'); return false; }
   S.zone = zi; buildZone(); addFx({ type: 'ring', x: P.x, y: P.y, col: '#9ad8ff', life: 0.8, r: 80 }); Audio2.play('summon');
   log(`<b>${z.name}</b>(으)로 텔레포트했습니다`); UI.toast(z.name, 'zone'); UI.refreshAll(); save();
   return true;
 }
 
 // ---------------- save / load ----------------
-function save() { if (!S) return; S.lastSave = Date.now(); S.muted = Audio2.isMuted(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
-function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.v === 1 && CLASSES[s.cls]) return s; } catch (e) { } return null; }
+function save() { if (!S) return; S.lastSave = Date.now(); S.muted = Audio2.isMuted(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } try { if (window.V34) V34.autoBackup(); } catch (e) { } }
+function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.v === 1 && CLASSES[s.cls]) { s.zone = clampZoneV34(s.zone); if (!s.v34) { try { s.v34 = window.V34 ? V34.defaultSettings() : null; } catch (e) { } } return s; } } catch (e) { } try { if (window.V34) return V34.restoreBackup(); } catch (e) { } return null; }
 function offlineReward() {
   const el = (Date.now() - (S.lastSave || Date.now())) / 1000;
   if (el < 90) return null;
@@ -3473,7 +3556,7 @@ function enchantInfo(it, runeId) {
   const valid = (runeId === 'brune') || (runeId === 'wrune' && kind === 'weapon') || (runeId === 'arune' && kind === 'armor');
   return { kind, safe, target, rate, valid, max: it.enh >= ENCH.max, risky: target > safe };
 }
-function doEnchant(it, runeId) {
+function doEnchant(it, runeId, opt) {
   const info = enchantInfo(it, runeId);
   if (!info.valid || info.max || S.runes[runeId] <= 0) return null;
   S.runes[runeId]--;
@@ -3484,15 +3567,15 @@ function doEnchant(it, runeId) {
     if (runeId === 'brune') { const r = Math.random(); inc = it.enh < info.safe - 1 ? (r < 0.34 ? 1 : r < 0.75 ? 2 : 3) : (r < 0.65 ? 1 : 2); }
     const before = it.enh; it.enh = Math.min(ENCH.max, it.enh + inc);
     res = { ok: true, inc: it.enh - before, enh: it.enh };
-    log(`<b class="y">강화 성공!</b> <span style="color:${RARITY[it.rarity].color}">+${it.enh} ${it.name}</span>${res.inc > 1 ? ` (축복 +${res.inc})` : ''}`);
+    if (!(opt && opt.silent)) log(`<b class="y">강화 성공!</b> <span style="color:${RARITY[it.rarity].color}">+${it.enh} ${it.name}</span>${res.inc > 1 ? ` (축복 +${res.inc})` : ''}`);
   } else if (runeId === 'brune') {
     res = { ok: false, destroyed: false };
-    log(`강화 실패… 축복의 힘으로 <span style="color:${RARITY[it.rarity].color}">+${it.enh} ${it.name}</span>은(는) 무사합니다`);
+    if (!(opt && opt.silent)) log(`강화 실패… 축복의 힘으로 <span style="color:${RARITY[it.rarity].color}">+${it.enh} ${it.name}</span>은(는) 무사합니다`);
   } else {
     res = { ok: false, destroyed: true };
     for (const s of SLOTS) if (S.eq[s] === it) S.eq[s] = null;
     S.inv = S.inv.filter((x) => x !== it);
-    log(`<b class="r">강화 실패! +${it.enh} ${it.name}${josa(it.name, '이', '가')} 증발했습니다…</b>`);
+    if (!(opt && opt.silent)) log(`<b class="r">강화 실패! +${it.enh} ${it.name}${josa(it.name, '이', '가')} 증발했습니다…</b>`);
   }
   refreshStats(); save();
   return res;
@@ -3623,7 +3706,7 @@ const UI = (() => {
   function showTitle() {
     const has = loadSave();
     { const bb = document.getElementById('bossBanner'); if (bb) bb.style.display = 'none'; }  // v3.1: body 직속 배너는 타이틀 복귀 시 숨김
-    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.3</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
+    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.4</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
     root.appendChild(t);
     const box = $('#classes', t);
     CLASS_ORDER.forEach((id) => {
@@ -3715,7 +3798,7 @@ const UI = (() => {
   function updateQB() {
     const C = CLASSES[S.cls];
     document.querySelectorAll('#qcons .qc').forEach((d) => { const id = d.dataset.id; d.querySelector('.cnt').textContent = S[id] || 0; d.classList.toggle('on', !!(S.buffT[id] > 0)); d.classList.toggle('empty', !(S[id] > 0)); d.querySelector('.au').style.display = AUTO_CONS[id] && AUTO_CONS[id]() ? 'block' : 'none'; });
-    document.querySelectorAll('#qsk .qk').forEach((d) => { const i = +d.dataset.i, sk = C.skills[i], L = skLv(sk.id); d.classList.toggle('locked', !L); const cd = d.querySelector('.cd'); const p = L ? (P.cds[i] || 0) / skCd(sk) : 0; { const e = skEnh(sk.id); d.classList.toggle('e5', e >= 5 && e < 10); d.classList.toggle('e10', e >= 10); const en = d.querySelector('.en'); en.textContent = e ? '+' + e : ''; } cd.style.setProperty('--p', (Math.min(1, p) * 100) + '%'); cd.textContent = L && P.cds[i] > 0 ? Math.ceil(P.cds[i]) : ''; d.classList.toggle('dis', L && P.mp < skMp(sk)); d.classList.toggle('on', !!(sk.dur && P.buffs[sk.id] > 0)); });
+    document.querySelectorAll('#qsk .qk').forEach((d) => { const i = +d.dataset.i, sk = C.skills[i], L = skLv(sk.id); d.classList.toggle('locked', !L); const cd = d.querySelector('.cd'); const p = L ? (P.cds[i] || 0) / skCd(sk) : 0; { const e = skEnh(sk.id); d.classList.toggle('e5', e >= 5 && e < 10); d.classList.toggle('e10', e >= 10); const en = d.querySelector('.en'); en.textContent = e ? '+' + e : ''; } cd.style.setProperty('--p', (Math.min(1, p) * 100) + '%'); cd.textContent = L && P.cds[i] > 0 ? Math.ceil(P.cds[i]) : ''; d.classList.toggle('dis', L && P.mp < skMp(sk)); d.classList.toggle('on', !!(sk.dur && P.buffs[sk.id] > 0)); d.classList.toggle('cooling', !!L && P.cds[i] > 0); d.classList.toggle('ready', !!L && !(P.cds[i] > 0) && P.mp >= skMp(sk)); });
   }
   // ---------- quest tracker card ----------
   let trSig = '';
@@ -3902,6 +3985,60 @@ const UI = (() => {
       const fb = el('<button class="btn mbtn tut-glow" id="freeEnch" style="font-size:13px;padding:8px;margin-top:6px">🎁 무료 강화 1회 (튜토리얼)</button>');
       fb.onclick = () => { const res = tryFreeEnhance(it); if (res) { Audio2.play('ench_ok'); render2(); } else toast('무료 강화를 쓸 수 없습니다', 'warn'); };
       right.appendChild(fb);
+    }
+    // v3.4: 연속 강화 — 목표 수치까지 기존 단일 강화 규칙 그대로 반복, 중지/파괴 시 중단
+    {
+      const st = (window.V34 && V34.settings()) || { enhanceTarget: 7 };
+      const box = el('<div id="v34enhance" class="v34-enhance" style="margin-top:6px"></div>');
+      box.appendChild(el('<div class="h" style="margin:0 0 3px">⚡ 연속 강화</div>'));
+      box.appendChild(el('<div class="v34-row"><span>목표 +</span><input id="v34enhTarget" type="number" min="1" max="15" value="' + (st.enhanceTarget || 7) + '"></div>'));
+      const msg = el('<div class="v34-msg" id="v34enhMsg">목표 수치까지 자동 강화합니다 (룬석 소진 시 중단)</div>');
+      box.appendChild(msg);
+      const row2 = el('<div class="v34-row"></div>');
+      const go2 = el('<button class="btn mbtn" id="v34enhGo" style="flex:1">연속 강화 시작</button>');
+      const stop2 = el('<button class="btn mbtn" id="v34enhStop" style="flex:1">중지</button>');
+      row2.append(go2, stop2); box.appendChild(row2); right.appendChild(box);
+      let running = false, cancelled = false;
+      const setMsg = (t) => { msg.textContent = t; };
+      const finish = (why, dead) => {
+        running = false; cancelled = true; enchBusy = false;
+        try { refreshStats(); } catch (e) { }
+        log('⚡ <b>연속 강화 종료</b> · ' + why + ' (현재 +' + (dead ? 0 : it.enh) + ')');
+        save();
+        if (dead) { selItem = null; render2(); return; }
+        setMsg(why + ' · 현재 +' + it.enh);
+      };
+      stop2.onclick = () => { if (!running) { setMsg('연속 강화가 실행 중이 아닙니다.'); return; } cancelled = true; Audio2.play('click'); };
+      go2.onclick = () => {
+        if (running || enchBusy) return;
+        const inp = document.getElementById('v34enhTarget');
+        const target = Math.max(1, Math.min(15, Number((inp && inp.value) || 7)));
+        try { if (window.V34) V34.settings().enhanceTarget = target; } catch (e) { }
+        if (!S.inv.includes(it) && !SLOTS.some((s) => S.eq[s] === it)) { setMsg('장비를 찾을 수 없습니다.'); return; }
+        if (it.enh >= target) { setMsg('이미 목표(+' + target + ')에 도달했습니다.'); return; }
+        if (enchantInfo(it, selRune).max) { setMsg('이미 최대 강화입니다.'); return; }
+        if (S.runes[selRune] <= 0) { setMsg(SCROLLS[selRune].name + '이(가) 없습니다.'); return; }
+        running = true; cancelled = false; enchBusy = true;
+        const rune0 = S.runes[selRune], crown0 = S.crown || 0;
+        let ok = 0, fail = 0;
+        const step = () => {
+          if (cancelled) { finish('중지됨', false); return; }
+          if (!S.inv.includes(it) && !SLOTS.some((s) => S.eq[s] === it)) { finish('장비가 사라졌습니다', true); return; }
+          if (it.enh >= target) { finish('목표 +' + target + ' 달성', false); Audio2.play('ench_ok'); return; }
+          if (S.runes[selRune] <= 0) { finish('룬석 소진', false); return; }
+          if (enchantInfo(it, selRune).max) { finish('최대 강화 도달', false); return; }
+          const res = doEnchant(it, selRune, { silent: true });
+          if (!res) { finish('강화를 진행할 수 없습니다', false); return; }
+          if (res.ok) ok++; else fail++;
+          Audio2.play(res.ok ? 'ench_ok' : 'ench_fail');
+          setMsg('현재 +' + it.enh + ' / 목표 +' + target + ' · 성공 ' + ok + ' · 실패 ' + fail + ' · ' + SCROLLS[selRune].name + ' ' + (rune0 - S.runes[selRune]) + '개 소모 · 골드 -' + fmt(Math.max(0, crown0 - (S.crown || 0))));
+          if (res.destroyed) { finish('장비 증발 — 강화 중단', true); return; }
+          setTimeout(step, 120);
+        };
+        setMsg('연속 강화 시작 · +' + it.enh + ' → +' + target);
+        log('⚡ <b>연속 강화</b> 시작 · ' + itemName(it) + ' → 목표 +' + target);
+        setTimeout(step, 60);
+      };
     }
     body.append(list, stage, right);
   }
@@ -4118,6 +4255,13 @@ const UI = (() => {
       d.onclick = () => { if (lock) return toast(`Lv.${z.minLv} 이상 입장 가능`, 'warn'); if (S.zone === i) return; if (window.V19 ? V19.teleportPaid(i) : teleport(i)) closeModal(); };
       left.appendChild(d);
     });
+    // v3.4: 월드 보스 전용 존 — 누구나 무료로 이동, 필드 보스 없음
+    {
+      const bz = ZONES[99];
+      const bcard = el(`<div class="zonecard ${S.zone === 99 ? 'cur' : ''}" style="background:linear-gradient(90deg,#4a1a2aee,transparent)"><div style="width:26px;text-align:center;font-size:16px" class="serif">☠</div><div style="flex:1"><div class="zn serif">${bz.name} <span class="small">Lv.1~</span></div><div class="small">월드 보스 전용 · 필드 보스 없음 · 누구나 참전</div><div class="small">몹: ${bz.mobs.map((m) => m.name).join(' · ')}</div></div><div>${S.zone === 99 ? '<span class="y">현재 위치</span>' : '<span class="tcost">이동 (무료)</span>'}</div></div>`);
+      bcard.onclick = () => { if (S.zone === 99) return; if (teleport(99)) closeModal(); };
+      left.appendChild(bcard);
+    }
     body.append(left);
   }
   function tabSet(body) {
@@ -4132,6 +4276,7 @@ const UI = (() => {
     const r2 = el('<div class="stat"><span>가속 포션·전투 비약 자동 사용</span></div>'); const b2 = el(`<button class="btn mbtn">${S.autoBuff ? 'ON' : 'OFF'}</button>`); b2.onclick = () => { S.autoBuff = !S.autoBuff; save(); render2(); }; r2.appendChild(b2); right.appendChild(r2);
       if (window.V21) V21.settingsCombat(right);
       if (window.V30) V30.settingsAuto(right);
+      if (window.V34) { try { V34.settingsUI(right); } catch (e) { console.warn('v34 settings', e); } }
     }
     right.appendChild(el('<div class="h">👤 계정 · 캐릭터</div>'));
     if (window.V21) V21.settingsAccount(right);
@@ -5665,7 +5810,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
   // ---------------- 11. MMORPG field boss timers ----------------
   function ensureFB() {
     if (!S.fb) S.fb = {}; const now = Date.now();
-    ZONES.forEach((z, i) => { if (!S.fb[i]) S.fb[i] = { alive: false, next: now + (i === 0 ? 300000 : i === 5 ? 0 : 60000 + Math.random() * 120000) }; });
+    ZONES.forEach((z, i) => { if (!S.fb[i]) S.fb[i] = z.bossZone ? { alive: false, next: now + 9e15 } : { alive: false, next: now + (i === 0 ? 300000 : i === 5 ? 0 : 60000 + Math.random() * 120000) }; });
   }
   function announce(html, kind) {
     let b = $('#fbAnn'); if (!b) { b = document.createElement('div'); b.id = 'fbAnn'; ($('#hud') || $('#ui') || document.body).appendChild(b); }
@@ -5683,6 +5828,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     if (typeof S === 'undefined' || !S || !S.fb) return; const now = Date.now();
     ZONES.forEach((z, i) => {
       if (z.dungeon) return;  // v3.1 던전 지역은 필드 보스 알림/스폰 제외
+      if (z.bossZone) return;  // v3.4 보스 전용 존은 월드 보스만 (필드 보스 없음)
       const st = S.fb[i]; if (!st) return;
       // v3.3 패치2: 월드 보스 활성 존은 필드 보스 타이머를 동결하고 알림/소환을 모두 막는다 (중복 출현 방지)
       const wbHere = wbOccupies(i);
@@ -5712,7 +5858,8 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
   }
   function fbHud() {
     const b = $('#fbPill'); if (!b || !S.fb) return; const t = b.querySelector('.fbt'); let alive = false, txt;
-    if (S.zone >= 0) { const st = S.fb[S.zone]; alive = st.alive; txt = alive ? '보스 출현 중! 이동' : `보스 출현 ${mmss(st.next - Date.now())}`; }
+    if (S.zone >= 0 && ZONES[S.zone] && ZONES[S.zone].bossZone) { alive = !!(window.V32 && V32.WB && V32.WB.active); txt = alive ? '월드 보스 진행 중!' : '월드 보스 대기'; }
+    else if (S.zone >= 0) { const st = S.fb[S.zone]; alive = st.alive; txt = alive ? '보스 출현 중! 이동' : `보스 출현 ${mmss(st.next - Date.now())}`; }
     else { const al = ZONE_ORDER.filter((i) => S.fb[i].alive && S.lv >= ZONES[i].minLv); if (al.length) { alive = true; txt = `보스 출현 중! (${al.length}곳)`; } else { const nx = Math.min(...ZONE_ORDER.filter((i) => S.lv >= ZONES[i].minLv).map((i) => S.fb[i].next)); txt = `다음 보스 ${mmss(nx - Date.now())}`; } }
     if (t.textContent !== txt) t.textContent = txt; b.classList.toggle('alive', alive);
   }
@@ -6381,7 +6528,9 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     const prev = run.prev; const r0 = run; run = null; paintDgHud();
     if (!died) { if (prev < 0 || isDgZone(prev)) { S.zone = -1; buildZone(); } else { S.zone = prev; buildZone(); } }
     log(`🗝 <b>${DG[k].name}</b> ${clear ? '<span class="v30up">클리어!</span>' : exited ? '퇴장' : died ? '실패' : '시간 종료'} · 처치 ${res.kills}`);
-    UI.refreshAll(); save(); showDgResult(k, res, exited, died); return r0;
+    UI.refreshAll(); save(); showDgResult(k, res, exited, died);
+    try { if (window.V34) V34.onDungeonResult(!!clear, k, !!exited, !!died); } catch (e) { }
+    return r0;
   }
   function showDgResult(k, r, exited, died) {
     const old = $('#dgRes'); if (old) old.remove();
@@ -6956,6 +7105,7 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     WB.zoneName = m.zoneName || WB.zoneName; WB.lv = m.lv || WB.lv;
     WB.hp = Math.max(0, m.hp || 0); WB.maxHp = m.maxHp || 1; WB.attackers = m.attackers || 0;
     WB.shape = m.shape; WB.col = m.col; WB.col2 = m.col2;
+    WB.top = (m.top || []).slice(0, 5); WB.totalDmg = m.totalDmg || 0;
     if (!WB.active) {
       const left = (typeof m.next === 'number' && typeof m.now === 'number') ? Math.max(0, m.next - m.now) : 0;
       WB.nextAt = Date.now() + left * 1000;
@@ -7001,9 +7151,16 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     } catch (e) { }
     let topTxt = '';
     try {
-      const top = (m.top || []).slice(0, 3);
-      topTxt = top.map((t, i) => `${['🥇', '🥈', '🥉'][i]} ${esc(t.name)} ${fmtN(t.dmg)}`).join(' · ');
-      log(`<b class="y">🌍 월드 보스 [${esc(m.name)}] 처치!</b> ${topTxt ? '기여도: ' + topTxt : ''} · 보상 풀 <b class="y">${fmtN((m.reward || {}).gold || 0)} 골드</b>`);
+      const top = (m.top || []).slice(0, 5);
+      const total = Number(m.total || 0);
+      topTxt = top.map((t, i) => `${['🥇', '🥈', '🥉'][i] || (i + 1) + '위'} ${esc(t.name)} ${fmtN(t.dmg)}`).join(' · ');
+      const rows = top.map((t, i) => {
+        const b = (m.bonus || [])[i];
+        const pct = total > 0 ? ((t.dmg / total) * 100).toFixed(1) + '%' : '';
+        return `<div>${['🥇', '🥈', '🥉'][i] || (i + 1) + '위'} ${esc(t.name)} · <b>${fmtN(t.dmg)}</b> ${pct}${b ? ` <span class="y">+${fmtN(b.gold)}골드 · 룬 ${b.rune} · 루비 ${b.ruby}</span>` : ''}</div>`;
+      }).join('');
+      log(`<b class="y">🌍 월드 보스 [${esc(m.name)}] 처치!</b> 최종 딜량 TOP 5${rows ? '<div class="v34toplist">' + rows + '</div>' : ''} · 보상 풀 <b class="y">${fmtN((m.reward || {}).gold || 0)} 골드</b>`);
+      WB.clearTop = top; WB.clearBonus = m.bonus || [];
     } catch (e) { }
     SFX.play('wb_clear');
     banner('월드 보스 처치!', esc(m.name || ''), topTxt || '참여 보상이 지급됩니다');
@@ -7016,11 +7173,16 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     const gold = Math.max(0, Math.round(m.gold || 0));
     const rune = Math.max(0, Math.round(m.rune || 0));
     try {
+      const bonus = m.bonus || null;
+      const ruby = Math.max(0, Math.round((bonus && bonus.ruby) || 0));
       S.crown += gold;
       S.runes.wrune = (S.runes.wrune || 0) + Math.ceil(rune / 2);
       S.runes.arune = (S.runes.arune || 0) + Math.floor(rune / 2);
-      log(`🎁 <b class="y">월드 보스 보상</b> +${fmtN(gold)} 골드 · 룬석 ${rune}개 (기여 ${((m.share || 0) * 100).toFixed(1)}%)`);
-      UI.toast(`🎁 월드 보스 보상 +${fmtN(gold)} 골드`, 'rare');
+      if (ruby) S.ruby = (S.ruby || 0) + ruby;
+      const rankTxt = m.rank ? ` · <b class="y">${m.rank}위</b>` : '';
+      const bonusTxt = (bonus && (bonus.gold || bonus.rune || bonus.ruby)) ? ` · 순위 추가 보상 포함 (룬 +${bonus.rune || 0} · 루비 +${ruby})` : '';
+      log(`🎁 <b class="y">월드 보스 보상</b>${rankTxt} +${fmtN(gold)} 골드 · 룬석 ${rune}개${ruby ? ` · 루비 ${ruby}` : ''} (기여 ${((m.share || 0) * 100).toFixed(1)}%)${bonusTxt}`);
+      UI.toast(`🎁 월드 보스 보상${m.rank ? ' · ' + m.rank + '위' : ''} +${fmtN(gold)} 골드`, 'rare');
       SFX.play('reward');
       refreshStats(); UI.refreshAll(); save();
     } catch (e) { }
@@ -7198,7 +7360,7 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     let slots = {};
     try { slots = (window.V21 && V21.getSlots()) || {}; } catch (e) { slots = {}; }
     return {
-      v: 2, game: 'ashcrown', ver: '3.2', at: Date.now(),
+      v: 2, game: 'ashcrown', ver: '3.4', at: Date.now(),
       char: hasS() ? JSON.parse(JSON.stringify(S)) : null,
       slots,
     };
@@ -7222,9 +7384,9 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
       <input id="v32cKey" maxlength="32" placeholder="예: yongun-ash" autocomplete="off" spellcheck="false" value="${esc(savedKey)}">
       <label>PIN (숫자 4자리)</label>
       <input id="v32cPin" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••" autocomplete="off">
-      <div class="btns"><button class="btn" data-c="close">닫기</button><button class="btn" data-c="load">불러오기</button><button class="btn gold" data-c="save">저장</button></div>
+      <div class="btns"><button class="btn" data-c="close">닫기</button><button class="btn" data-c="code">💾 세이브 코드</button><button class="btn" data-c="load">불러오기</button><button class="btn gold" data-c="save">저장</button></div>
       <div class="st" id="v32cSt"></div>
-      <div class="hint">· 저장은 이 기기의 현재 캐릭터·모든 슬롯을 서버에 업로드합니다.<br>· 불러오기는 이 기기의 세이브를 덮어씁니다.<br>· 서버가 잠들어 있으면 최대 50초 걸릴 수 있습니다.</div>
+      <div class="hint">· 저장은 이 기기의 현재 캐릭터·모든 슬롯을 서버에 업로드합니다.<br>· 불러오기는 이 기기의 세이브를 덮어씁니다.<br>· 서버가 잠들어 있으면 최대 50초 걸릴 수 있습니다.<br>· 💾 세이브 코드로 서버가 초기화돼도 복구할 수 있습니다.</div>
     </div></div>`);
     document.body.appendChild(el);
     const keyI = el.querySelector('#v32cKey'), pinI = el.querySelector('#v32cPin'), st = el.querySelector('#v32cSt');
@@ -7246,7 +7408,7 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
       try {
         const r = await cloudPost('/api/save', { key: v.key, pin: v.pin, data });
         if (r.json.ok) {
-          try { localStorage.setItem(CLOUD_LS, v.key); } catch (e) { }
+          try { localStorage.setItem(CLOUD_LS, v.key); if (window.V34 && V34.settings().autoSync) localStorage.setItem('ashcrown_cloud_pin', v.pin); } catch (e) { }
           say(`저장 완료 · 캐릭터 ${r.json.chars || 0}명 · ${new Date((r.json.updated || 0) * 1000).toLocaleTimeString('ko-KR')}`, 'ok');
           SFX.play('cloud_ok');
         } else { say(r.json.error || ('저장 실패 (' + r.status + ')'), 'err'); SFX.play('cloud_err'); }
@@ -7264,7 +7426,7 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
       const go = () => {
         try {
           applyCloud(data);
-          try { localStorage.setItem(CLOUD_LS, v.key); } catch (e) { }
+          try { localStorage.setItem(CLOUD_LS, v.key); if (window.V34 && V34.settings().autoSync) localStorage.setItem('ashcrown_cloud_pin', v.pin); } catch (e) { }
           SFX.play('cloud_ok');
         } catch (err) { say(String(err.message || err), 'err'); SFX.play('cloud_err'); }
       };
@@ -7277,6 +7439,7 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
       if (e.target === el) return closeCloud();
       const b = e.target.closest('[data-c]'); if (!b) return;
       if (b.dataset.c === 'close') closeCloud();
+      else if (b.dataset.c === 'code') { try { if (window.V34) V34.openExportImport(); } catch (e) { console.warn('v34 code', e); } }
       else if (b.dataset.c === 'save') doSave();
       else doLoad();
     });
@@ -7297,7 +7460,8 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
       localStorage.setItem('ashcrown_v1_save', JSON.stringify(slots[id]));
     } catch (e) { throw new Error('이 기기에 저장하지 못했습니다(용량 부족)'); }
     closeCloud(); closeProfile();
-    if (window.V21 && hasS()) { V21.toCharSelect(); setTimeout(() => { try { V21.pick(id); } catch (e) { } }, 60); }
+    // v3.4: 불러오기 직전에 S를 비워, 캐릭터 선택으로 넘어갈 때 leaveGame()이 기존 진행을 다시 저장해 덮어쓰는 것을 막는다
+    if (window.V21 && hasS()) { try { S = null; } catch (e) { } V21.toCharSelect(); setTimeout(() => { try { V21.pick(id); } catch (e) { } }, 60); }
     else if (window.V21) { V21.pick(id); }
     else throw new Error('캐릭터 슬롯 모듈을 찾을 수 없습니다');
   }
@@ -7421,7 +7585,411 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
     get stop() { return STOP.t; },
   };
   window.V32 = api;
-  try { console.log('[Ash Crown v3.3] 협동·클라우드·타격감 모듈 로드 + 월드보스/필드보스 중복·패널 가림 패치'); } catch (e) { }
+  try { console.log('[Ash Crown v3.4] 협동·클라우드·타격감 모듈 로드 + 월드보스/필드보스 중복·패널 가림 패치 (v3.4 보스존 대응)'); } catch (e) { }
+})();
+</script>
+<script id="v34module">
+/* ============ v3.4 V34 : 보스 전용존 · 세이브 코드 · 편의 기능 · TOP5 ============ */
+(function () {
+  'use strict';
+  var BACKUP_KEYS = ['ashcrown_autobak_1', 'ashcrown_autobak_2', 'ashcrown_autobak_3'];
+  var PIN_KEY = 'ashcrown_cloud_pin';
+  var lastBackupAt = 0, dungeonAutoTries = 0, dungeonAutoBusy = false, topTimer = null;
+
+  function hasS() { try { return typeof S !== 'undefined' && !!S && S.v === 1; } catch (e) { return false; } }
+  function esc(v) { return String(v == null ? '' : v).replace(/[<>&"'`]/g, function (ch) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;', '`': '&#96;' })[ch]; }); }
+  function nf(n) { try { return Math.floor(Number(n) || 0).toLocaleString('ko-KR'); } catch (e) { return String(n); } }
+  function logv(h) { try { if (typeof log === 'function') log(h); } catch (e) { } }
+  function toastv(t, c) { try { UI.toast(t, c || 'zone'); } catch (e) { } }
+  function sound(k) { try { Audio2.play(k); } catch (e) { } }
+
+  function defaultSettings() {
+    return {
+      autoSell: false, autoSellGrade: 1, autoSellCp: 0,
+      autoPotion: false, potionMin: 5, potionBuy: 20,
+      autoDungeon: false, dungeonMax: 5,
+      autoSync: true, enhanceTarget: 7
+    };
+  }
+  function settings() {
+    if (!hasS()) return defaultSettings();
+    if (!S.v34 || typeof S.v34 !== 'object') S.v34 = defaultSettings();
+    var d = defaultSettings(), k;
+    for (k in d) if (!(k in S.v34)) S.v34[k] = d[k];
+    return S.v34;
+  }
+
+  /* ---------------- 1. 세이브 스냅샷 · 로컬 자동 백업(3세대) ---------------- */
+  function snapshotAll() {
+    try {
+      if (!hasS()) return null;
+      var slots = {};
+      try { slots = (window.V21 && V21.getSlots()) || {}; } catch (e) { slots = {}; }
+      var cur = JSON.parse(JSON.stringify(S));
+      if (cur && cur.charId) slots[cur.charId] = cur;
+      return { v: 2, game: 'ashcrown', ver: '3.4', at: Date.now(), char: cur, slots: slots, lastSave: (cur && cur.lastSave) || Date.now() };
+    } catch (e) { return null; }
+  }
+  function autoBackup(force) {
+    var now = Date.now();
+    if (!force && now - lastBackupAt < 60000) return false;
+    var d = snapshotAll(); if (!d) return false;
+    lastBackupAt = now;
+    try {
+      var prev1 = localStorage.getItem(BACKUP_KEYS[0]) || '';
+      var prev2 = localStorage.getItem(BACKUP_KEYS[1]) || '';
+      localStorage.setItem(BACKUP_KEYS[2], prev2);
+      localStorage.setItem(BACKUP_KEYS[1], prev1);
+      localStorage.setItem(BACKUP_KEYS[0], JSON.stringify(d));
+    } catch (e) { return false; }
+    return true;
+  }
+  function restoreBackup() {
+    for (var i = 0; i < BACKUP_KEYS.length; i++) {
+      try {
+        var raw = localStorage.getItem(BACKUP_KEYS[i]); if (!raw) continue;
+        var d = JSON.parse(raw);
+        var c = d && (d.char || (d.slots && d.slots[Object.keys(d.slots)[0]]));
+        if (c && c.v === 1 && typeof CLASSES !== 'undefined' && CLASSES[c.cls]) {
+          c.zone = (typeof clampZoneV34 === 'function') ? clampZoneV34(c.zone) : 0;
+          logv('♻ 세이브가 손상되어 자동 백업 ' + (i + 1) + '세대에서 복구했습니다');
+          return c;
+        }
+      } catch (e) { }
+    }
+    return null;
+  }
+
+  /* ---------------- 2. 세이브 코드(문자열) 내보내기 / 불러오기 ---------------- */
+  var CODE_PREFIX = 'ASH1.';
+  function encodeCode(data) {
+    var json = JSON.stringify(data || snapshotAll() || {});
+    return CODE_PREFIX + btoa(unescape(encodeURIComponent(json)));
+  }
+  function decodeCode(code) {
+    code = String(code || '').replace(/\s+/g, '');
+    if (code.indexOf(CODE_PREFIX) !== 0) throw new Error('ASH1. 로 시작하는 코드가 아닙니다');
+    var json;
+    try { json = decodeURIComponent(escape(atob(code.slice(CODE_PREFIX.length)))); }
+    catch (e) { throw new Error('코드 형식이 올바르지 않습니다 (복사가 중간에 끊겼는지 확인하세요)'); }
+    var data;
+    try { data = JSON.parse(json); } catch (e) { throw new Error('코드를 해석할 수 없습니다'); }
+    if (!data || typeof data !== 'object') throw new Error('코드를 해석할 수 없습니다');
+    var hasChar = !!(data.char && data.char.v === 1);
+    var hasSlots = !!(data.slots && Object.keys(data.slots).length);
+    if (!hasChar && !hasSlots) throw new Error('캐릭터 데이터가 없습니다');
+    return data;
+  }
+  function ensureCodeBox() {
+    var cloud = document.getElementById('v32cloud');
+    var holder = cloud ? (cloud.querySelector('.box') || cloud) : null;
+    var box = document.getElementById('v34codebox');
+    if (!holder) return null;
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'v34codebox';
+      box.className = 'v34-codebox';
+      holder.appendChild(box);
+    }
+    return box;
+  }
+  function openExportImport() {
+    var box = ensureCodeBox();
+    if (!box) { toastv('클라우드 창을 먼저 열어 주세요', 'warn'); return; }
+    var data = snapshotAll();
+    if (!data) { toastv('저장된 캐릭터가 없습니다', 'warn'); return; }
+    box.innerHTML =
+      '<div class="v34-h">💾 세이브 코드 내보내기 / 불러오기</div>' +
+      '<div class="v34-note">서버 저장소가 초기화돼도 아래 코드만 있으면 어디서든 복구할 수 있습니다. 메모장·메신저에 보관하세요.</div>' +
+      '<textarea id="v34code" readonly spellcheck="false"></textarea>' +
+      '<div class="v34-row"><button class="btn v34-btn" id="v34copy">복사</button><button class="btn v34-btn" id="v34regen">다시 만들기</button></div>' +
+      '<div class="v34-h">📥 코드로 불러오기</div>' +
+      '<textarea id="v34import" placeholder="ASH1. 로 시작하는 코드를 붙여넣으세요" spellcheck="false"></textarea>' +
+      '<div class="v34-row"><button class="btn v34-btn primary" id="v34importbtn">코드로 불러오기</button></div>' +
+      '<div class="v34-msg" id="v34codemsg"></div>';
+    var ta = box.querySelector('#v34code');
+    var msg = box.querySelector('#v34codemsg');
+    var setCode = function () {
+      var d = snapshotAll();
+      ta.value = d ? encodeCode(d) : '';
+      msg.textContent = ta.value ? ('코드 길이 ' + nf(ta.value.length) + '자 · ' + new Date().toLocaleString('ko-KR')) : '내보낼 세이브가 없습니다';
+    };
+    setCode();
+    box.querySelector('#v34regen').onclick = function () { setCode(); sound('click'); };
+    box.querySelector('#v34copy').onclick = function () {
+      ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var done = function () { msg.textContent = '세이브 코드를 복사했습니다. 메모장·메신저에 붙여넣어 보관하세요.'; sound('cloud_ok'); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(done, function () { try { document.execCommand('copy'); done(); } catch (e) { msg.textContent = '복사하지 못했습니다 — 코드를 길게 눌러 직접 복사하세요'; } }); return; }
+      } catch (e) { }
+      try { document.execCommand('copy'); done(); } catch (e) { msg.textContent = '복사하지 못했습니다 — 코드를 길게 눌러 직접 복사하세요'; }
+    };
+    box.querySelector('#v34importbtn').onclick = function () {
+      var raw = box.querySelector('#v34import').value;
+      var data2;
+      try { data2 = decodeCode(raw); }
+      catch (e) { msg.textContent = '불러오기 실패: ' + (e.message || e); sound('cloud_err'); return; }
+      var go = function () {
+        try {
+          if (window.V32 && V32.applyCloud) V32.applyCloud(data2);
+          else if (typeof applyCloud === 'function') applyCloud(data2);
+          msg.textContent = '코드를 불러왔습니다.';
+          sound('cloud_ok');
+        } catch (e) { msg.textContent = '불러오기 실패: ' + (e.message || e); sound('cloud_err'); }
+      };
+      if (window.__ask) window.__ask('기존 진행을 코드 세이브로 덮어쓸까요?', go); else go();
+    };
+    sound('ui');
+  }
+
+  /* ---------------- 3. 설정 UI ---------------- */
+  function v30auto() {
+    try { if (!hasS()) return null; if (!S.v30) S.v30 = {}; if (!S.v30.auto) S.v30.auto = { mode: 'off', th: 0 }; return S.v30.auto; } catch (e) { return null; }
+  }
+  function syncAutoSellMode() {
+    var st = settings(), a = v30auto(); if (!a) return;
+    if (st.autoSell) { a.mode = 'sell'; a.th = Math.max(0, Math.min(2, Number(st.autoSellGrade) || 0)); }
+    else if (a.mode === 'sell') a.mode = 'off';
+  }
+  function settingsUI(host) {
+    if (!host || !hasS()) return;
+    var st = settings();
+    var wrap = document.createElement('div');
+    wrap.id = 'v34settings';
+    wrap.className = 'v34-settings';
+    wrap.innerHTML =
+      '<div class="h" style="margin-top:6px">⚡ 편의 기능 (v3.4)</div>' +
+      '<div class="stat v34-check"><span style="flex:1">장비 자동 정리 (기준 이하 자동 판매)</span><button class="btn mbtn" id="v34autoSell">' + (st.autoSell ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="v34-row"><span>등급 기준</span>' +
+      [0, 1, 2].map(function (g) { return '<button class="btn v34-btn' + (Number(st.autoSellGrade) === g ? ' on' : '') + '" data-sg="' + g + '">' + ['일반', '고급', '희귀'][g] + ' 이하</button>'; }).join('') + '</div>' +
+      '<div class="v34-row"><span>전투력 이하도 판매</span><input id="v34sellCp" type="number" min="0" max="999999" step="10" value="' + (st.autoSellCp || 0) + '"><span class="v34-note">0 = 사용 안 함</span></div>' +
+      '<div class="stat v34-check"><span style="flex:1">물약 자동 구매</span><button class="btn mbtn" id="v34autoPotion">' + (st.autoPotion ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="v34-row"><span>기준 수량</span><input id="v34potionMin" type="number" min="0" max="999" value="' + (st.potionMin || 0) + '"><span>구매 수량</span><input id="v34potionBuy" type="number" min="1" max="999" value="' + (st.potionBuy || 20) + '"></div>' +
+      '<div class="stat v34-check"><span style="flex:1">던전 자동 재도전</span><button class="btn mbtn" id="v34autoDungeon">' + (st.autoDungeon ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="v34-row"><span>최대 연속 도전</span><input id="v34dungeonMax" type="number" min="1" max="20" value="' + (st.dungeonMax || 5) + '"><span class="v34-note">던전 결과 창에서 재입장합니다</span></div>' +
+      '<div class="stat v34-check"><span style="flex:1">재접속 시 자동 동기화</span><button class="btn mbtn" id="v34autoSync">' + (st.autoSync ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="v34-note">🔒 잠금·장착 장비는 자동 판매에서 항상 제외됩니다. 자동 판매는 기존 자동 처리(상점 판매) 규칙을 그대로 씁니다.</div>' +
+      '<div class="v34-row"><button class="btn mbtn" id="v34codeOpen">💾 세이브 코드 열기</button><button class="btn mbtn" id="v34backupNow">로컬 백업 지금 저장</button></div>' +
+      '<div class="v34-msg" id="v34setMsg"></div>';
+    host.appendChild(wrap);
+    var msg = wrap.querySelector('#v34setMsg');
+    var say = function (t) { if (msg) msg.textContent = t; };
+    var flip = function (el, label, key) {
+      el.onclick = function () {
+        var s = settings(); s[key] = !s[key];
+        if (key === 'autoSell') syncAutoSellMode();
+        el.textContent = s[key] ? 'ON' : 'OFF';
+        try { sound('click'); save(); } catch (e) { }
+        if (window.UI && UI.render2) UI.render2();
+      };
+    };
+    flip(wrap.querySelector('#v34autoSell'), 'autoSell', 'autoSell');
+    flip(wrap.querySelector('#v34autoPotion'), 'autoPotion', 'autoPotion');
+    flip(wrap.querySelector('#v34autoDungeon'), 'autoDungeon', 'autoDungeon');
+    flip(wrap.querySelector('#v34autoSync'), 'autoSync', 'autoSync');
+    wrap.querySelectorAll('[data-sg]').forEach(function (b) {
+      b.onclick = function () {
+        settings().autoSellGrade = Number(b.dataset.sg); syncAutoSellMode();
+        try { sound('click'); save(); } catch (e) { }
+        if (window.UI && UI.render2) UI.render2();
+      };
+    });
+    var num = function (id, key, min) {
+      var el = wrap.querySelector('#' + id); if (!el) return;
+      el.onchange = function () {
+        var v = Math.max(min, Number(el.value) || 0);
+        settings()[key] = v; el.value = v;
+        if (key === 'autoSellGrade') syncAutoSellMode();
+        try { save(); } catch (e) { }
+        say('저장했습니다.');
+      };
+    };
+    num('v34sellCp', 'autoSellCp', 0);
+    num('v34potionMin', 'potionMin', 0);
+    num('v34potionBuy', 'potionBuy', 1);
+    num('v34dungeonMax', 'dungeonMax', 1);
+    wrap.querySelector('#v34codeOpen').onclick = function () {
+      try { if (window.V32 && V32.openCloud) V32.openCloud(); } catch (e) { }
+      setTimeout(function () { try { openExportImport(); } catch (e) { } }, 60);
+    };
+    wrap.querySelector('#v34backupNow').onclick = function () {
+      var ok = autoBackup(true);
+      say(ok ? '로컬 백업 3세대를 갱신했습니다.' : '백업할 세이브가 없습니다.');
+      sound(ok ? 'cloud_ok' : 'cloud_err');
+    };
+  }
+
+  /* ---------------- 4. 물약 자동 구매 ---------------- */
+  var POTION_PRICE = 30;
+  function autoPotionCheck() {
+    try {
+      var st = settings();
+      if (!st.autoPotion || !hasS()) return;
+      var have = Number(S.potions || 0);
+      if (have > Number(st.potionMin || 0)) return;
+      var want = Math.max(1, Number(st.potionBuy || 20));
+      var can = Math.min(want, Math.floor((S.crown || 0) / POTION_PRICE));
+      if (can <= 0) { if (!autoPotionCheck._warned) { autoPotionCheck._warned = 1; logv('🧪 물약 자동 구매 실패: 골드 부족 (' + nf(POTION_PRICE) + ' 골드/개)'); } return; }
+      autoPotionCheck._warned = 0;
+      S.potions = have + can; S.crown -= can * POTION_PRICE;
+      logv('🧪 <b>물약 자동 구매</b> +' + can + '개 (-' + nf(can * POTION_PRICE) + ' 골드)');
+      try { refreshStats(); UI.refreshAll(); } catch (e) { }
+      save();
+    } catch (e) { }
+  }
+
+  /* ---------------- 5. 자동 판매: 전투력 기준 추가 ---------------- */
+  function equipGuard(it) {
+    try { if (typeof SLOTS === 'undefined') return true; for (var i = 0; i < SLOTS.length; i++) if (S.eq && S.eq[SLOTS[i]] === it) return true; } catch (e) { }
+    try { if (typeof V30 !== 'undefined' && V30.run && V30.run.snap) { } } catch (e) { }
+    return false;
+  }
+  function autoSellCpCheck(it) {
+    try {
+      var st = settings();
+      if (!st.autoSell || !st.autoSellCp || !hasS() || !it) return false;
+      if (!S.inv || S.inv.indexOf(it) < 0) return false;
+      if (it.lock || equipGuard(it) || (it.enh || 0) > 0) return false;
+      if (typeof itemPower !== 'function' || typeof sellPrice !== 'function') return false;
+      if (itemPower(it) > Number(st.autoSellCp)) return false;
+      S.inv = S.inv.filter(function (x) { return x !== it; });
+      var g = sellPrice(it);
+      S.crown = (S.crown || 0) + g;
+      logv('<span class="v30auto">[자동 판매·전투력]</span> <span style="color:' + (typeof RARITY !== 'undefined' ? RARITY[it.rarity].color : '#fff') + '">' + esc(it.name) + '</span> · <span class="y">+' + nf(g) + ' 골드</span>');
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- 6. 던전 자동 재도전 ---------------- */
+  function onDungeonResult(cleared, k, exited, died) {
+    try {
+      var st = settings();
+      if (!st.autoDungeon) { dungeonAutoTries = 0; return; }
+      if (!cleared) { dungeonAutoTries = 0; logv('🗝 던전 자동 재도전: ' + (died ? '전투 불능' : exited ? '퇴장' : '실패') + ' → 중단'); return; }
+      if (exited) { dungeonAutoTries = 0; return; }
+      dungeonAutoTries++;
+      if (dungeonAutoTries >= Number(st.dungeonMax || 5)) { dungeonAutoTries = 0; logv('🗝 던전 자동 재도전: 최대 ' + (st.dungeonMax || 5) + '회 도달 → 중단'); return; }
+      if (!window.V30 || !V30.enterDungeon) return;
+      if (V30.dgLeft && V30.dgLeft(k) <= 0) { dungeonAutoTries = 0; logv('🗝 던전 자동 재도전: 오늘 무료 입장 소진 → 중단'); return; }
+      dungeonAutoBusy = true;
+      setTimeout(function () {
+        try {
+          var res = document.getElementById('dgRes'); if (res) res.remove();
+          var ok = V30.enterDungeon(k);
+          logv('🗝 <b>던전 자동 재도전</b> ' + (dungeonAutoTries + 1) + '회차 ' + (ok ? '입장' : '실패'));
+        } catch (e) { }
+        dungeonAutoBusy = false;
+      }, 1200);
+    } catch (e) { }
+  }
+
+  /* ---------------- 7. 월드 보스 딜량 TOP 5 패널 ---------------- */
+  function paintTop() {
+    var panel = document.getElementById('v32wb');
+    if (!panel) return;
+    var box = document.getElementById('v34top');
+    if (!box) { box = document.createElement('div'); box.id = 'v34top'; box.className = 'v34-top'; panel.appendChild(box); }
+    var wb = null;
+    try { wb = (window.V32 && V32.WB) || null; } catch (e) { wb = null; }
+    var live = hasS() && S.zone === 99 && wb && wb.active;
+    if (!live) { box.style.display = 'none'; return; }
+    var top = (wb.top || []).slice(0, 5), total = wb.totalDmg || 0;
+    var rows = top.filter(function (r) { return (r.dmg || 0) > 0; }).map(function (r, i) {
+      var pct = total > 0 ? ((r.dmg / total) * 100).toFixed(1) : '0.0';
+      return '<div class="r"><span>' + (i + 1) + '위 ' + esc(r.name || '') + '</span><b>' + nf(r.dmg) + ' (' + pct + '%)</b></div>';
+    }).join('');
+    box.innerHTML = '<div class="t">딜량 TOP 5 · ' + nf(wb.attackers || 0) + '명 참전</div>' + (rows || '<div class="empty">아직 딜량이 없습니다</div>');
+    box.style.display = 'block';
+  }
+
+  /* ---------------- 8. 재접속 자동 동기화 ---------------- */
+  function cloudKey() { try { return localStorage.getItem('ashcrown_cloud_id') || ''; } catch (e) { return ''; } }
+  function cloudPin() { try { return localStorage.getItem(PIN_KEY) || ''; } catch (e) { return ''; } }
+  function apiBase() { var u = window.__mmoUrl; if (!u) return ''; return String(u).replace(/^ws/, 'http').replace(/\/ws\/?$/, ''); }
+  // 이 기기의 세이브가 마지막으로 저장된 시각 (이번 접속에서 플레이하기 전 기준)
+  function bootSaveTime() {
+    try {
+      var raw = localStorage.getItem('ashcrown_v1_save');
+      if (!raw) return 0;
+      var s = JSON.parse(raw);
+      return Number((s && s.lastSave) || 0);
+    } catch (e) { return 0; }
+  }
+  var bootAt = bootSaveTime();
+  function tryAutoSync() {
+    try {
+      var st = settings();
+      if (!st.autoSync || !hasS()) return;
+      var key = cloudKey(), pin = cloudPin();
+      if (!key || !/^\d{4}$/.test(pin)) return;
+      var localUpdated = bootAt || Number((S.v30 && S.v30.lastActiveAt) || S.lastSave || 0);
+      var base = apiBase();
+      if (!base) return;
+      fetch(base + '/api/load', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key, pin: pin }), mode: 'cors' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok || !res.data) return;
+          var serverUpdated = Number(res.updated || 0) * 1000;
+          if (serverUpdated > localUpdated + 2000) {
+            var when = new Date(serverUpdated).toLocaleString('ko-KR');
+            var go = function () { try { if (window.V32 && V32.applyCloud) V32.applyCloud(res.data); } catch (e) { } };
+            if (window.__ask) window.__ask('서버 세이브(' + when + ')가 이 기기보다 최신입니다.\n서버 세이브로 불러올까요?', go);
+            else logv('☁ 서버 세이브가 더 최신입니다 (' + when + ') — 클라우드 창에서 불러올 수 있습니다');
+          } else if (localUpdated > serverUpdated + 60000) {
+            logv('☁ 이 기기 세이브가 더 최신입니다 — 클라우드에 저장하면 다른 기기에서도 이어집니다');
+          }
+        })
+        .catch(function () { });
+    } catch (e) { }
+  }
+
+  /* ---------------- 9. 초기화 ---------------- */
+  function hookGlobal(name, fn) {
+    try {
+      if (typeof window[name] === 'function' && !window[name].__v34) {
+        var orig = window[name];
+        var wrapped = function () { var r = orig.apply(this, arguments); try { fn.apply(this, arguments); } catch (e) { } return r; };
+        wrapped.__v34 = true;
+        window[name] = wrapped;
+      }
+    } catch (e) { }
+  }
+  function init() {
+    try { hookGlobal('pickup', function (d) { if (d && d.kind === 'item' && d.item) { if (autoSellCpCheck(d.item)) { try { save(); } catch (e) { } } } }); } catch (e) { }
+    // 게임 시작(이어하기·캐릭후 선택·코드 복구) 때도 자동 동기화를 한 번 확인
+    try {
+      if (window.UI && typeof UI.startGame === 'function' && !UI.startGame.__v34) {
+        var osg = UI.startGame;
+        UI.startGame = function () { var r = osg.apply(this, arguments); setTimeout(function () { try { tryAutoSync(); } catch (e) { } }, 3000); return r; };
+        UI.startGame.__v34 = true;
+      }
+    } catch (e) { }
+    var iv = setInterval(function () { try { autoPotionCheck(); } catch (e) { } }, 5000);
+    if (topTimer) clearInterval(topTimer);
+    topTimer = setInterval(function () { try { paintTop(); } catch (e) { } }, 400);
+    setTimeout(function () { try { tryAutoSync(); } catch (e) { } }, 2500);
+    setTimeout(function () { try { autoBackup(false); } catch (e) { } }, 4000);
+    try { console.log('[Ash Crown v3.4] 보스 전용존·세이브 코드·편의 기능·딜량 TOP5 모듈 로드'); } catch (e) { }
+  }
+  window.V34 = {
+    defaultSettings: defaultSettings,
+    settings: settings,
+    autoBackup: autoBackup,
+    restoreBackup: restoreBackup,
+    encodeCode: encodeCode,
+    decodeCode: decodeCode,
+    openExportImport: openExportImport,
+    settingsUI: settingsUI,
+    autoPotionCheck: autoPotionCheck,
+    autoSellCpCheck: autoSellCpCheck,
+    onDungeonResult: onDungeonResult,
+    paintTop: paintTop,
+    tryAutoSync: tryAutoSync,
+    snapshotAll: snapshotAll,
+    init: init
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 

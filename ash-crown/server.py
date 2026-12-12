@@ -15,7 +15,7 @@ DATA_FILE = Path(os.environ.get("RANKS_FILE", str(BASE_DIR / "ranks.json")))
 CLOUD_FILE = Path(os.environ.get("CLOUDS_FILE", str(BASE_DIR / "cloud_saves.json")))
 PORT = int(os.environ.get("PORT", "8080"))
 WS_PORT = int(os.environ.get("WS_INNER_PORT", str(PORT + 1)))
-VERSION = "3.3"
+VERSION = "3.4"
 
 CLIENTS = {}  # ws -> {"pid": int, "state": dict | None, "last_seen": float}
 NEXT_PID = 1
@@ -37,7 +37,32 @@ ZONE_TABLE = [
     ("크리스탈 동굴", 36, "수정 기사 아메티스", "dread", "#8a6ad8", "#5ad8ff"),
     ("에테르 천공 신전", 46, "천공의 수호자 아우렐", "gargoyle", "#ffd36a", "#fff"),
 ]
+BOSS_ZONE = {"index": 99, "name": "재의 왕좌 · 보스 아레나", "minLv": 1, "boss": "재의 왕좌 수호자 아쉬라크", "shape": "dread", "col": "#2a1a36", "col2": "#ff6a3a"}
+BOSS_ZONE_INDEX = 99
 WB_RESPAWN = 120.0  # seconds between world bosses
+WB_TOP_BONUS = [{"gold": 800, "rune": 3, "ruby": 5}, {"gold": 500, "rune": 2, "ruby": 3}, {"gold": 300, "rune": 1, "ruby": 1}]
+def wb_hp_scale(n):
+    if n <= 0:
+        return 1.0
+    if n == 1:
+        return 1.0
+    if n == 2:
+        return 1.6
+    if n <= 4:
+        return 2.2
+    if n <= 8:
+        return 3.0
+    if n <= 16:
+        return 4.2
+    return 5.5
+def wb_top_rows():
+    top = sorted(WB_ATTACK.items(), key=lambda kv: kv[1]["dmg"], reverse=True)
+    total = sum(a["dmg"] for _, a in top) or 1
+    rows = []
+    for pid, a in top[:5]:
+        if a["dmg"] > 0:
+            rows.append({"pid": pid, "name": a.get("name") or f"모험가#{pid}", "dmg": a["dmg"], "share": round(a["dmg"] / total, 4)})
+    return rows, total
 WB = {
     "active": False,
     "name": "",
@@ -190,95 +215,64 @@ def wb_payload():
         "attackers": len([a for a in WB_ATTACK.values() if a["dmg"] > 0]),
         "next": WB["next"],
         "now": time.time(),
+        "top": wb_top_rows()[0],
+        "totalDmg": wb_top_rows()[1],
+        "bossZone": BOSS_ZONE_INDEX,
     }
 
 
 def pick_wb_zone():
-    """월드 보스가 출현할 지역: 접속자 중 가장 높은 레벨이 입장 가능한 가장 높은 지역."""
-    best = None
+    return BOSS_ZONE_INDEX
+
+def spawn_world_boss(force_zone=None):
+    global WB
+    zi = BOSS_ZONE_INDEX
+    zn = BOSS_ZONE["name"]
+    name = BOSS_ZONE["boss"]
+    shape = BOSS_ZONE["shape"]
+    col = BOSS_ZONE["col"]
+    col2 = BOSS_ZONE["col2"]
+    best_lv = 1
     for info in CLIENTS.values():
         st = info.get("state") or {}
         try:
             lv = int(st.get("lv") or 1)
         except Exception:
             lv = 1
-        for i, (nm, minlv, *_rest) in enumerate(ZONE_TABLE):
-            if lv >= minlv and (best is None or i > best):
-                best = i
-    if best is None:
-        best = 0
-    return best
-
-
-def spawn_world_boss(force_zone=None):
-    global WB
-    zi = pick_wb_zone() if force_zone is None else int(force_zone)
-    zi = max(0, min(len(ZONE_TABLE) - 1, zi))
-    zn, minlv, name, shape, col, col2 = ZONE_TABLE[zi]
-    lv = max(minlv + 2, 3 + zi * 3)
-    hp = 2200 + zi * 900
-    WB = {
-        "active": True,
-        "name": name,
-        "zone": zi,
-        "zoneName": zn,
-        "lv": lv,
-        "hp": hp,
-        "maxHp": hp,
-        "shape": shape,
-        "col": col,
-        "col2": col2,
-        "attackers": 0,
-        "next": 0.0,
-        "spawned": time.time(),
-    }
+        if lv > best_lv:
+            best_lv = lv
+    lv = max(5, best_lv + 2)
+    base_hp = 2200 + 900 * 5
+    scale = wb_hp_scale(len(CLIENTS))
+    hp = int(base_hp * scale)
+    WB = {"active": True, "name": name, "zone": zi, "zoneName": zn, "lv": lv, "hp": hp, "maxHp": hp, "shape": shape, "col": col, "col2": col2, "attackers": 0, "next": 0.0, "spawned": time.time(), "spawnPlayers": len(CLIENTS), "hpScale": scale}
     WB_ATTACK.clear()
     return WB
 
-
 def wb_resolve_clear():
-    """월드 보스 처치: 랭킹·보상 계산 후 메시지 반환."""
-    top = sorted(WB_ATTACK.items(), key=lambda kv: kv[1]["dmg"], reverse=True)
-    total = sum(a["dmg"] for _, a in top) or 1
-    rows = [
-        {
-            "pid": pid,
-            "name": a.get("name") or f"모험가#{pid}",
-            "dmg": a["dmg"],
-            "share": round(a["dmg"] / total, 4),
-        }
-        for pid, a in top[:5]
-        if a["dmg"] > 0
-    ]
-    zi = WB["zone"]
-    pool_gold = int(1200 + 700 * zi)
-    pool_rune = int(3 + zi)
+    rows, total = wb_top_rows()
+    zi = BOSS_ZONE_INDEX
+    pool_gold = int(1200 + 700 * 5)
+    pool_rune = int(3 + 5)
     reward = {"gold": pool_gold, "rune": pool_rune}
     per_client = []
-    for pid, a in top:
+    top_sorted = sorted(WB_ATTACK.items(), key=lambda kv: kv[1]["dmg"], reverse=True)
+    for rank, (pid, a) in enumerate(top_sorted):
         if a["dmg"] <= 0:
             continue
         share = a["dmg"] / total
         gold = max(120, int(pool_gold * share))
         rune = max(1, int(round(pool_rune * share * 2)))
-        per_client.append((pid, gold, rune, a["dmg"], round(share, 3)))
-    msg = {
-        "t": "wb_clear",
-        "name": WB["name"],
-        "zone": zi,
-        "zoneName": WB["zoneName"],
-        "lv": WB["lv"],
-        "top": rows,
-        "total": total,
-        "reward": reward,
-        "next": WB_RESPAWN,
-    }
+        bonus = {"gold": 0, "rune": 0, "ruby": 0}
+        if rank < 3:
+            bonus = dict(WB_TOP_BONUS[rank])
+        per_client.append((pid, gold + bonus["gold"], rune + bonus["rune"], a["dmg"], round(share, 3), rank + 1, bonus))
+    msg = {"t": "wb_clear", "name": WB["name"], "zone": zi, "zoneName": WB["zoneName"], "lv": WB["lv"], "top": rows, "total": total, "reward": reward, "next": WB_RESPAWN, "bonus": WB_TOP_BONUS}
     return msg, per_client
-
 
 async def world_boss_loop():
     global WB_DIRTY, WB_LAST_BCAST
-    spawn_world_boss(0)
+    spawn_world_boss()
     WB_DIRTY = True
     while True:
         await asyncio.sleep(0.25)
@@ -446,7 +440,7 @@ async def ws_handler(ws):
                     if res:
                         msg, per_client = res
                         await broadcast(msg)
-                        for p_pid, gold, rune, dmg_out, share in per_client:
+                        for p_pid, gold, rune, dmg_out, share, rank, bonus in per_client:
                             await send_to_pid(
                                 p_pid,
                                 {
@@ -455,7 +449,7 @@ async def ws_handler(ws):
                                     "rune": rune,
                                     "dmg": dmg_out,
                                     "share": share,
-                                    "name": msg["name"],
+                                    "name": msg["name"], "rank": rank, "bonus": bonus, "top": msg.get("top") or [],
                                 },
                             )
                         if not CLIENTS:
