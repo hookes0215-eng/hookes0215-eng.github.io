@@ -575,8 +575,13 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 #v34top .r{display:flex;justify-content:space-between;gap:4px}
 #v34top .r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #v34top .r b{flex:none;color:#fff;font-weight:800;white-space:nowrap}
-#v32wb .w1 .nm{min-width:0}
+#v32wb .w1 .nm{flex:1;min-width:0}
+#v32wb .w1 .zn{flex:0 1 44%;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #v32wb .w1 .tm{flex:none}
+#v32wb.live .w1 .zn{display:none}  /* 보스 존에서는 존 이름이 중복이라 이름에 공간을 준다 */
+/* 월드 보스 패널과 겹치지 않게 채팅 버튼을 오른쪽으로 비켜 배치 */
+#ui #chatBtn{left:250px!important}
+@media (max-width:430px){#ui #chatBtn{left:232px!important}}
 #v34top .empty{color:#b8a888}
 #log .v34toplist{margin-top:2px;line-height:12.5px}
 #log .v34toplist div{white-space:normal}
