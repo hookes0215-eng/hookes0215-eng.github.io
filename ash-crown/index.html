@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if(location.host!=='ash-crown-mmo.onrender.com'&&!window.__mmoUrl){window.__mmoUrl='wss://ash-crown-mmo.onrender.com/ws';}</script>
-<title>애쉬 크라운 · ASH CROWN v3.9.2</title>
+<title>애쉬 크라운 · ASH CROWN v3.9.3</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc4;font-family:"Noto Sans CJK KR","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none}
@@ -867,7 +867,7 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 
 </head>
 <body>
-<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.9.2</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
+<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.9.3</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
 <script>
@@ -4923,7 +4923,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
   const TAU = Math.PI * 2, IM = {}; let pending = 0;
   for (const k in IMG_DATA) { const im = new Image(); pending++; im.onload = im.onerror = () => { pending--; }; im.src = IMG_DATA[k]; IM[k] = im; }
   const ok = (k) => IM[k] && IM[k].complete && IM[k].naturalWidth > 0;
-  window.V12 = { IM, ok, drawSpr, ready: () => pending <= 0 };
+  window.V12 = { IM, ok, drawSpr, pose: (h, o) => pose(h, o), ready: () => pending <= 0 };   // v3.9.3: pose 계측 훅(검증용)
   function aura(c, x, y, h, enh, t) {
     if (!enh || enh < 7) return;
     const col = enh >= 11 ? [255, 200, 80] : enh >= 9 ? [255, 90, 50] : [90, 170, 255];
@@ -4938,6 +4938,25 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
   // ---- v1.4 natural motion: 2-beat stride, torso lean, squash & stretch, 3-phase attack, cast levitation, recoil ----
   const eo = (u) => 1 - Math.pow(1 - u, 3);
   const lerp = (a, b, u) => a + (b - a) * u;
+  // ---- v3.9.3 하체 분할 스텝: 아트가 제자리 자세여도 왼발·오른발이 번갈아 들리고 딛도록 하체 밴드의 좌/우 절반을 따로 그린다 ----
+  // 값 = [밴드 상단 경계(그림 높이 비율), 중앙 밴드 반폭(w 비율), 밴드 중심(w 비율, 0=가운데)]
+  // 23종 아바타 아트의 실제 발 위치·투명 여백을 실측해 정했다(가운데 정렬이 아닌 아트는 중심을 옮겨 발이 잘리지 않게 한다)
+  const AVLEG = {
+    _def: [0.72, 0.22, 0.00],
+    angel: [0.70, 0.23, 0.10], bear: [0.72, 0.26, -0.19], berserk: [0.72, 0.26, 0.14], bone: [0.72, 0.30, -0.12],
+    draco: [0.74, 0.26, 0.16], golem: [0.70, 0.29, -0.12], griffon: [0.72, 0.23, 0.04], knight: [0.72, 0.27, 0.02],
+    queen: [0.78, 0.20, 0.04], reaper: [0.78, 0.19, -0.13], wolf: [0.70, 0.25, -0.10], scarecrow: [0.72, 0.30, 0.00],
+    squire: [0.72, 0.30, -0.05], shroom: [0.70, 0.30, 0.03], pirate: [0.74, 0.28, -0.05], frostwitch: [0.80, 0.24, -0.03],
+    clockwork: [0.70, 0.30, -0.09], magma: [0.70, 0.19, -0.15], moonelf: [0.74, 0.22, -0.04], valkyrie: [0.74, 0.21, 0.00],
+    archmage: [0.78, 0.26, -0.05], ashlord: [0.72, 0.24, 0.05], seraph: [0.78, 0.20, 0.02]
+  };
+  // 걷기: sin 위상이 +면 왼다리, -면 오른다리가 들린다(반대쪽 발은 y=0으로 바닥에 남는다 → 한 발은 항상 딛고 있음)
+  const legStep = (h, s) => {
+    const upL = Math.max(0, s), upR = Math.max(0, -s);
+    return { l: { x: -h * 0.016 * upL, y: -h * 0.05 * upL }, r: { x: h * 0.016 * upR, y: -h * 0.05 * upR } };
+  };
+  // 공격: 앞발·뒷발을 벌려 딛는 스탠스(양발 모두 y=0 — 뜨지 않는다)
+  const legStance = (h, k) => ({ l: { x: h * 0.032 * k, y: 0 }, r: { x: -h * 0.032 * k, y: 0 } });
   let _hWalkPrev = 0, _hStopT = -1;
   function pose(h, o) {
     const walk = o.walk || 0, atk = o.atk == null ? -1 : o.atk, t = o.t || 0, avatar = !!(o.avatar || o.isAvatar);   // v3.9.2: 아바타는 프레임 간 다리 차이가 작아 절차 모션이 중심
@@ -4945,12 +4964,13 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     if (walk) {
       const s = Math.sin(walk), a = Math.abs(s);                      // two footfalls per cycle
       if (avatar) {
-        // v3.9.2: 아바타 전용 2박자 스텝 — 아트가 걸음을 그리지 않으므로 몸 전체가 딛는다
-        P.bob = -a * h * 0.12;                                        // h의 12%
-        const foot = Math.pow(1 - a, 6);                              // 발이 닿는 순간
-        P.sx *= 1 + 0.06 * foot; P.sy *= 1 - 0.06 * foot;              // 착지 스쿼시 1.06 / 0.94
-        P.lean = 0.14 + s * 0.025;                                    // 진행 방향 기울기 0.12~0.16rad
-        P.lx = s * h * 0.07;                                          // 좌우 무게중심 7%
+        // v3.9.3: 통통 튐 제거 — 몸을 띄우지 않는다(수직 바운드 0). 착지 순간 발을 축으로 3% 눌러 앉는 스쿼시만 남긴다.
+        const foot = Math.pow(1 - a, 4);                              // 양발이 땅에 닿는 순간
+        P.sx *= 1 + 0.028 * foot; P.sy *= 1 - 0.03 * foot;            // 착지 스쿼시 1.028 / 0.97 (발은 바닥 고정)
+        P.lean = 0.085 + s * 0.012;                                   // 전진 기울기 0.073~0.097rad
+        P.lx = s * h * 0.02;                                          // 어깨 흔들림 2%
+        P.shadowX = s * h * 0.012;                                    // 그림자도 무게중심을 따라 미세 이동
+        P.leg = legStep(h, s);                                        // 왼발 들면 오른발 딛는 교차 스텝
       } else {
         // v3.9.1: 2박자 스텝을 확실히 보이게 — 뜀(바운스)·딛음(스쿼시)·무게중심 이동을 함께 준다
         P.bob = -a * h * 0.062;
@@ -4980,6 +5000,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       else if (atk < 0.52) { const u = eo((atk - 0.30) / 0.22); P.lx = lerp(prepX, hitX, u); P.lean = lerp(prepLean, hitLean, u); P.sx *= lerp(1.05, 1.11, u); P.sy *= lerp(0.95, 0.97, u); P.lunge = u; P.phase = 3; }
       else if (atk < 0.70) { P.lx = hitX; P.lean = hitLean; P.sx *= 1.11; P.sy *= 0.97; P.lunge = 0.9; P.phase = 4; }
       else { const u = (atk - 0.70) / 0.30, v = Math.exp(-3.4 * u) * Math.cos(u * 4.4); P.lx = hitX * v; P.lean = hitLean * v; P.sx *= 1 + 0.05 * v; P.sy *= 1 - 0.04 * v; P.lunge = Math.max(0, v) * 0.75; P.phase = 5; }
+      if (avatar) P.leg = legStance(h, P.phase === 1 ? 0.25 : P.phase === 2 ? 0.45 : P.phase === 3 ? 0.8 : P.phase === 4 ? 1 : 0.55);   // v3.9.3: 뜀 없이 앞발·뒷발을 딛고 무게를 싣는다
       if (o.posed && !avatar) { P.lean *= 0.78; P.lx *= 0.94; P.sx = 1 + (P.sx - 1) * 0.78; P.sy = 1 + (P.sy - 1) * 0.78; }   // 아바타는 감쇠 없이 그대로 (도트 프레임이 실려도 몸통 이동은 남긴다)
     }
     return P;
@@ -5044,6 +5065,50 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     if (_fCache.size > _F_LRU) _fCache.delete(_fCache.keys().next().value);
     return cv;
   }
+  // ---- v3.9.3 아바타 하체 레이어: 상체 / 왼다리 / 오른다리 3장을 부드러운 마스크로 1회 구워 캐시한다 ----
+  // 딱딱한 사각 절단 대신 경계를 페이드시켜, 하체가 움직여도 몸통에 절단선이 생기지 않는다.
+  const _avL = new Map(), _AV_LRU = 30;
+  function avatarLayers(im, h, lg, ef, baked, ol) {
+    const key = Math.round(h * 100) + '|' + lg.join(',') + '|' + (ef || '') + '|' + (ol ? 1 : 0) + '|' + im.src.length + '|' + im.src.slice(-22);
+    const hit = _avL.get(key); if (hit) { _avL.delete(key); _avL.set(key, hit); return hit; }
+    const sc = Math.max(1, Math.min(3, (DPR || 1) * (typeof ZOOM === 'number' ? ZOOM : 1)));
+    const wPx = Math.max(4, Math.round(h * sc * im.naturalWidth / im.naturalHeight));
+    const hPx = Math.max(4, Math.round(h * sc));
+    const P = Math.ceil(sc * 4), W = wPx + P * 2, H = hPx + P * 2;
+    const mk = () => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; return cv.getContext ? cv : null; };
+    const up = mk(), lf = mk(), rt = mk();
+    if (!up || !lf || !rt) return null;
+    const paint = (cv) => {
+      const x = cv.getContext('2d'); if (!x) return null;
+      if (ol) { const k = ol.s; x.save(); x.globalAlpha = 0.55; x.drawImage(ol.cv, P - 2 * sc, P - 2 * sc, ol.cv.width / k * sc, ol.cv.height / k * sc); x.restore(); }
+      if (ef && baked) x.drawImage(baked, P, P, wPx, hPx);
+      else x.drawImage(im, P, P, wPx, hPx);
+      return x;
+    };
+    const yS = P + hPx * lg[0], ov = Math.max(2, hPx * 0.06), fe = Math.max(1.5, wPx * 0.02);
+    const cx = P + wPx * (0.5 + lg[2]);
+    const maskV = (x, top) => {
+      const g = x.createLinearGradient(0, yS - ov, 0, yS + ov);
+      g.addColorStop(0, top ? 'rgba(0,0,0,1)' : 'rgba(0,0,0,0)');
+      g.addColorStop(1, top ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,1)');
+      x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.globalCompositeOperation = 'source-over';
+    };
+    const maskH = (x, side) => {
+      const g = x.createLinearGradient(cx - fe, 0, cx + fe, 0);
+      g.addColorStop(0, side < 0 ? 'rgba(0,0,0,1)' : 'rgba(0,0,0,0)');
+      g.addColorStop(1, side < 0 ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,1)');
+      x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.globalCompositeOperation = 'source-over';
+    };
+    let x = paint(up); if (!x) return null; maskV(x, true);
+    x = paint(lf); if (!x) return null; maskV(x, false); maskH(x, -1);
+    x = paint(rt); if (!x) return null; maskV(x, false); maskH(x, +1);
+    const obj = { up, lf, rt, kx: wPx, ky: hPx, P };
+    _avL.set(key, obj);
+    if (_avL.size > _AV_LRU) _avL.delete(_avL.keys().next().value);
+    return obj;
+  }
   function drawSpr(c, key0, x, y, h0, o) {
     const key = frameOf(key0, o); if (key !== key0 || PM[key0 + '_w1']) o.posed = true;
     const m0 = PM[key0], m1 = PM[key];
@@ -5053,7 +5118,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     const face = o.face || 1, P = pose(h, o);
     const rc = o.recoil || 0, rd = o.rdir || 0;
     c.save(); c.translate(x, y);
-    if (o.shadow !== false) { const r = Math.min(h0 * 0.3, h0 * 0.42) * (1 - Math.min(0, P.bob) / h * 0.9); c.fillStyle = `rgba(0,0,0,${0.38 - Math.min(0.12, -P.bob / h)})`; c.beginPath(); c.ellipse(0, 0, r, r * 0.34, 0, 0, TAU); c.fill(); }
+    if (o.shadow !== false) { const r = Math.min(h0 * 0.3, h0 * 0.42) * (1 - Math.min(0, P.bob) / h * 0.9); c.fillStyle = `rgba(0,0,0,${0.38 - Math.min(0.12, -P.bob / h)})`; c.beginPath(); c.ellipse(P.shadowX || 0, 0, r, r * 0.34, 0, 0, TAU); c.fill(); }
     const draw = (lx, lean, al, filt) => {
       c.save(); c.translate(rd * rc * h * 0.2, 0); if (rc) c.rotate(-rd * rc * 0.14);   // knockback recoil away from the hit
       c.scale(face, 1); c.translate(lx, P.bob); c.rotate(lean);
@@ -5062,19 +5127,31 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       c.globalAlpha *= al;
       const ef = filt || o.filter || null;
       // v3.9 외곽선: 원본보다 먼저 그려 뒤에 깔리게 한다(필터가 걸리기 전의 원본 실루엣 사용)
-      if (!filt && window.AC_TONE && window.AC_TONE.outline && !o.noOutline && c.canvas.width >= 300) {
-        try {
-          const ol = outlineOf(im, h);
-          if (ol) { const k = ol.s; c.save(); c.globalAlpha *= 0.55; c.drawImage(ol.cv, -w / 2 + axo - 2 / k, -h - 2 / k, ol.cv.width / k, ol.cv.height / k); c.restore(); }
-        } catch (e) { /* v3.9.1: 외곽선 실패는 캐릭터를 막지 않는다 */ }
-      }
+      const ol = (!filt && window.AC_TONE && window.AC_TONE.outline && !o.noOutline && c.canvas.width >= 300) ? (() => { try { return outlineOf(im, h); } catch (e) { return null; } })() : null;   // v3.9.3: 레이어에도 같은 외곽선을 쓴다
       // v3.9 색보정: 톤 필터는 1회 구운 캐시를 쓴다(매 프레임 ctx.filter 금지)
-      if (ef) {
-        let baked = null;
-        try { baked = bakeFiltered(im, ef, h); } catch (e) { baked = null; }
-        if (baked) c.drawImage(baked, -w / 2 + axo, -h, w, h);
-        else { c.filter = ef; c.drawImage(im, -w / 2 + axo, -h, w, h); c.filter = 'none'; }
-      } else c.drawImage(im, -w / 2 + axo, -h, w, h);
+      let baked = null;
+      if (ef) { try { baked = bakeFiltered(im, ef, h); } catch (e) { baked = null; } }
+      let painted = false;
+      if (o.avatar && P.leg) {   // v3.9.3: 상체·왼다리·오른다리 분할 드로잉(들린 발만 움직이고 딛는 발은 바닥에 남는다)
+        const lg = AVLEG[o.avatar.look] || AVLEG._def;
+        let AL = null;
+        try { AL = avatarLayers(im, h, lg, ef, baked, ol); } catch (e) { AL = null; }
+        if (AL) {
+          const kx = w / AL.kx, ky = h / AL.ky, bx = -w / 2 + axo - AL.P * kx, by = -h - AL.P * ky;
+          const put = (cv2, dx, dy) => c.drawImage(cv2, bx + dx, by + dy, cv2.width * kx, cv2.height * ky);
+          put(AL.up, 0, 0);
+          put(AL.lf, P.leg.l.x, P.leg.l.y);
+          put(AL.rt, P.leg.r.x, P.leg.r.y);
+          painted = true;
+        }
+      }
+      if (!painted) {
+        if (ol) { const k = ol.s; c.save(); c.globalAlpha *= 0.55; c.drawImage(ol.cv, -w / 2 + axo - 2 / k, -h - 2 / k, ol.cv.width / k, ol.cv.height / k); c.restore(); }
+        if (ef) {
+          if (baked) c.drawImage(baked, -w / 2 + axo, -h, w, h);
+          else { c.filter = ef; c.drawImage(im, -w / 2 + axo, -h, w, h); c.filter = 'none'; }
+        } else c.drawImage(im, -w / 2 + axo, -h, w, h);
+      }
       c.restore();
     };
     if (P.lunge > 0.15 && (o.isHero || o.boss)) {                        // motion-blur afterimages trail the lunge
