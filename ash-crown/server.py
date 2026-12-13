@@ -15,7 +15,7 @@ DATA_FILE = Path(os.environ.get("RANKS_FILE", str(BASE_DIR / "ranks.json")))
 CLOUD_FILE = Path(os.environ.get("CLOUDS_FILE", str(BASE_DIR / "cloud_saves.json")))
 PORT = int(os.environ.get("PORT", "8080"))
 WS_PORT = int(os.environ.get("WS_INNER_PORT", str(PORT + 1)))
-VERSION = "3.9"
+VERSION = "3.9.1"
 
 CLIENTS = {}  # ws -> {"pid": int, "state": dict | None, "last_seen": float}
 NEXT_PID = 1
