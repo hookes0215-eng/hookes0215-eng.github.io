@@ -9872,7 +9872,7 @@ window.V51D = {"meta":{"props":{"p_banner":{"w":91,"h":230},"p_barrel":{"w":95,"
 
   // ------------------------- 공통 유닛 드로잉 -------------------------
   var NOEDGE = /drop-shadow\([^)]*\)/g;
-  var HIT_TINT = 'brightness(1.55) saturate(0.82)';   // v5.1.2: 흰 실루엣 대신 쓰는 피격 밝기 틴트
+  var HIT_TINT = 'brightness(1.26) saturate(1.12)';   // v5.1.2: 흰 실루엣 대신 쓰는 피격 밝기 틴트
   function drawUnit(c, x, y, key, H, o, rate, tint) {
     var s = META.atlas[key], im = IM[key];
     if (!s || !im || !im.complete || !im.naturalWidth) return -1;
@@ -9901,7 +9901,7 @@ window.V51D = {"meta":{"props":{"p_banner":{"w":91,"h":230},"p_barrel":{"w":95,"
       c.save(); c.globalCompositeOperation = 'lighter';
       var gy2 = -hh * 0.42, gr2 = Math.max(8, hh * 0.52);
       var g2 = c.createRadialGradient(0, gy2, 0, 0, gy2, gr2);
-      g2.addColorStop(0, 'rgba(255,240,205,' + (0.20 * flash).toFixed(3) + ')');
+      g2.addColorStop(0, 'rgba(255,240,205,' + (0.24 * flash).toFixed(3) + ')');
       g2.addColorStop(0.55, 'rgba(255,130,80,' + (0.13 * flash).toFixed(3) + ')');
       g2.addColorStop(1, 'rgba(255,80,40,0)');
       c.fillStyle = g2; c.beginPath(); c.ellipse(0, gy2, gr2, gr2 * 1.15, 0, 0, TAU); c.fill(); c.restore();
