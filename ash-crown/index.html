@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if(location.host!=='ash-crown-mmo.onrender.com'&&!window.__mmoUrl){window.__mmoUrl='wss://ash-crown-mmo.onrender.com/ws';}</script>
-<title>애쉬 크라운 · ASH CROWN v3.9.3</title>
+<title>애쉬 크라운 · ASH CROWN v4.0</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc4;font-family:"Noto Sans CJK KR","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none}
@@ -867,7 +867,7 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 
 </head>
 <body>
-<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v3.9.3</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
+<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v4.0</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
 <script>
@@ -3246,7 +3246,7 @@ function summonBoss() {
 }
 
 // ---------------- helpers: fx/text/log ----------------
-function addText(x, y, txt, col, size, kind) { R.texts.push({ x, y, txt, col, size: size || 14, t: 0, life: kind === 'crit' ? 1.1 : 0.9, kind, dx: rand(-10, 10) }); if (R.texts.length > 60) R.texts.shift(); }
+function addText(x, y, txt, col, size, kind) { R.texts.push({ x, y, txt, col, size: size || 14, t: 0, life: kind === 'crit' ? 1.05 : kind ? 0.9 : 0.72, kind, pop: kind ? 0 : 1, dx: rand(-13, 13) }); if (R.texts.length > 60) R.texts.shift(); }   // v4.0: 일반 데미지는 짧게 튀어오른다
 function addFx(o) { o.t = 0; R.fx.push(o); if (R.fx.length > 280) R.fx.shift(); if (o.type === 'burst' && o.r >= 60) { R.decals.push({ x: o.x, y: o.y, r: o.r, t: 0, life: 5, col: o.col }); if (R.decals.length > 12) R.decals.shift(); } if (o.type === 'bolt') { o.segs = boltSegs(); } }
 function boltSegs() { const segs = []; let x = 0, y = -230; const main = [[x, y]]; while (y < -8) { y += rand(14, 26); x += rand(-12, 12); main.push([x, Math.min(y, -8)]); } segs.push(main); for (let b = 0; b < 3; b++) { const st = main[1 + ((Math.random() * (main.length - 3)) | 0)]; let bx = st[0], by = st[1]; const br = [[bx, by]]; const dir = Math.random() < 0.5 ? -1 : 1; for (let k = 0; k < 4; k++) { bx += dir * rand(6, 16); by += rand(8, 18); br.push([bx, by]); } segs.push(br); } return segs; }
 function log(html) { UI.log(html); }
@@ -3747,6 +3747,7 @@ function render() {
   const sx0 = clamp(gx, 0, gw), sy0 = clamp(gy, 0, gh);
   const sw = Math.min(gw - sx0, vw + 2), sh = Math.min(gh - sy0, vh + 2);
   if (sw > 0 && sh > 0) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GROUND.canvas, sx0 * gk, sy0 * gk, sw * gk, sh * gk, sx0 - GROUND.ox, sy0 - GROUND.oy, sw, sh); }
+  if (window.drawV40Ground) { try { window.drawV40Ground(ctx, z, vw, vh); } catch (e) { if (!window.__v40gErr) { window.__v40gErr = 1; console.warn('v40 ground', e); } } }   // v4.0: 2.5D 명암·워프 포탈·노란 이동 화살표
   const vis = (x, y, m) => { const p = iso(x, y); return p.x > R.cam.x - vw / 2 - m && p.x < R.cam.x + vw / 2 + m && p.y > R.cam.y - vh / 2 - m && p.y < R.cam.y + vh / 2 + m * 1.6; };
   for (const d of R.decals) { const p = iso(d.x, d.y), a = 1 - d.t / d.life; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, 0.5); ctx.fillStyle = `rgba(10,6,4,${0.55 * a})`; ctx.beginPath(); for (let k = 0; k < 14; k++) { const ang = k / 14 * Math.PI * 2, rr = d.r * (0.75 + ((k * 7) % 5) * 0.07); ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); } ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,90,20,${0.25 * a * a})`; ctx.beginPath(); ctx.arc(0, 0, d.r * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   // telegraphs (ground layer)
@@ -3797,7 +3798,7 @@ function render() {
   ctx.textAlign = 'center';
   for (const tx of R.texts) {
     const k = tx.t / tx.life; const y = tx.y - k * 32 - (tx.kind === 'crit' ? Math.sin(Math.min(1, k * 4) * Math.PI) * 6 : 0);
-    const sc = tx.kind === 'crit' ? 1 + Math.max(0, 0.6 - k * 3) : 1;
+    const sc = tx.kind === 'crit' ? 1 + Math.max(0, 0.6 - k * 3) : (tx.pop ? 1 + Math.max(0, 0.5 - k * 2.8) : 1);   // v4.0: 경쾌한 팝
     ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
     ctx.font = `900 ${Math.round(tx.size * sc)}px "Noto Serif CJK KR","Nanum Myeongjo",Georgia,serif`;
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
@@ -4923,7 +4924,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
   const TAU = Math.PI * 2, IM = {}; let pending = 0;
   for (const k in IMG_DATA) { const im = new Image(); pending++; im.onload = im.onerror = () => { pending--; }; im.src = IMG_DATA[k]; IM[k] = im; }
   const ok = (k) => IM[k] && IM[k].complete && IM[k].naturalWidth > 0;
-  window.V12 = { IM, ok, drawSpr, pose: (h, o) => pose(h, o), ready: () => pending <= 0 };   // v3.9.3: pose 계측 훅(검증용)
+  window.V12 = { IM, ok, drawSpr, pose: (h, o) => pose(h, o), ready: () => pending <= 0 };   // v4.0: pose 계측 훅(검증용)
   function aura(c, x, y, h, enh, t) {
     if (!enh || enh < 7) return;
     const col = enh >= 11 ? [255, 200, 80] : enh >= 9 ? [255, 90, 50] : [90, 170, 255];
@@ -4951,15 +4952,19 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     archmage: [0.78, 0.26, -0.05], ashlord: [0.72, 0.24, 0.05], seraph: [0.78, 0.20, 0.02]
   };
   // 걷기: sin 위상이 +면 왼다리, -면 오른다리가 들린다(반대쪽 발은 y=0으로 바닥에 남는다 → 한 발은 항상 딛고 있음)
+  // v4.0: 들린 다리는 앞(+x)으로 내딛고 딛는 다리는 뒤(-x)로 남겨, 다리가 앞뒤로 경쾌하게 교차하는 보폭을 만든다
   const legStep = (h, s) => {
     const upL = Math.max(0, s), upR = Math.max(0, -s);
-    return { l: { x: -h * 0.016 * upL, y: -h * 0.05 * upL }, r: { x: h * 0.016 * upR, y: -h * 0.05 * upR } };
+    return {
+      l: { x: h * (0.048 * upL - 0.026 * upR), y: -h * 0.066 * upL },
+      r: { x: h * (0.048 * upR - 0.026 * upL), y: -h * 0.066 * upR }
+    };
   };
   // 공격: 앞발·뒷발을 벌려 딛는 스탠스(양발 모두 y=0 — 뜨지 않는다)
   const legStance = (h, k) => ({ l: { x: h * 0.032 * k, y: 0 }, r: { x: -h * 0.032 * k, y: 0 } });
   let _hWalkPrev = 0, _hStopT = -1;
   function pose(h, o) {
-    const walk = o.walk || 0, atk = o.atk == null ? -1 : o.atk, t = o.t || 0, avatar = !!(o.avatar || o.isAvatar);   // v3.9.2: 아바타는 프레임 간 다리 차이가 작아 절차 모션이 중심
+    const walk = o.walk || 0, atk = o.atk == null ? -1 : o.atk, t = o.t || 0, avatar = !!(o.avatar || o.isAvatar || o.char);   // v4.0: 기본 직업(o.char)도 같은 절차 모션
     const P = { bob: o.float ? -h * 0.08 - Math.sin(t * 2.5) * h * 0.04 : 0, lean: 0, lx: 0, sx: 1, sy: 1, phase: 0, lunge: 0 };
     if (walk) {
       const s = Math.sin(walk), a = Math.abs(s);                      // two footfalls per cycle
@@ -4967,9 +4972,10 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
         // v3.9.3: 통통 튐 제거 — 몸을 띄우지 않는다(수직 바운드 0). 착지 순간 발을 축으로 3% 눌러 앉는 스쿼시만 남긴다.
         const foot = Math.pow(1 - a, 4);                              // 양발이 땅에 닿는 순간
         P.sx *= 1 + 0.028 * foot; P.sy *= 1 - 0.03 * foot;            // 착지 스쿼시 1.028 / 0.97 (발은 바닥 고정)
-        P.lean = 0.085 + s * 0.012;                                   // 전진 기울기 0.073~0.097rad
+        P.lean = 0.085 + s * 0.020;                                   // 전진 기울기 0.065~0.105rad (걷기 리듬 강화)
         P.lx = s * h * 0.02;                                          // 어깨 흔들림 2%
-        P.shadowX = s * h * 0.012;                                    // 그림자도 무게중심을 따라 미세 이동
+        P.torso = -s * 0.055;                                         // v4.0: 골반을 축으로 상체를 반대로 돌려 팔·무기가 리듬을 탄다
+        P.shadowX = s * h * 0.016;                                    // 그림자도 무게중심을 따라 미세 이동
         P.leg = legStep(h, s);                                        // 왼발 들면 오른발 딛는 교차 스텝
       } else {
         // v3.9.1: 2박자 스텝을 확실히 보이게 — 뜀(바운스)·딛음(스쿼시)·무게중심 이동을 함께 준다
@@ -5000,6 +5006,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       else if (atk < 0.52) { const u = eo((atk - 0.30) / 0.22); P.lx = lerp(prepX, hitX, u); P.lean = lerp(prepLean, hitLean, u); P.sx *= lerp(1.05, 1.11, u); P.sy *= lerp(0.95, 0.97, u); P.lunge = u; P.phase = 3; }
       else if (atk < 0.70) { P.lx = hitX; P.lean = hitLean; P.sx *= 1.11; P.sy *= 0.97; P.lunge = 0.9; P.phase = 4; }
       else { const u = (atk - 0.70) / 0.30, v = Math.exp(-3.4 * u) * Math.cos(u * 4.4); P.lx = hitX * v; P.lean = hitLean * v; P.sx *= 1 + 0.05 * v; P.sy *= 1 - 0.04 * v; P.lunge = Math.max(0, v) * 0.75; P.phase = 5; }
+      if (avatar) P.torso = P.phase === 1 ? -0.07 : P.phase === 2 ? -0.12 : P.phase === 3 ? 0.12 : P.phase === 4 ? 0.15 : 0.07;   // v4.0: 휘두름에 상체 회전을 더한다
       if (avatar) P.leg = legStance(h, P.phase === 1 ? 0.25 : P.phase === 2 ? 0.45 : P.phase === 3 ? 0.8 : P.phase === 4 ? 1 : 0.55);   // v3.9.3: 뜀 없이 앞발·뒷발을 딛고 무게를 싣는다
       if (o.posed && !avatar) { P.lean *= 0.78; P.lx *= 0.94; P.sx = 1 + (P.sx - 1) * 0.78; P.sy = 1 + (P.sy - 1) * 0.78; }   // 아바타는 감쇠 없이 그대로 (도트 프레임이 실려도 몸통 이동은 남긴다)
     }
@@ -5085,7 +5092,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       else x.drawImage(im, P, P, wPx, hPx);
       return x;
     };
-    const yS = P + hPx * lg[0], ov = Math.max(2, hPx * 0.06), fe = Math.max(1.5, wPx * 0.02);
+    const yS = P + hPx * lg[0], ov = Math.max(2, hPx * 0.06), fe = Math.max(2, wPx * 0.035);   // v4.0: 앞뒤 교차 스텝에서 하체 이음새가 벌어지지 않게 페이드 폭 확대
     const cx = P + wPx * (0.5 + lg[2]);
     const maskV = (x, top) => {
       const g = x.createLinearGradient(0, yS - ov, 0, yS + ov);
@@ -5116,6 +5123,14 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     const im = IM[key]; const w = h * im.naturalWidth / im.naturalHeight;
     const axo = m1 ? (0.5 - m1[2]) * w : 0;   // keep the feet planted: anchor at the foot centroid of each frame
     const face = o.face || 1, P = pose(h, o);
+    // ---- v4.0 신체 비율: 하체만 늘려 2.5~3등신, 폭은 살짝 좁혀 슬림하게. 발은 바닥(y=0)에 고정한다 ----
+    const v40char = !!(o.avatar || o.char);
+    const v40lg = v40char ? (o.avatar ? (AVLEG[o.avatar.look] || AVLEG._def) : AVLEG._def) : null;
+    const V40KL = v40char ? 1.34 : 1, V40SLIM = v40char ? 0.94 : 1, v40lb = v40lg ? v40lg[0] : 1;
+    const v40dL = v40char ? (1 - v40lb) * h * (V40KL - 1) : 0;
+    const v40w = w * V40SLIM, v40ax = axo * V40SLIM;
+    const v40Top = -h - v40dL, v40Hip = v40Top + h * v40lb;
+    const v40UpH = h * v40lb, v40LoH = h * (1 - v40lb) * V40KL;
     const rc = o.recoil || 0, rd = o.rdir || 0;
     c.save(); c.translate(x, y);
     if (o.shadow !== false) { const r = Math.min(h0 * 0.3, h0 * 0.42) * (1 - Math.min(0, P.bob) / h * 0.9); c.fillStyle = `rgba(0,0,0,${0.38 - Math.min(0.12, -P.bob / h)})`; c.beginPath(); c.ellipse(P.shadowX || 0, 0, r, r * 0.34, 0, 0, TAU); c.fill(); }
@@ -5132,25 +5147,46 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
       let baked = null;
       if (ef) { try { baked = bakeFiltered(im, ef, h); } catch (e) { baked = null; } }
       let painted = false;
-      if (o.avatar && P.leg) {   // v3.9.3: 상체·왼다리·오른다리 분할 드로잉(들린 발만 움직이고 딛는 발은 바닥에 남는다)
-        const lg = AVLEG[o.avatar.look] || AVLEG._def;
+      // v4.0: 상체는 그대로, 하체(다리 밴드 아래)만 V40KL배로 늘린다 → 머리 비율이 줄어 2.5~3등신
+      if (v40char && P.leg && v40lg) {
         let AL = null;
-        try { AL = avatarLayers(im, h, lg, ef, baked, ol); } catch (e) { AL = null; }
+        try { AL = avatarLayers(im, h, v40lg, ef, baked, ol); } catch (e) { AL = null; }
         if (AL) {
-          const kx = w / AL.kx, ky = h / AL.ky, bx = -w / 2 + axo - AL.P * kx, by = -h - AL.P * ky;
-          const put = (cv2, dx, dy) => c.drawImage(cv2, bx + dx, by + dy, cv2.width * kx, cv2.height * ky);
-          put(AL.up, 0, 0);
-          put(AL.lf, P.leg.l.x, P.leg.l.y);
-          put(AL.rt, P.leg.r.x, P.leg.r.y);
+          const kx = v40w / AL.kx, ky = h / AL.ky;
+          const bx = -v40w / 2 + v40ax - AL.P * kx;
+          const byUp = v40Top - AL.P * ky;
+          const kyL = ky * V40KL, byLeg = v40Hip - (AL.P + v40lb * AL.ky) * kyL;
+          const putUp = (cv2) => {
+            const tor = P.torso || 0;
+            if (tor) { c.save(); c.translate(v40ax, v40Hip); c.rotate(tor); c.translate(-v40ax, -v40Hip); }
+            c.drawImage(cv2, bx, byUp, cv2.width * kx, cv2.height * ky);
+            if (tor) c.restore();
+          };
+          const putLeg = (cv2, dx, dy) => c.drawImage(cv2, bx + dx, byLeg + dy, cv2.width * kx, cv2.height * kyL);
+          putUp(AL.up);
+          putLeg(AL.lf, P.leg.l.x, P.leg.l.y);
+          putLeg(AL.rt, P.leg.r.x, P.leg.r.y);
           painted = true;
         }
       }
       if (!painted) {
-        if (ol) { const k = ol.s; c.save(); c.globalAlpha *= 0.55; c.drawImage(ol.cv, -w / 2 + axo - 2 / k, -h - 2 / k, ol.cv.width / k, ol.cv.height / k); c.restore(); }
-        if (ef) {
-          if (baked) c.drawImage(baked, -w / 2 + axo, -h, w, h);
-          else { c.filter = ef; c.drawImage(im, -w / 2 + axo, -h, w, h); c.filter = 'none'; }
-        } else c.drawImage(im, -w / 2 + axo, -h, w, h);
+        if (ol) {
+          const k = ol.s, oW = ol.cv.width / k * V40SLIM, oH = ol.cv.height / k, oX = -v40w / 2 + v40ax - 2 / k, oY = -h - 2 / k;
+          c.save(); c.globalAlpha *= 0.55;
+          if (v40char) {
+            c.drawImage(ol.cv, 0, 0, ol.cv.width, ol.cv.height * v40lb, oX, oY - v40dL, oW, ol.cv.height * v40lb / k);
+            c.drawImage(ol.cv, 0, ol.cv.height * v40lb, ol.cv.width, ol.cv.height * (1 - v40lb), oX, oY - v40dL + ol.cv.height * v40lb / k, oW, ol.cv.height * (1 - v40lb) / k * V40KL);
+          } else c.drawImage(ol.cv, oX, oY, oW, oH);
+          c.restore();
+        }
+        const src2 = (ef && baked) ? baked : im;
+        const SW = src2.naturalWidth || src2.width, SH = src2.naturalHeight || src2.height;
+        if (ef && !baked) c.filter = ef;
+        if (v40char) {
+          c.drawImage(src2, 0, 0, SW, SH * v40lb, -v40w / 2 + v40ax, v40Top, v40w, v40UpH);
+          c.drawImage(src2, 0, SH * v40lb, SW, SH * (1 - v40lb), -v40w / 2 + v40ax, v40Hip, v40w, v40LoH);
+        } else c.drawImage(src2, -v40w / 2 + v40ax, -h, v40w, h);
+        if (ef && !baked) c.filter = 'none';
       }
       c.restore();
     };
@@ -5160,7 +5196,13 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     draw(P.lx, P.lean, 1, null);
     if (o.hit > 0 || rc > 0.3) {
       c.save(); c.translate(rd * rc * h * 0.2, 0); c.scale(face, 1); c.translate(P.lx, P.bob); c.rotate(P.lean); c.scale(P.sx * (1 + rc * 0.06), P.sy * (1 - rc * 0.06));
-      c.globalAlpha *= Math.min(1, Math.max(o.hit || 0, rc * 0.6)) * 0.75; c.filter = 'brightness(0) invert(1)'; c.drawImage(im, -w / 2 + axo, -h, w, h); c.restore();
+      c.globalAlpha *= Math.min(1, Math.max(o.hit || 0, rc * 0.6)) * 0.75; c.filter = 'brightness(0) invert(1)';
+      if (v40char) {   // v4.0: 늘어난 비율에 맞춰 플래시도 상체/하체 분할 드로잉
+        const SW = im.naturalWidth, SH = im.naturalHeight;
+        c.drawImage(im, 0, 0, SW, SH * v40lb, -v40w / 2 + v40ax, v40Top, v40w, v40UpH);
+        c.drawImage(im, 0, SH * v40lb, SW, SH * (1 - v40lb), -v40w / 2 + v40ax, v40Hip, v40w, v40LoH);
+      } else c.drawImage(im, -v40w / 2 + v40ax, -h, v40w, h);
+      c.restore();
     }
     c.restore();
     return w;
@@ -9368,6 +9410,336 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
       ctx.fillRect(p.x - 2.5, p.y - h * 1.6, 5, h * 1.6);
       ctx.restore();
     }
+  };
+})();
+</script>
+
+<script id="v40module">
+/* ===== Ash Crown v4.0 — '라그나로크 온라인 플러스' 스타일 연출 모듈 =====
+   [1] 캐릭터(기본 직업 포함) 2.5~3등신 비율·교차 스텝은 v12 drawSpr/pose 패치가 담당하고,
+       이 모듈은 모든 캐릭터 드로잉에 char 플래그를 실어 보낸다.
+   [2] 캐릭터 발밑 초록 HP / 파랑 MP 미니 바.
+   [3] 지면: 2.5D 명암(자기 자신 overlay + 방향광), 존 이동 지점 워프 포탈, 자동 이동 노란 화살표.
+   [4] 타격: 큰 대각선 슬래시 호 + 크로스 히트 스파크.
+   기존 함수는 감싸기만 하고 원본 동작은 그대로 둔다.
+*/
+'use strict';
+(function () {
+  if (window.__ashCrownV40) return;
+  window.__ashCrownV40 = 1;
+  const TAU = Math.PI * 2;
+  const OPT = window.V40OPT = window.V40OPT || { ground: true, shadow: true, fx: true };   // 무거운 연출 토글(검증·저사양용)
+  const cv = () => (typeof ctx !== 'undefined' ? ctx : null);
+
+  // ---------- 1) 모든 캐릭터 드로잉에 char 플래그 ----------
+  try {
+    const prevHero = SPR.hero;
+    SPR.hero = function (c, x, y, o) {
+      if (o && !o.char) o = Object.assign({}, o, { char: true });
+      return prevHero.call(this, c, x, y, o);
+    };
+  } catch (e) { console.warn('[v40] hero wrap', e); }
+
+  // ---------- 2) 발밑 초록 HP / 파랑 MP 미니 바 ----------
+  const BAR_W = 30;
+  function drawMiniBars() {
+    const c = cv(); if (!c || typeof P === 'undefined' || !P || P.dead > 0) return;
+    if (typeof ST === 'undefined' || !ST || typeof iso !== 'function') return;
+    const p = iso(P.x, P.y);
+    const hp = Math.max(0, Math.min(1, P.hp / ST.maxHp));
+    const mp = Math.max(0, Math.min(1, P.mp / ST.maxMp));
+    const w = BAR_W, x = p.x - w / 2, y = p.y + 3;
+    c.save();
+    // HP (초록) — 검은 테두리 + 상단 하이라이트
+    c.fillStyle = 'rgba(6,10,4,0.8)'; c.fillRect(x - 1, y - 1, w + 2, 5);
+    c.fillStyle = '#14240c'; c.fillRect(x, y, w, 3.4);
+    if (hp > 0) {
+      const gh = c.createLinearGradient(0, y, 0, y + 4);
+      gh.addColorStop(0, '#b6ff62'); gh.addColorStop(0.55, '#5ce02a'); gh.addColorStop(1, '#1f9a12');
+      c.fillStyle = gh; c.fillRect(x, y, w * hp, 3.4);
+      c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(x, y, w * hp, 0.9);
+    }
+    // MP (파랑)
+    const y2 = y + 4.4;
+    c.fillStyle = 'rgba(6,10,4,0.8)'; c.fillRect(x - 1, y2 - 1, w + 2, 4.4);
+    c.fillStyle = '#0a1424'; c.fillRect(x, y2, w, 2.6);
+    if (mp > 0) {
+      const gm = c.createLinearGradient(0, y2, 0, y2 + 3);
+      gm.addColorStop(0, '#a8e8ff'); gm.addColorStop(0.55, '#4aa8ff'); gm.addColorStop(1, '#1a4ad0');
+      c.fillStyle = gm; c.fillRect(x, y2, w * mp, 2.6);
+      c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(x, y2, w * mp, 0.8);
+    }
+    c.restore();
+  }
+  try {
+    const prevPlayer = window.drawPlayer;
+    window.drawPlayer = function () {
+      const r = prevPlayer.apply(this, arguments);
+      try { drawMiniBars(); } catch (e) { }
+      return r;
+    };
+  } catch (e) { console.warn('[v40] player wrap', e); }
+
+  // ---------- 3) 타격 연출: 대각선 슬래시 호 / 크로스 히트 스파크 ----------
+  function slash40(f) {
+    const c = cv(); if (!c) return;
+    const k = Math.max(0, Math.min(1, f.t / f.life)), p = iso(f.x, f.y);
+    const fade = 1 - k;
+    if (fade <= 0) return;
+    const base = f.h == null ? 22 : f.h;
+    const R0 = (f.r || 30) * (1 + k * 0.34);
+    const col = f.col || '#fff1b8';
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.translate(p.x, p.y - base);
+    c.rotate((f.a || 0) - 0.35 - k * 0.45);
+    c.scale(1, 0.86);
+    // 궤적: 바깥쪽은 색, 안쪽은 흰 심 — 굵게 시작해 얇게 사라진다
+    for (let i = 0; i < 2; i++) {
+      const rr = R0 - i * 2.6;
+      c.beginPath();
+      c.arc(0, 0, rr, -1.15 + k * 0.25, 0.62 + k * 0.3);
+      c.strokeStyle = i ? 'rgba(255,255,255,' + (0.95 * fade) + ')' : col;
+      c.globalAlpha = i ? 0.95 * fade : 0.55 * fade;
+      c.lineWidth = i ? 2.4 * fade + 0.6 : (7.5 * fade + 1.5);
+      c.shadowColor = col; c.shadowBlur = 14 * fade;
+      c.lineCap = 'round';
+      c.stroke();
+    }
+    // 칼끝 스파크
+    c.shadowBlur = 0;
+    const th = 0.62 + k * 0.3;
+    const ex = Math.cos(th) * R0, ey = Math.sin(th) * R0 * 0.86;
+    const g = c.createRadialGradient(ex, ey, 0, ex, ey, 12);
+    g.addColorStop(0, 'rgba(255,255,240,' + (0.9 * fade) + ')'); g.addColorStop(1, 'rgba(255,220,140,0)');
+    c.fillStyle = g; c.globalAlpha = 1; c.beginPath(); c.arc(ex, ey, 12, 0, TAU); c.fill();
+    c.restore();
+  }
+  function hit40(f) {
+    const c = cv(); if (!c) return;
+    const k = Math.max(0, Math.min(1, f.t / f.life)), p = iso(f.x, f.y), a = 1 - k;
+    const s = (f.big ? 27 : 16) * (0.45 + k * 0.95);
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.translate(p.x, p.y - (f.h == null ? 22 : f.h));
+    c.globalAlpha = a;
+    c.strokeStyle = f.col || '#fff2b0';
+    c.lineCap = 'round';
+    // 크로스(십자) 스파크
+    c.lineWidth = 2.6 * a + 0.7;
+    c.beginPath(); c.moveTo(-s, 0); c.lineTo(s, 0); c.moveTo(0, -s * 1.15); c.lineTo(0, s * 1.15); c.stroke();
+    // 대각 광선 4줄
+    c.lineWidth = 1.5 * a + 0.4;
+    for (let i = 0; i < 4; i++) {
+      const ang = Math.PI / 4 + i * Math.PI / 2, L = s * (0.55 + 0.2 * i % 2);
+      c.beginPath(); c.moveTo(Math.cos(ang) * s * 0.22, Math.sin(ang) * s * 0.22);
+      c.lineTo(Math.cos(ang) * L, Math.sin(ang) * L); c.stroke();
+    }
+    // 중심 글로우
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, s * 1.15);
+    g.addColorStop(0, 'rgba(255,255,245,' + a + ')');
+    g.addColorStop(0.45, 'rgba(255,230,150,' + (0.6 * a) + ')');
+    g.addColorStop(1, 'rgba(255,190,90,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, s * 1.15, 0, TAU); c.fill();
+    c.restore();
+  }
+  try {
+    const prevFx = window.drawFx;
+    window.drawFx = function (f) {
+      if (f && f.type === 'v40slash') { try { slash40(f); } catch (e) { } return; }
+      if (f && f.type === 'v40hit') { try { hit40(f); } catch (e) { } return; }
+      return prevFx.apply(this, arguments);
+    };
+  } catch (e) { console.warn('[v40] fx wrap', e); }
+
+  // 타격 순간 크로스 스파크 — 모든 피해(도트 제외)에 붙는다
+  try {
+    const prevHit = window.hitMob;
+    window.hitMob = function (m, mul, opts) {
+      const d = prevHit.apply(this, arguments);
+      try {
+        if (d > 0 && m && !(opts && opts.dot)) addFx({ type: 'v40hit', x: m.x, y: m.y, life: 0.26, col: (opts && opts.col) || '#fff2b0', big: !!m.boss, h: m.boss ? 30 : 22 });
+      } catch (e) { }
+      return d;
+    };
+  } catch (e) { console.warn('[v40] hit wrap', e); }
+
+  // 근접 큰 대각선 슬래시 + 원거리 발사 섬광
+  try {
+    const prevAtk = window.attack;
+    window.attack = function (m) {
+      const r = prevAtk.apply(this, arguments);
+      try {
+        const C = CLASSES[S.cls];
+        if (!C) return r;
+        if (!C.ranged) {
+          const ang = -1.0 + Math.random() * 0.45;
+          const tx = m ? P.x + (m.x - P.x) * 0.62 : P.x + P.face * 26;
+          const ty = m ? P.y + (m.y - P.y) * 0.62 : P.y + 2;
+          R.later.push({ t: 0.13, fn: () => { try { addFx({ type: 'v40slash', x: tx, y: ty, life: 0.3, col: S.cls === 'assassin' ? '#d8c0ff' : '#ffe9a8', r: 34, a: ang }); } catch (e) { } } });
+        } else {
+          addFx({ type: 'v40hit', x: P.x + P.face * 15, y: P.y - 2, life: 0.2, col: S.cls === 'ranger' ? '#dfffaf' : '#a8d8ff', h: 26 });
+        }
+      } catch (e) { }
+      return r;
+    };
+  } catch (e) { console.warn('[v40] atk wrap', e); }
+
+  // ---------- 4) 2.5D 그림자: 나무·건물·절벽 밑으로 길게 누운 방향성 그림자 ----------
+  const SHADOW_KEY = { tree: 'p_tree', pine: 'p_pine', deadtree: 'p_tree', ruin: 'p_ruin', pillar: 'p_pillar', house: 'p_house', smithy: 'p_smithy', stall: 'p_stall', well: 'p_well', grave: 'p_grave', brazier: 'p_brazier' };
+  const SHADOW_H = { p_tree: 96, p_pine: 88, p_ruin: 60, p_pillar: 62, p_house: 100, p_smithy: 84, p_stall: 66, p_well: 58, p_brazier: 40, p_grave: 30 };
+  const _shadowGrad = new Map();   // 반지름별로 그라디언트를 1회만 만든다(모바일 프레임 비용 절감)
+  try {
+    const prevProp = SPR.prop;
+    SPR.prop = function (c, x, y, type, t, seed, zone) {
+      try {
+        if (!OPT.shadow) throw 0;
+        const key = SHADOW_KEY[type];
+        if (key && window.V12 && V12.ok && V12.ok(key)) {
+          const im = V12.IM[key], hh = (SHADOW_H[key] || 70) * (0.92 + ((seed % 17) / 17) * 0.16);
+          const w = hh * im.naturalWidth / im.naturalHeight;
+          c.save();
+          c.translate(x + w * 0.26, y + 2);
+          c.scale(1, 0.42);
+          c.rotate(-0.34);
+          const rr = Math.round(w * 0.66 / 8) * 8;
+          let g = _shadowGrad.get(rr);
+          if (!g) {
+            g = c.createRadialGradient(0, 0, 0, 0, 0, rr);
+            g.addColorStop(0, 'rgba(10,7,3,0.46)'); g.addColorStop(0.55, 'rgba(10,7,3,0.24)'); g.addColorStop(1, 'rgba(10,7,3,0)');
+            _shadowGrad.set(rr, g);
+          }
+          c.fillStyle = g; c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.fill();
+          c.restore();
+        }
+      } catch (e) { }
+      return prevProp.apply(this, arguments);
+    };
+  } catch (e) { console.warn('[v40] prop wrap', e); }
+
+  // ---------- 4-b) 2.5D 방향광: 존 지면을 만들 때 한 번만 구워 넣는다(좌상단 햇빛 → 우하단 그늘) ----------
+  try {
+    const prevBG = SPR.buildGround;
+    SPR.buildGround = function (zone, worldSize, seedRand, roads, opt) {
+      const g = prevBG.apply(this, arguments);
+      try {
+        if (g && g.canvas && !(opt && opt.coarse) && !g.canvas.dataset.v40sun) {
+          const cv2 = g.canvas;
+          if (cv2.width * cv2.height <= 14000000) {
+            const c2 = cv2.getContext('2d');
+            c2.save();
+            c2.globalCompositeOperation = 'multiply';
+            const gr = c2.createLinearGradient(0, 0, cv2.width * 0.85, cv2.height);
+            gr.addColorStop(0, 'rgb(255,251,240)');
+            gr.addColorStop(0.5, 'rgb(240,240,244)');
+            gr.addColorStop(1, 'rgb(182,192,212)');
+            c2.fillStyle = gr; c2.fillRect(0, 0, cv2.width, cv2.height);
+            c2.restore();
+            cv2.dataset.v40sun = '1';
+          }
+        }
+      } catch (e) { }
+      return g;
+    };
+  } catch (e) { console.warn('[v40] ground sun', e); }
+
+  // ---------- 5) 지면 훅: 2.5D 명암 · 워프 포탈 · 노란 이동 화살표 ----------
+  function portalRing(c, x, y, t, col, sc) {
+    const p = iso(x, y), R0 = sc || 1;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    // 바닥 빛 웅덩이(타원)
+    const gp = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, 40 * R0);
+    gp.addColorStop(0, 'rgba(228,248,255,0.5)'); gp.addColorStop(0.45, col + '4d'); gp.addColorStop(1, col + '00');
+    c.fillStyle = gp; c.beginPath(); c.ellipse(p.x, p.y, 40 * R0, 17 * R0, 0, 0, TAU); c.fill();
+    // 회전하는 이중 링 + 룬 점
+    c.translate(p.x, p.y); c.scale(1, 0.42);
+    for (let i = 0; i < 2; i++) {
+      const rr = (17 + i * 9) * R0 + Math.sin(t * 2.2 + i * 1.4) * 1.4;
+      c.strokeStyle = i ? col : 'rgba(240,252,255,0.95)';
+      c.globalAlpha = 0.75 - i * 0.22;
+      c.lineWidth = 2.6 - i * 0.9;
+      c.beginPath(); c.arc(0, 0, rr, t * (1.1 + i * 0.7) + i * 2, t * (1.1 + i * 0.7) + i * 2 + 2.5); c.stroke();
+      c.globalAlpha = 0.55 - i * 0.15;
+      for (let k = 0; k < 4; k++) {
+        const a = k / 4 * TAU + t * (i ? -0.8 : 0.8);
+        c.fillStyle = i ? col : '#f2fdff';
+        c.beginPath(); c.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.8 * R0, 0, TAU); c.fill();
+      }
+    }
+    c.restore();
+    // 위로 흐르는 빛기둥 + 상승 입자
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const hh = 70 * R0;
+    const g1 = c.createLinearGradient(0, p.y - hh, 0, p.y);
+    g1.addColorStop(0, col + '00'); g1.addColorStop(0.5, col + '4d'); g1.addColorStop(1, 'rgba(238,252,255,0.55)');
+    c.fillStyle = g1; c.beginPath(); c.ellipse(p.x, p.y - hh * 0.5, 17 * R0, hh * 0.55, 0, 0, TAU); c.fill();
+    for (let i = 0; i < 5; i++) {
+      const ph = (t * 0.62 + i * 0.2) % 1;
+      c.globalAlpha = (1 - ph) * 0.85;
+      c.fillStyle = '#eafaff';
+      c.beginPath(); c.arc(p.x + Math.sin(i * 2.1 + t * 1.7) * 10 * R0, p.y - ph * hh, 1.5 * R0, 0, TAU); c.fill();
+    }
+    c.restore();
+  }
+
+  function pathArrows(c, t) {
+    if (typeof P === 'undefined' || !P || !P.moveTo) return;
+    const dx = P.moveTo.x - P.x, dy = P.moveTo.y - P.y, L = Math.hypot(dx, dy);
+    if (L < 80) return;
+    const ang = Math.atan2(dy, dx), th = ang + Math.PI / 4;
+    const step = 40, n = Math.min(12, Math.floor((L - 46) / step) + 1);
+    const ph = (t * 1.5) % 1;
+    c.save();
+    for (let i = 0; i < n; i++) {
+      const d = 34 + i * step + ph * 6;
+      if (d > L - 26) break;
+      const p = iso(P.x + Math.cos(ang) * d, P.y + Math.sin(ang) * d);
+      const fade = Math.min(1, (L - d) / 110) * (0.80 + 0.20 * Math.sin(t * 4.5 - i * 0.7));
+      if (fade <= 0.04) continue;
+      c.save();
+      c.translate(p.x, p.y); c.scale(1, 0.52); c.rotate(th);
+      c.globalAlpha = Math.min(1, fade);
+      const s = 11.5;
+      // 바깥 짙은 테두리 → 노란 화살촉 → 흰 하이라이트
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.strokeStyle = 'rgba(64,36,0,0.8)'; c.lineWidth = 7;
+      c.beginPath(); c.moveTo(-s * 0.95, -s); c.lineTo(s * 0.45, 0); c.lineTo(-s * 0.95, s); c.stroke();
+      c.strokeStyle = '#ffd633'; c.lineWidth = 4.2;
+      c.beginPath(); c.moveTo(-s * 0.95, -s); c.lineTo(s * 0.45, 0); c.lineTo(-s * 0.95, s); c.stroke();
+      c.strokeStyle = 'rgba(255,255,215,0.95)'; c.lineWidth = 1.3;
+      c.beginPath(); c.moveTo(-s * 0.72, -s * 0.6); c.lineTo(s * 0.28, 0); c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  // v4.0: 2.5D 색 대비 — 프레임마다 지면을 다시 블렌딩하지 않고 캔버스 CSS 필터(합성 단계)로 처리
+  try {
+    const gcv = document.getElementById('game');
+    if (gcv && gcv.style) gcv.style.filter = 'contrast(1.12) saturate(1.07) brightness(1.01)';
+  } catch (e) { }
+
+  window.drawV40Ground = function (c, z, vw, vh) {
+    if (!c || typeof R === 'undefined' || !R || !R.cam) return;
+    const t = R.t || 0;
+    // (a) 바닥 대비 강화: 매 프레임 전체 화면 블렌드는 비싸므로(헤드리스 실측 +20ms) 캔버스 CSS 필터로 대신한다.
+    //     모듈 로드 시 #game 에 contrast/saturate 필터를 한 번 걸어 GPU 합성 단계에서 처리한다.
+    // (b) 방향광은 존 생성 시 SPR.buildGround 후크에서 1회 구워 넣었다(프레임 비용 0).
+    // (c) 존 이동 지점 워프 포탈
+    try {
+      if (!OPT.ground) throw 0;
+      if (typeof S !== 'undefined' && S) {
+        if (S.zone < 0) {
+          const n = (R.npcs || []).find((q) => q.role === 'map');
+          if (n) portalRing(c, n.x, n.y + 18, t, '#7fd8ff', 1.05);
+        } else if (window.V35 && V35.playerPoint) {
+          const pp = V35.playerPoint(Number(S.zone));
+          if (pp && isFinite(pp.x)) portalRing(c, pp.x, pp.y, t, '#8fe0ff', 1);
+        }
+      }
+    } catch (e) { }
+    // (d) 자동 이동·퀘스트 이동 노란 화살표
+    try { if (OPT.ground) pathArrows(c, t); } catch (e) { }
   };
 })();
 </script>
