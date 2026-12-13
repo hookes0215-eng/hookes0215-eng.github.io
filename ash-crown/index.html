@@ -4096,7 +4096,7 @@ const UI = (() => {
   function showTitle() {
     const has = loadSave();
     { const bb = document.getElementById('bossBanner'); if (bb) bb.style.display = 'none'; }  // v3.1: body 직속 배너는 타이틀 복귀 시 숨김
-    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v3.9.2</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
+    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v4.0</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
     root.appendChild(t);
     const box = $('#classes', t);
     CLASS_ORDER.forEach((id) => {
