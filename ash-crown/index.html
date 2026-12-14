@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if(location.host!=='ash-crown-mmo.onrender.com'&&!window.__mmoUrl){window.__mmoUrl='wss://ash-crown-mmo.onrender.com/ws';}</script>
-<title>애쉬 크라운 · ASH CROWN v5.1.3</title>
+<title>애쉬 크라운 · ASH CROWN v5.1.4</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05040a;color:#e8dcc4;font-family:"Noto Sans CJK KR","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none}
@@ -869,7 +869,7 @@ html,body,#ui,.panel,#mbox,#title,.ccard,#qIntro{font-family:'Apple SD Gothic Ne
 
 </head>
 <body>
-<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v5.1.3</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
+<div id="loader"><div class="lcrest">✠</div><div class="llogo serif">애쉬 크라운</div><div class="lsub serif">ASH CROWN · v5.1.4</div><div class="lb"><i></i></div><div class="lp">0%</div><div class="lt">불러오는 중…</div></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
 <script>
@@ -4106,7 +4106,7 @@ const UI = (() => {
   function showTitle() {
     const has = loadSave();
     { const bb = document.getElementById('bossBanner'); if (bb) bb.style.display = 'none'; }  // v3.1: body 직속 배너는 타이틀 복귀 시 숨김
-    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v5.1.3</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
+    const t = el(`<div id="title"><div class="logo serif">${GAME_TITLE}</div><div class="sub serif">${GAME_TITLE_EN} · v5.1.4</div><div id="genderRow"><span class="gl">성별</span><button class="gbtn" data-g="m">♂ 남성</button><button class="gbtn" data-g="f">♀ 여성</button><span class="gl" style="margin-left:10px">이름</span><input id="nameInput" maxlength="10" placeholder="비우면 직업명" autocomplete="off" spellcheck="false"></div><div id="classes"></div><div id="startRow"></div></div>`);
     root.appendChild(t);
     const box = $('#classes', t);
     CLASS_ORDER.forEach((id) => {
@@ -5642,7 +5642,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     },
     dust(f, k, p) {
       ctx.translate(p.x, p.y);
-      for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.7 + (f.dir > 0 ? Math.PI : 0) * 0 + f.seed, d = eo(k) * (6 + i * 2.5); const px = Math.cos(a + (f.dir || 1) * 0.5) * d * -1 * (f.dir || 1) * 0.5 + (i - 1.5) * 3, py = -eo(k) * (4 + i * 1.5) - 1; const r = (2.4 + i * 0.9) * (0.6 + k * 1.2); ctx.fillStyle = `rgba(${f.c || '176,160,130'},${0.34 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(px, py, r * 1.3, r * 0.8, 0, 0, TAU); ctx.fill(); }
+      for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.7 + (f.dir > 0 ? Math.PI : 0) * 0 + f.seed, d = eo(k) * (6 + i * 2.5); const px = Math.cos(a + (f.dir || 1) * 0.5) * d * -1 * (f.dir || 1) * 0.5 + (i - 1.5) * 3, py = -eo(k) * (4 + i * 1.5) - 1; const r = (2.4 + i * 0.9) * (0.6 + k * 1.2); ctx.fillStyle = `rgba(${f.c || '176,160,130'},${0.15 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(px, py, r * 1.15, r * 0.7, 0, 0, TAU); ctx.fill(); }
     },
     embers(f, k, p) { // death dissolve: embers + soul glow rising
       ctx.globalCompositeOperation = 'lighter'; const col = f.col || '#ffb24a'; const top = f.h || 30;
@@ -5852,6 +5852,7 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     if (R.boss && R.boss.hp > 0) { const [x, y] = w2m(f, R.boss.x, R.boss.y); { const ph = performance.now() / 160; c.save(); c.globalAlpha = 0.55 + 0.45 * Math.sin(ph); c.strokeStyle = '#ffd36a'; c.fillStyle = 'rgba(255,90,60,0.35)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, (7 + 3 * Math.sin(ph)) * k, 0, 7); c.fill(); c.stroke(); c.restore(); } c.fillStyle = '#b01060'; c.strokeStyle = '#e8a0ff'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y - 4.5 * k); c.lineTo(x + 4.5 * k, y); c.lineTo(x, y + 4.5 * k); c.lineTo(x - 4.5 * k, y); c.closePath(); c.fill(); c.stroke(); if (big) { c.fillStyle = '#f0c0ff'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText(R.boss.name || '보스', x, y - 10); } }
     for (const n of R.npcs || []) { const [x, y] = w2m(f, n.x, n.y); const qn = n.role === 'quest'; c.fillStyle = qn ? '#ffd84a' : '#29d3ff'; c.strokeStyle = qn ? '#7a4a00' : '#003040'; c.beginPath(); c.arc(x, y, (qn ? 4.6 + 0.8 * Math.sin(t * 6) : 3.2) * k, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#002030'; c.font = `bold ${Math.round(4.6 * k)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(NPC_IC[n.role] || '?', x, y + 0.3); c.textBaseline = 'alphabetic'; if (big) { c.font = 'bold 11px sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,249,234,0.95)'; c.strokeText(n.name, x, y - 9); c.fillStyle = '#5a4228'; c.fillText(n.name, x, y - 9); } }
     const q = questTarget(); if (q) { const [x, y] = w2m(f, q.x, q.y); const s = (big ? 7 : 4.2) * (1 + 0.25 * Math.sin(t * 6)); c.fillStyle = '#ffd84a'; c.strokeStyle = '#5a3a00'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.45 : s; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); }
+    try { if (window.V51 && V51.mapBridges) V51.mapBridges(c, f, k); } catch (e) { }
     const [px, py] = w2m(f, P.x, P.y); const fc = P.face || 1;
     c.fillStyle = '#ffd36a'; c.strokeStyle = '#2a1800'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(px + 5 * k * fc, py); c.lineTo(px - 3 * k * fc, py - 3.6 * k); c.lineTo(px - 1.5 * k * fc, py); c.lineTo(px - 3 * k * fc, py + 3.6 * k); c.closePath(); c.fill(); c.stroke();
   }
@@ -6059,13 +6060,13 @@ window.addEventListener('DOMContentLoaded', () => UI.init());
     // loot rarity pillars
     for (const d of R.drops) { const rar = d.item ? d.item.rarity : d.kind === 'ruby' ? 2 : d.kind === 'book' ? 4 : -1; if (rar < 1) continue; const q = iso(d.x, d.y); const col = RARITY[Math.min(rar, RARITY.length - 1)].color; const hh = 30 + rar * 14, ww = 5 + rar; const g = ctx.createLinearGradient(0, q.y, 0, q.y - hh); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00'); ctx.globalAlpha = 0.6 + Math.sin(t * 4 + d.x) * 0.25; ctx.fillStyle = g; ctx.fillRect(q.x - ww / 2, q.y - hh, ww, hh); ctx.globalAlpha = 1; if (Math.random() < 0.15) addP({ x: q.x + (Math.random() - 0.5) * 12, y: q.y - Math.random() * hh * 0.6, vx: 0, vy: -14, life: 0.7, t: 0, r: 1.6, col: hexA(col), kind: 'spark' }); }
     // class aura glow under player
-    { const q = iso(P.x, P.y); const cc = { vanguard: '255,120,90', ranger: '120,255,150', sorcerer: '110,170,255', assassin: '200,120,255', paladin: '255,230,140' }[S.cls] || '255,220,140'; const g = ctx.createRadialGradient(q.x, q.y - 4, 0, q.x, q.y - 4, 30); g.addColorStop(0, `rgba(${cc},${0.16 + Math.sin(t * 3) * 0.05})`); g.addColorStop(1, `rgba(${cc},0)`); ctx.fillStyle = g; ctx.fillRect(q.x - 30, q.y - 34, 60, 60);
+    { const q = iso(P.x, P.y); const cc = { vanguard: '255,120,90', ranger: '120,255,150', sorcerer: '110,170,255', assassin: '200,120,255', paladin: '255,230,140' }[S.cls] || '255,220,140'; const g = ctx.createRadialGradient(q.x, q.y - 4, 0, q.x, q.y - 4, 30); g.addColorStop(0, `rgba(${cc},${0.09 + Math.sin(t * 3) * 0.03})`); g.addColorStop(1, `rgba(${cc},0)`); ctx.fillStyle = g; ctx.fillRect(q.x - 26, q.y - 30, 52, 52);
       // footstep dust
       const moving = P.walk && Math.abs(P.walk - (extra._pw || 0)) > 0.01; extra._pw = P.walk; if (moving && t - lastStep > 0.22) { lastStep = t; ctx.restore(); ctx.save(); dust(q.x - (P.face || 1) * 6, q.y); ctx.restore(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; } }
     ctx.restore();
     // particle pool
     ctx.save();
-    for (let i = PART.length - 1; i >= 0; i--) { const p = PART[i]; p.t += dt; if (p.t >= p.life) { PART.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; const u = 1 - p.t / p.life; ctx.globalCompositeOperation = p.kind === 'dust' ? 'source-over' : 'lighter'; ctx.fillStyle = p.col + (p.kind === 'dust' ? 0.45 * u : u) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (p.kind === 'dust' ? 1 + (1 - u) * 1.5 : u + 0.3), 0, TAU); ctx.fill(); }
+    for (let i = PART.length - 1; i >= 0; i--) { const p = PART[i]; p.t += dt; if (p.t >= p.life) { PART.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; const u = 1 - p.t / p.life; ctx.globalCompositeOperation = p.kind === 'dust' ? 'source-over' : 'lighter'; ctx.fillStyle = p.col + (p.kind === 'dust' ? 0.22 * u : u) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (p.kind === 'dust' ? 1 + (1 - u) * 1.5 : u + 0.3), 0, TAU); ctx.fill(); }
     ctx.restore();
   }
   function hexA(h) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},`; }
@@ -9752,7 +9753,7 @@ table.rk .dot{color:#ccc}table.rk .dot.on{color:#2fd84a}.v30cdxbtn{margin:2px 0 
       }
     } catch (e) { }
     // (d) 자동 이동·퀘스트 이동 노란 화살표
-    try { if (OPT.ground) pathArrows(c, t); } catch (e) { }
+    try { if (OPT.ground) { if (!(window.V51 && V51.pathArrows && V51.pathArrows(c, t))) pathArrows(c, t); } } catch (e) { }
   };
 })();
 </script>
@@ -9765,7 +9766,7 @@ window.V51D = {"meta":{"props":{"p_banner":{"w":91,"h":230},"p_barrel":{"w":95,"
 /* ---- v51.3: 프레임별 클립/정렬 테이블 ---- */
 window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,111,115],[22,22,111,115],[20,19,112,114],[22,21,110,115],[22,21,110,115],[21,21,112,115],[17,37,115,115],[16,32,116,115],[6,31,126,115],[10,32,122,115],[7,33,126,115],[20,24,113,115],[21,22,111,115],[22,22,111,115]],"off":[[0,0],[1,0],[1,0],[2,0],[-1,0],[1,0],[1,0],[1,0],[5,0],[2,0],[1,0],[1,0],[1,0],[3,0],[0,0],[1,0]]},"hf_paladin":{"clip":[[48,57,128,153],[46,58,130,153],[47,58,130,153],[14,59,123,153],[44,59,132,153],[44,59,132,152],[45,59,132,152],[21,59,123,152],[41,64,136,153],[41,66,136,153],[30,74,176,153],[10,73,142,153],[32,68,145,153],[46,65,131,152],[47,67,131,153],[12,59,119,152]],"off":[[0,0],[2,0],[2,0],[-5,0],[4,0],[5,0],[5,0],[-5,0],[7,0],[8,0],[-14,0],[-14,0],[-12,0],[2,0],[2,0],[-7,0]]},"hf_ranger":{"clip":[[46,48,118,142],[47,48,118,142],[46,48,118,142],[47,49,117,143],[47,48,117,142],[46,49,118,143],[46,48,118,142],[47,49,118,142],[47,48,118,142],[45,48,119,143],[38,48,125,142],[35,48,129,143],[42,49,122,142],[44,49,121,142],[42,49,123,142],[47,49,118,142]],"off":[[0,0],[1,0],[1,0],[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[0,0],[-8,0],[-11,0],[-4,0],[-1,0],[-4,0],[0,0]]},"hf_sorcerer":{"clip":[[27,25,110,119],[25,25,112,119],[25,25,113,119],[25,25,113,119],[24,26,114,120],[24,25,112,119],[23,26,115,120],[26,27,111,119],[29,28,108,120],[14,37,123,119],[12,37,128,119],[16,28,126,119],[16,43,122,120],[19,41,118,119],[29,28,109,119],[28,28,109,119]],"off":[[0,0],[1,0],[2,0],[3,0],[4,0],[2,0],[5,0],[2,0],[0,0],[-12,0],[-14,0],[4,0],[-13,0],[-8,0],[1,0],[0,0]]},"hf_vanguard":{"clip":[[46,46,118,143],[44,47,121,142],[43,49,121,143],[37,49,128,142],[38,46,126,142],[44,48,120,142],[43,49,122,143],[40,49,125,143],[38,49,127,143],[34,53,130,143],[19,57,146,142],[23,57,141,142],[29,50,135,142],[25,50,122,142],[43,51,121,143],[46,48,119,143]],"off":[[0,0],[3,0],[3,0],[1,0],[0,0],[2,0],[4,0],[-2,0],[9,0],[3,0],[-14,0],[-7,0],[-5,0],[4,0],[3,0],[1,0]]},"hm_assassin":{"clip":[[26,18,107,115],[24,21,109,115],[23,21,109,115],[21,21,112,115],[21,21,112,115],[21,22,112,115],[23,21,110,115],[21,22,111,115],[19,32,114,115],[13,32,125,114],[5,33,128,115],[9,36,123,115],[20,29,113,115],[26,26,106,115],[27,28,106,115],[27,28,105,115]],"off":[[0,0],[2,0],[3,0],[3,0],[4,0],[4,0],[4,0],[3,0],[6,0],[9,0],[-6,0],[-2,0],[2,0],[0,0],[0,0],[-1,0]]},"hm_paladin":{"clip":[[33,31,108,123],[34,28,108,123],[34,30,109,124],[35,29,108,123],[34,28,108,124],[34,30,108,124],[33,28,108,123],[32,31,110,123],[32,33,111,124],[31,30,112,123],[21,34,120,124],[20,42,122,123],[19,42,123,123],[31,39,112,123],[38,38,105,123],[39,37,104,124]],"off":[[0,0],[0,0],[1,0],[1,0],[0,0],[1,0],[-1,0],[0,0],[1,0],[4,0],[-14,0],[-14,0],[-12,0],[0,0],[-3,0],[-4,0]]},"hm_ranger":{"clip":[[44,52,125,145],[42,52,127,145],[42,52,127,146],[43,52,126,146],[44,51,125,146],[42,51,127,146],[42,52,126,146],[41,51,127,146],[43,52,125,146],[40,52,129,146],[38,52,131,146],[49,52,119,146],[41,52,127,145],[42,52,126,145],[42,52,127,145],[44,52,124,145]],"off":[[0,0],[1,0],[0,0],[-2,0],[0,0],[2,0],[3,0],[-3,0],[-3,0],[-8,0],[-7,0],[2,0],[-5,0],[-4,0],[-4,0],[-2,0]]},"hm_sorcerer":{"clip":[[38,40,116,134],[33,39,120,134],[34,39,121,134],[36,39,119,133],[32,41,122,134],[33,39,121,134],[31,41,124,134],[35,40,120,134],[41,39,113,134],[33,44,121,134],[27,46,135,133],[27,43,130,134],[23,46,132,134],[25,47,129,134],[15,48,129,133],[42,43,113,134]],"off":[[0,0],[5,0],[6,0],[3,0],[6,0],[5,0],[6,0],[4,0],[1,0],[-5,0],[-8,0],[-13,0],[-14,0],[-9,0],[-9,0],[0,0]]},"hm_vanguard":{"clip":[[31,29,113,126],[33,30,112,125],[32,31,112,126],[31,31,113,126],[31,32,114,125],[31,32,113,125],[30,32,114,125],[31,32,114,125],[29,35,116,125],[31,27,114,126],[12,41,133,125],[13,40,131,125],[29,35,115,125],[32,36,113,125],[32,35,113,125],[33,35,112,125]],"off":[[0,0],[1,0],[0,0],[1,0],[2,0],[0,0],[0,0],[2,0],[3,0],[1,0],[-14,0],[-9,0],[1,0],[1,0],[1,0],[1,0]]},"m_ashking":{"clip":[[43,42,115,136],[39,42,119,136],[39,42,118,136],[40,42,117,136],[39,42,118,136],[41,42,117,136],[40,42,118,136],[42,42,116,136],[34,43,122,136],[36,42,120,136],[36,48,123,137],[21,48,136,136],[23,49,135,136],[24,48,142,136],[36,47,121,136],[37,46,121,136]],"off":[[0,0],[0,0],[-1,0],[1,0],[-1,0],[2,0],[0,0],[1,0],[6,0],[1,0],[7,0],[-14,0],[-10,0],[-14,0],[5,0],[6,0]]},"m_goblin":{"clip":[[28,21,105,115],[25,22,107,115],[25,22,108,115],[24,22,108,115],[28,21,104,115],[25,21,108,115],[23,21,109,115],[24,21,108,115],[20,33,112,115],[30,10,103,115],[3,33,129,115],[10,34,122,115],[17,30,116,115],[27,30,105,115],[28,30,104,115],[29,28,103,115]],"off":[[0,0],[0,0],[1,0],[-2,0],[-1,0],[2,0],[0,0],[1,0],[14,0],[10,0],[-7,0],[-1,0],[4,0],[6,0],[1,0],[1,0]]},"m_golem":{"clip":[[42,55,132,151],[42,57,133,151],[41,57,134,151],[44,58,131,151],[43,57,131,151],[45,57,129,151],[41,57,133,151],[44,58,129,151],[41,54,134,151],[41,57,133,151],[32,62,152,151],[33,64,151,151],[45,64,147,151],[44,61,130,151],[43,58,131,151],[46,57,129,151]],"off":[[0,0],[1,0],[1,0],[1,0],[1,0],[2,0],[1,0],[2,0],[2,0],[-3,0],[-11,0],[-9,0],[0,0],[-1,0],[0,0],[-1,0]]},"m_imp":{"clip":[[39,48,124,141],[40,47,123,141],[39,47,123,140],[40,48,123,141],[39,47,123,141],[41,47,122,141],[41,47,122,141],[41,47,122,141],[38,56,125,141],[41,52,121,141],[31,58,132,140],[23,51,139,141],[38,102,111,141],[39,54,124,141],[39,47,124,141],[39,49,124,141]],"off":[[0,0],[0,0],[-1,0],[-2,0],[-1,0],[-2,0],[-1,0],[-2,0],[3,0],[4,0],[-1,0],[-14,0],[3,0],[1,0],[0,0],[0,0]]},"m_lich":{"clip":[[37,34,112,129],[35,34,114,129],[36,34,113,129],[38,37,112,130],[33,35,115,129],[36,35,113,129],[35,35,115,129],[37,35,112,129],[39,40,136,130],[38,32,113,129],[29,49,137,129],[23,49,126,129],[29,50,120,129],[36,50,113,129],[39,46,111,130],[39,47,110,129]],"off":[[0,0],[1,0],[0,0],[0,0],[2,0],[0,0],[2,0],[0,0],[2,0],[5,0],[-14,0],[-14,0],[-4,0],[1,0],[3,0],[-1,0]]},"m_skeleton":{"clip":[[47,58,129,152],[44,58,130,152],[44,58,132,152],[43,59,132,152],[45,57,131,152],[43,57,132,151],[44,57,132,151],[43,57,132,151],[42,69,133,152],[47,69,129,152],[36,67,140,152],[37,76,138,152],[42,68,133,152],[56,67,120,151],[57,67,119,151],[57,67,119,151]],"off":[[0,0],[-5,0],[-4,0],[-5,0],[-1,0],[-5,0],[-5,0],[-5,0],[14,0],[14,0],[-6,0],[3,0],[14,0],[9,0],[10,0],[9,0]]},"m_slime":{"clip":[[28,59,149,153],[16,60,161,153],[11,62,167,153],[24,59,153,153],[14,57,163,153],[23,59,154,153],[13,61,165,153],[28,58,149,153],[28,57,149,153],[13,50,165,153],[0,66,176,153],[11,74,156,153],[28,81,149,153],[19,61,164,153],[28,59,149,153],[28,59,149,153]],"off":[[0,0],[10,0],[14,0],[4,0],[11,0],[5,0],[13,0],[0,0],[0,0],[-2,0],[2,0],[7,0],[1,0],[3,0],[0,0],[0,0]]},"m_spider":{"clip":[[12,59,165,153],[10,58,167,153],[3,58,173,153],[7,59,170,153],[6,59,171,153],[7,59,170,153],[4,59,172,153],[8,59,168,153],[11,59,166,153],[8,33,170,153],[0,60,176,153],[0,65,176,153],[0,64,176,153],[14,51,163,153],[10,57,167,153],[5,59,171,153]],"off":[[0,0],[6,0],[3,0],[4,0],[4,0],[4,0],[0,0],[1,0],[3,0],[-8,0],[-14,0],[-14,0],[-14,0],[5,0],[1,0],[3,0]]},"m_troll":{"clip":[[36,45,123,138],[37,44,123,139],[35,44,124,138],[36,44,123,138],[37,44,123,139],[37,44,123,139],[37,46,122,139],[36,45,123,138],[36,45,122,138],[33,43,126,138],[34,35,125,138],[33,53,126,138],[27,45,133,138],[31,47,128,138],[32,44,127,138],[36,45,122,138]],"off":[[0,0],[-1,0],[0,0],[0,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[6,0],[4,0],[3,0],[-14,0],[-14,0],[-7,0],[-1,0]]},"m_wolf":{"clip":[[6,31,141,127],[7,32,141,127],[5,32,142,127],[6,35,142,128],[8,33,140,127],[4,36,144,128],[3,35,144,128],[8,34,140,128],[7,57,140,128],[6,61,142,127],[5,53,142,128],[6,46,142,128],[6,36,141,128],[7,55,141,128],[7,51,141,128],[7,36,140,128]],"off":[[0,0],[2,0],[2,0],[2,0],[1,0],[5,0],[2,0],[1,0],[0,0],[6,0],[3,0],[3,0],[-13,0],[10,0],[-3,0],[1,0]]},"m_wyvern":{"clip":[[27,52,142,146],[29,52,140,146],[28,52,141,146],[27,52,141,146],[28,52,140,146],[27,52,141,146],[28,52,141,146],[27,52,141,146],[28,51,140,146],[22,72,148,146],[26,63,152,146],[16,68,152,146],[28,60,157,146],[23,62,145,146],[28,54,140,146],[29,55,139,146]],"off":[[0,0],[-2,0],[-1,0],[-1,0],[-2,0],[-1,0],[-1,0],[-1,0],[-2,0],[-6,0],[-10,0],[-14,0],[-9,0],[-4,0],[-4,0],[-3,0]]}};
 
-/* ---- v51.3 엔진 ---- */
+/* ---- v51.4 엔진 ---- */
 /* =========================================================================
    ASH CROWN v5.1.3 — 2.5D 페인팅 바닥 + 개별 구조물 프롭/충돌 + 8프레임 모션
    - 데이터: window.V51D (patch/v51data.js) — 바닥 텍스처 10, 프롭 32, NPC 5,
@@ -9918,14 +9919,19 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
       c.save(); c.globalCompositeOperation = 'lighter';
       var gy2 = -hh * 0.42, gr2 = Math.max(8, hh * 0.52);
       var g2 = c.createRadialGradient(0, gy2, 0, 0, gy2, gr2);
-      g2.addColorStop(0, 'rgba(255,240,205,' + (0.24 * flash).toFixed(3) + ')');
-      g2.addColorStop(0.55, 'rgba(255,130,80,' + (0.13 * flash).toFixed(3) + ')');
+      g2.addColorStop(0, 'rgba(255,240,205,' + (0.15 * flash).toFixed(3) + ')');
+      g2.addColorStop(0.55, 'rgba(255,130,80,' + (0.08 * flash).toFixed(3) + ')');
       g2.addColorStop(1, 'rgba(255,80,40,0)');
       c.fillStyle = g2; c.beginPath(); c.ellipse(0, gy2, gr2, gr2 * 1.15, 0, 0, TAU); c.fill(); c.restore();
     }
     var img = tinted(im, flt, cw, ch);
+    // v5.1.4: 픽셀아트 유닛은 보간 없이(nearest) 그린다 — 바이리니어 업스케일이 만들던
+    //  반투명 테두리(번짐)가 사라지고, 겹쳐 보이던 '잔상' 인상도 없어진다.
+    var sm0 = c.imageSmoothingEnabled;
+    c.imageSmoothingEnabled = false;
     c.drawImage(img, sx, sy, sw2, sh2,
       -s.ax * k + dxs * k, -s.ay * k + dys * k, sw2 * k, sh2 * k);
+    c.imageSmoothingEnabled = sm0;
     var u = window.__v51use || (window.__v51use = {});
     u[key] = (u[key] || 0) + 1; u['f' + fi] = (u['f' + fi] || 0) + 1;
     c.restore();
@@ -9965,7 +9971,7 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
     c.globalCompositeOperation = 'lighter';
     // 몸통 뒤 후광
     var g = c.createRadialGradient(x, y - H * 0.45, 0, x, y - H * 0.45, H * 0.62);
-    g.addColorStop(0, hexA(col, 0.20)); g.addColorStop(0.6, hexA(col, 0.07)); g.addColorStop(1, hexA(col, 0));
+    g.addColorStop(0, hexA(col, 0.11)); g.addColorStop(0.6, hexA(col, 0.04)); g.addColorStop(1, hexA(col, 0));
     c.fillStyle = g; c.beginPath(); c.ellipse(x, y - H * 0.45, H * 0.42, H * 0.62, 0, 0, TAU); c.fill();
     // 발밑 이중 링(선택 표시)
     c.strokeStyle = hexA(col, 0.75); c.lineWidth = 2.1;
@@ -10079,14 +10085,22 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
     bridge_wood: { w: 211, sq: 1.04, flip: 1, rot: 0, ox: -1, oy: -1 }
   };
   var BR = { on: false, x: 0, y: 0, hl: 96, hw: 25, w: 211, h: 0, sq: 0.938, flip: 1, rot: 0, ox: 0, oy: 0 };
+  // v5.1.4: 다리를 존 중앙 1개에서 상류·하류 2개로. 강은 world y축을 따라 흐르므로 다리도 y를 따라
+  //  두 곳에 놓고, 이동 경로는 현재 위치·목표에서 더 가까운 다리를 골라 경유한다(RIV.brs).
+  var BR_GAP = 620;                        // 존 중앙에서 각 다리까지의 거리(world y)
   function bridgeGeo() {
     BR.on = !!(RIV && RIV.on && OPT.water);
-    if (!BR.on) { if (RIV) RIV.br = null; return; }
-    BR.x = RIV.x0 + Math.sin(RIV.by * 0.0044) * 46;
-    BR.y = RIV.by;
-    BR.hl = RIV.half + 34;                 // 강폭(±half) + 양쪽 강둑 접지 여유
-    BR.hw = 25;                            // 다리 데크 폭의 절반(world y)
-    RIV.br = { x: BR.x, y: BR.y, hl: BR.hl, hw: BR.hw };
+    if (!BR.on) { if (RIV) { RIV.br = null; RIV.brs = []; } return; }
+    var Wd = (typeof WORLD !== 'undefined' && WORLD) ? WORLD : 3355;
+    var hl = RIV.half + 34, hw = 25;       // 데크: 강폭(±half) + 강둑 접지 34, 폭 ±25
+    var ys = [Wd / 2 - BR_GAP, Wd / 2 + BR_GAP];
+    RIV.brs = [];
+    for (var i = 0; i < ys.length; i++) {
+      var by = Math.max(200, Math.min(Wd - 200, ys[i]));
+      RIV.brs.push({ x: RIV.x0 + Math.sin(by * 0.0044) * 46, y: by, hl: hl, hw: hw, id: i });
+    }
+    RIV.br = RIV.brs[0];                   // 단일 다리 핸들(호환)
+    BR.x = RIV.brs[0].x; BR.y = RIV.brs[0].y; BR.hl = hl; BR.hw = hw;
   }
   function drawBridge(c, sx, sy, type) {
     var key = 'p_' + type, st = META.props[key], im = IM[key];
@@ -10158,23 +10172,85 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
     if (Math.abs(x - xc) >= RIV.half) return false;
     // v5.1.2: 통행 가능한 곳은 실제로 그려진 다리 데크와 똑같은 사각형뿐이다
     // (기존에는 강 전체를 가로지르는 ±deck 띠라 물 위를 걸을 수 있었다)
-    var b = RIV.br;
-    if (b && Math.abs(x - b.x) <= b.hl && Math.abs(y - b.y) <= b.hw) return false;
+    var bs = RIV.brs || (RIV.br ? [RIV.br] : []);
+    for (var i = 0; i < bs.length; i++) { var b = bs[i]; if (Math.abs(x - b.x) <= b.hl && Math.abs(y - b.y) <= b.hw) return false; }
     return true;
   }
-  // 다리를 건너는 스텝: 강둑에서는 다리 입구(중심선 y)로 붙고, 데크 위에서는 다리 축(x)으로 건넌다
-  function bridgeStep(x0, y0, dx, dy, L) {
-    var b = RIV && RIV.br; if (!b) return null;
-    var step = Math.min(L, 3.2);
-    if (Math.abs(y0 - b.y) <= b.hw - 1.0) {
-      var dirX = Math.abs(dx) > 0.5 ? (dx > 0 ? 1 : -1) : (b.x >= x0 ? 1 : -1);
-      return { x: x0 + dirX * step, y: y0 + (b.y - y0) * 0.5, deck: 1 };
+  // ------------------------- v5.1.4 경로 해석기 -------------------------
+  // 강은 world x의 한 띠(중심 xc(y), 폭 ±half)이고 다리는 y 두 곳의 데크 사각형이다.
+  //  이동은 '가까운 다리 입구 → 데크 → 반대편 출구 → 목표' 순서를 따른다.
+  function bankSide(x, y) { var xc = RIV.x0 + Math.sin(y * 0.0044) * 46; return x >= xc ? 1 : -1; }
+  function onDeck(x, y, b) { return !!(b && Math.abs(x - b.x) <= b.hl + 2 && Math.abs(y - b.y) <= b.hw + 2); }
+  // 조향용 데크 판정(폭 여유 8) — 데크 가장자리에서 좌우 판정이 흔들리지 않게
+  function deckAt(x, y) {
+    var bs = (RIV && RIV.brs) || [];
+    for (var i = 0; i < bs.length; i++) { var b = bs[i]; if (Math.abs(x - b.x) <= b.hl && Math.abs(y - b.y) <= b.hw + 8) return b; }
+    return null;
+  }
+  function deckBridge(x, y) {
+    var bs = (RIV && RIV.brs) || [];
+    for (var i = 0; i < bs.length; i++) if (onDeck(x, y, bs[i])) return bs[i];
+    return null;
+  }
+  // 현재·목표를 잇는 데 가장 싼 다리: 강둑을 따라가는 y 거리 + 다리에서 목표로 벗어나는 거리
+  function nearestBridge(x0, y0, tx, ty) {
+    var bs = (RIV && RIV.brs) || []; if (!bs.length) return null;
+    var on = deckBridge(x0, y0); if (on) return on;             // 데크 위면 그 다리를 계속 쓴다
+    var best = null, bc = 1e9;
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      var c = Math.abs(y0 - b.y) + Math.abs((ty == null ? y0 : ty) - b.y) + Math.abs(((tx == null ? x0 : tx) - b.x)) * 0.35;
+      if (c < bc) { bc = c; best = b; }
     }
-    var dirY = (b.y - y0) >= 0 ? 1 : -1, ny = y0 + dirY * step;
-    var xc = RIV.x0 + Math.sin(ny * 0.0044) * 46, out = RIV.half + PLAYER_R + 1.2;
-    var nx = x0, dr = x0 - xc;
-    if (Math.abs(dr) < out) nx = xc + (dr >= 0 ? 1 : -1) * out;   // 강둑 쪽으로 붙여 입구까지 이동
-    return { x: nx, y: ny, deck: 0 };
+    return best;
+  }
+  function crossNeeded(x0, y0, tx, ty) {
+    if (!RIV || !RIV.on || !OPT.water) return false;
+    if (tx == null || ty == null) return false;
+    return bankSide(x0, y0) !== bankSide(tx, ty);
+  }
+  // 강둑 오프셋: 이 y의 물 경계에서 r만큼 강 밖으로
+  function bankX(y, sg, r) { return RIV.x0 + Math.sin(y * 0.0044) * 46 + sg * r; }
+  // 경로 점들(화살표 가이드·조향 공용): 강을 건너야 하면 강둑을 따라 입구까지 → 데크 → 반대편 출구
+  function routePath(x0, y0, tx, ty) {
+    var pts = [{ x: x0, y: y0 }];
+    if (crossNeeded(x0, y0, tx, ty)) {
+      var b = nearestBridge(x0, y0, tx, ty);
+      if (b) {
+        var sg = bankSide(x0, y0), need = RIV.half + PLAYER_R + 2.0;
+        if (!onDeck(x0, y0, b)) {
+          // 강이 굽어도 따라가도록 강둑을 90유닛 간격으로 샘플
+          var dy = b.y - y0, n = Math.max(1, Math.min(16, Math.round(Math.abs(dy) / 90)));
+          for (var i = 1; i <= n; i++) { var yy = y0 + dy * (i / n); pts.push({ x: bankX(yy, sg, need), y: yy }); }
+        }
+        pts.push({ x: b.x - sg * need, y: b.y });                          // 반대편 출구
+      }
+    }
+    pts.push({ x: tx, y: ty });
+    return pts;
+  }
+  // 다음 조향점(다리 경유). 다리를 쓸 필요가 없으면 null
+  function routeHint(x0, y0, tx, ty) {
+    if (!crossNeeded(x0, y0, tx, ty)) return null;
+    var b = nearestBridge(x0, y0, tx, ty); if (!b) return null;
+    var sg = bankSide(x0, y0), need = RIV.half + PLAYER_R + 1.2;
+    if (onDeck(x0, y0, b)) return { x: b.x - sg * (RIV.half + PLAYER_R + 2.0), y: b.y, deck: 1 };
+    // 강둑: 60유닛 앞의 강둑점을 겨냥(강이 굽어도 물에 들이받지 않는다)
+    var dy = b.y - y0, dir = dy >= 0 ? 1 : -1;
+    var yProbe = Math.abs(dy) < 40 ? b.y : y0 + dir * Math.min(Math.abs(dy), 60);
+    return { x: bankX(yProbe, sg, need), y: yProbe, deck: 0 };
+  }
+  // 구조물만 판정(물 제외) — 물은 '이동 가능한 경계'로 다루고 스냅/리턴하지 않는다
+  function propHit(x, y, r) {
+    for (var i = 0; i < COLS.length; i++) {
+      var c = COLS[i], dx = x - c.x, dy = y - c.y, rr = c.r + r;
+      if (dx * dx + dy * dy < rr * rr) return true;
+    }
+    for (var j = 0; j < RECTS.length; j++) {
+      var q = RECTS[j];
+      if (Math.abs(x - q.x) < q.hx + r && Math.abs(y - q.y) < q.hy + r) return true;
+    }
+    return false;
   }
   function hitAt(x, y, r) {
     if (waterAt(x, y)) return 'water';
@@ -10241,46 +10317,151 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
       if (!waterAt(rp.x, rp.y)) { m.x = rp.x; m.y = rp.y; }
     }
   }
+  // ---------- v5.1.4: 경로 화살표 가이드(다리를 실제로 건너는 궤적을 따라) ----------
+  function arrowHead(c, x, y, ang, fade) {
+    var th = ang + Math.PI / 4, s = 11.5;
+    c.save();
+    c.translate(x, y); c.scale(1, 0.52); c.rotate(th);
+    c.globalAlpha = Math.min(1, fade);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(64,36,0,0.8)'; c.lineWidth = 7;
+    c.beginPath(); c.moveTo(-s * 0.95, -s); c.lineTo(s * 0.45, 0); c.lineTo(-s * 0.95, s); c.stroke();
+    c.strokeStyle = '#ffd633'; c.lineWidth = 4.2;
+    c.beginPath(); c.moveTo(-s * 0.95, -s); c.lineTo(s * 0.45, 0); c.lineTo(-s * 0.95, s); c.stroke();
+    c.strokeStyle = 'rgba(255,255,215,0.95)'; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(-s * 0.72, -s * 0.6); c.lineTo(s * 0.28, 0); c.stroke();
+    c.restore();
+  }
+  function drawRouteArrows(c, t) {
+    if (typeof P === 'undefined' || !P || !P.moveTo) return false;
+    var pts = routePath(P.x, P.y, P.moveTo.x, P.moveTo.y);
+    var segs = [], total = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      if (d > 0.01) { segs.push({ a: pts[i - 1], b: pts[i], d: d }); total += d; }
+    }
+    if (!segs.length || total < 80) return true;
+    var step = 40, n = Math.min(14, Math.floor((total - 46) / step) + 1), ph = (t * 1.5) % 1;
+    c.save();
+    for (var k = 0; k < n; k++) {
+      var sArc = 34 + k * step + ph * 6;
+      if (sArc > total - 26) break;
+      var acc = 0;
+      for (var j = 0; j < segs.length; j++) {
+        var sg = segs[j];
+        if (sArc <= acc + sg.d || j === segs.length - 1) {
+          var u = Math.max(0, Math.min(1, (sArc - acc) / (sg.d || 1)));
+          var wx = sg.a.x + (sg.b.x - sg.a.x) * u, wy = sg.a.y + (sg.b.y - sg.a.y) * u;
+          var p = iso(wx, wy), ang = Math.atan2(sg.b.y - sg.a.y, sg.b.x - sg.a.x);
+          var fade = Math.min(1, (total - sArc) / 110) * (0.80 + 0.20 * Math.sin(t * 4.5 - k * 0.7));
+          if (fade > 0.04) arrowHead(c, p.x, p.y, ang, fade);
+          break;
+        }
+        acc += sg.d;
+      }
+    }
+    c.restore();
+    return true;
+  }
+  // ---------- v5.1.4: 지역 지도·미니맵에 다리 두 곳 표시 ----------
+  function drawMapBridges(c, f, k) {
+    if (!RIV || !RIV.on || !RIV.brs || !RIV.brs.length) return false;
+    if (typeof GROUND === 'undefined' || !GROUND) return false;
+    k = k || 1;
+    var ox = GROUND.ox || 0, oy = GROUND.oy || 0;
+    var mx = function (wx, wy) { var p = iso(wx, wy); return [(p.x + ox) * f.sc + f.dx, (p.y + oy) * f.sc + f.dy]; };
+    c.save(); c.lineCap = 'round';
+    for (var i = 0; i < RIV.brs.length; i++) {
+      var b = RIV.brs[i], A = mx(b.x - b.hl * 0.82, b.y), B = mx(b.x + b.hl * 0.82, b.y);
+      c.strokeStyle = 'rgba(52,32,10,0.9)'; c.lineWidth = 4.4 * k;
+      c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
+      c.strokeStyle = (i % 2) ? '#d9a253' : '#eec27a'; c.lineWidth = 2.3 * k;
+      c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
+      c.strokeStyle = 'rgba(255,248,225,0.85)'; c.lineWidth = 0.8 * k;
+      c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
+      // 양끝 기둥
+      var P1 = mx(b.x - b.hl * 0.82, b.y - b.hw * 0.5), P2 = mx(b.x - b.hl * 0.82, b.y + b.hw * 0.5);
+      var P3 = mx(b.x + b.hl * 0.82, b.y - b.hw * 0.5), P4 = mx(b.x + b.hl * 0.82, b.y + b.hw * 0.5);
+      c.strokeStyle = 'rgba(52,32,10,0.75)'; c.lineWidth = 1.4 * k;
+      c.beginPath(); c.moveTo(P1[0], P1[1]); c.lineTo(P2[0], P2[1]); c.moveTo(P3[0], P3[1]); c.lineTo(P4[0], P4[1]); c.stroke();
+    }
+    c.restore();
+    return true;
+  }
   window.V51 = {
     move: function (dx, dy) {
       if (typeof P === 'undefined' || !P) return;
       var x0 = P.x, y0 = P.y, L = Math.hypot(dx, dy);
       if (L < 1e-6) return;
-      // 이미 콜라이더 안이면(스폰·텔레포트·맵 클릭) 가장 가까운 빈 자리로
-      if (hitAt(x0, y0, PLAYER_R)) {
+      // 이미 구조물 안이면(스폰·텔레포트·맵 클릭) 가장 가까운 빈 자리로.
+      //  v5.1.4: 물은 여기서 판정하지 않는다 — 예전에는 hitAt()이 물을 구조물처럼 잡아
+      //  snapFree로 8유닛 튕겨내고 return 해서, 물가에 닿는 순간 영구히 제자리걸음 했다.
+      if (propHit(x0, y0, PLAYER_R)) {
         var s0 = snapFree(x0, y0, PLAYER_R + 1.5); P.x = s0.x; P.y = s0.y;
         stuckT = 0; avoidT = 0; sideT = 0; return;
       }
+      // 물에 중심이 들어가 있으면(경계 밀림·텔레포트) 강둑으로 밀어낸 뒤 그대로 계속 진행한다.
+      if (RIV && RIV.on && OPT.water && waterAt(x0, y0)) {
+        var dd = deckBridge(x0, y0);
+        if (dd) { x0 = P.x = Math.max(dd.x - dd.hl + 1, Math.min(dd.x + dd.hl - 1, x0)); y0 = P.y = Math.max(dd.y - dd.hw + 1, Math.min(dd.y + dd.hw - 1, y0)); }
+        else {
+          var xcW = RIV.x0 + Math.sin(y0 * 0.0044) * 46, sgW = (x0 >= xcW) ? 1 : -1;
+          x0 = P.x = xcW + sgW * (RIV.half + PLAYER_R + 1.5);
+        }
+      }
+      // v5.1.4: 목표가 강 건너편이면 가까운 다리로 조향한다(클릭 이동·AUTO·필드 보스·퀘스트 공통)
+      var viaBridge = false;
+      var tgt = (P.moveTo ? P.moveTo : (P.target || null));
+      if (tgt && RIV && RIV.on && OPT.water) {
+        // 데크 위에서는 진행 방향이 자유롭지 않다(옆으로 내려가면 물) → 목표 쪽 출구로만 유도
+        var onD = deckAt(x0, y0);
+        // 물 위(데크)에 있는 동안에만 출구로 유도한다. 물 밖으로 나오면 곧바로 목표로 직진.
+        var overWater = !!onD && Math.abs(x0 - onD.x) < RIV.half + PLAYER_R - 1;
+        var hint = overWater ? { x: onD.x + (tgt.x >= onD.x ? 1 : -1) * (RIV.half + PLAYER_R + 2), y: onD.y, deck: 1 }
+                             : routeHint(x0, y0, tgt.x, tgt.y);
+        if (hint) {
+          viaBridge = true;
+          // 강둑을 따라갈 때는 이 y의 물 경계 밖으로 x를 맞춘다(강이 굽어 길이 막히는 문제)
+          if (!hint.deck) {
+            var xc0 = RIV.x0 + Math.sin(y0 * 0.0044) * 46, sg0 = bankSide(x0, y0), need0 = RIV.half + PLAYER_R + 1.2;
+            if (Math.abs(x0 - xc0) < need0) x0 = P.x = xc0 + sg0 * need0;
+          }
+          var hdx = hint.x - x0, hdy = hint.y - y0, hl2 = Math.hypot(hdx, hdy);
+          if (hl2 > 0.6) { dx = hdx / hl2 * L; dy = hdy / hl2 * L; }
+        }
+      }
       var ux = dx / L, uy = dy / L;
-      // 우회 중: 접선 성분을 크게 섞어 장애물 외곽을 따라 흐른다
-      if (avoidT > 0) {
+      // 우회 중: 접선 성분을 크게 섞어 장애물 외곽을 따라 흐른다(다리 경유 중에는 쓰지 않는다)
+      if (avoidT > 0 && !viaBridge) {
         avoidT--;
         var tx = -uy * side, ty = ux * side;
         var bx2 = ux * 0.30 + tx * 0.95, by2 = uy * 0.30 + ty * 0.95, bl = Math.hypot(bx2, by2) || 1;
         dx = bx2 / bl * L; dy = by2 / bl * L;
       }
-      // 물 경계에 걸쳐 있으면 뭍으로 부드럽게 밀어낸 뒤 계속 진행한다(매 프레임 되돌리면 제자리에 갇힌다)
-      if (RIV && RIV.on && OPT.water && waterAt(x0, y0)) {
-        var xcW = RIV.x0 + Math.sin(y0 * 0.0044) * 46, sgW = (x0 >= xcW) ? 1 : -1;
-        x0 = P.x = xcW + sgW * (RIV.half + PLAYER_R + 1.5);
-      }
       var gx = x0 + dx, gy = y0 + dy;
       if (RIV && RIV.on && OPT.water && waterAt(gx, gy)) {
-        // v5.1.2: 강둑 → 다리 입구 → 데크 → 반대편 강둑 순서로 건넌다
-        var bst = bridgeStep(x0, y0, dx, dy, L);
-        if (bst) {
-          var rps = pushOut(bst.x, bst.y, PLAYER_R);
-          if (!waterAt(rps.x, rps.y)) { P.x = rps.x; P.y = rps.y; stuckT = Math.max(0, stuckT - 1); return; }
+        // 다음 스텝이 물이면 강둑을 따라 미끄러진다(입구로의 조향은 위에서 처리)
+        // x만 / y만 움직이는 두 후보 중 '의도한 방향으로 더 나아가는 쪽'을 고른다
+        var o1 = (!waterAt(gx, y0) && !propHit(gx, y0, PLAYER_R)) ? (ux * dx) : -1e9;
+        var o2 = (!waterAt(x0, gy) && !propHit(x0, gy, PLAYER_R)) ? (uy * dy) : -1e9;
+        if (o1 > -1e8 || o2 > -1e8) { if (o1 >= o2) gy = y0; else gx = x0; }
+        else {
+          // 양쪽 다 막힘: 다리 데크 쪽으로 한 걸음 붙여 교착을 푼다
+          var bb = nearestBridge(x0, y0, tgt ? tgt.x : x0, tgt ? tgt.y : y0);
+          var sgB = bankSide(x0, y0), oB = RIV.half + PLAYER_R + 1.5;
+          var nyB = y0 + (bb && bb.y > y0 ? 1 : -1) * Math.min(3.2, bb ? Math.abs(bb.y - y0) : 3.2);
+          var nB = pushOut(bankX(bb ? nyB : y0, sgB, oB), bb ? nyB : y0, PLAYER_R);
+          if (!waterAt(nB.x, nB.y)) { P.x = nB.x; P.y = nB.y; return; }
+          return;
         }
-        if (!waterAt(gx, y0) && !hitAt(gx, y0, PLAYER_R)) gy = y0;
-        else if (!waterAt(x0, gy) && !hitAt(x0, gy, PLAYER_R)) gx = x0;
-        else return;
       }
       var res = pushOut(gx, gy, PLAYER_R);
       if (waterAt(res.x, res.y)) { res.x = x0; res.y = y0; }
       var mvx = res.x - x0, mvy = res.y - y0;
       var prog = (mvx * ux + mvy * uy) / L;   // 목표 방향으로 실제 나아간 비율
-      if (prog < 0.22) {
+      if (viaBridge) {                         // 다리로 돌아가는 중에는 '목표 방향'이 아니어도 정상이다
+        stuckT = Math.max(0, stuckT - 2); avoidT = 0; sideT = 0;
+      } else if (prog < 0.22) {
         stuckT++;
         if (stuckT > 15 && avoidT <= 0) { avoidT = 48; sideT = 0; }   // 0.25초 이상 막히면 우회
         if (avoidT > 0 && prog < 0.06) {
@@ -10309,8 +10490,18 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
       separate(m);
     },
     hitAt: hitAt, waterAt: waterAt,
-    bridge: function () { return RIV && RIV.br ? RIV.br : null; },
+    bridge: function () {
+      if (!RIV || !RIV.brs || !RIV.brs.length) return null;
+      if (typeof P === 'undefined' || !P) return RIV.brs[0];
+      return nearestBridge(P.x, P.y, P.x, P.y) || RIV.brs[0];
+    },
+    bridges: function () { return (RIV && RIV.brs) || []; },
     bridgeGeo: bridgeGeo,
+    bankSide: function (x, y) { return bankSide(x, y); },
+    crossNeeded: function (x0, y0, tx, ty) { return crossNeeded(x0, y0, tx, ty); },
+    routePath: function (x0, y0, tx, ty) { return routePath(x0, y0, tx, ty); },
+    pathArrows: function (c, t) { return drawRouteArrows(c, t); },
+    mapBridges: function (c, f, k) { return drawMapBridges(c, f, k); },
     freeAt: freeAt, snap: snapFree, pushOut: pushOut,
     untrap: function (o, r) {
       if (!o) return false;
@@ -10541,6 +10732,8 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
       var d = Math.hypot(m.x - P.x, m.y - P.y);
       var reach = (typeof ST !== 'undefined' && ST.range ? ST.range : 40) + 14;
       if (d <= reach) { _awD = 1e9; _awT = -1; return; }
+      // v5.1.4: 강 건너 대상은 다리를 돌아가므로 거리가 잠시 늘어난다 — 재경로를 걸지 않는다
+      if (crossNeeded(P.x, P.y, m.x, m.y)) { _awD = 1e9; _awT = -1; return; }
       if (d < _awD - 8) { _awD = d; _awT = t; return; }
       if (_awT < 0) { _awD = d; _awT = t; return; }
       if (t - _awT < 1.5) return;
@@ -10605,6 +10798,11 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
       if (riv) {
         var xc = RIV.x0 + Math.sin(y * 0.0044) * 46;
         if (Math.abs(x - xc) < RIV.half + 44) return false;
+        // 다리 입구·출구 앞은 비워 둔다(구조물이 길을 막지 않게)
+        for (var bj = 0; bj < (RIV.brs || []).length; bj++) {
+          var bb0 = RIV.brs[bj];
+          if (Math.abs(x - bb0.x) < bb0.hl + 40 && Math.abs(y - bb0.y) < bb0.hw + 78) return false;
+        }
       }
       if (z.town) {
         for (var i = 0; i < NPCPOS.length; i++) if (Math.hypot(x - (cx + NPCPOS[i][0]), y - (cy + NPCPOS[i][1])) < 76) return false;
@@ -10671,7 +10869,8 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
       if (z.id === 'valen' || z.id === 'silverbrook') {
         put('statue', cx + 260, cy - 240);
         // 다리 — 강을 수직(world x)으로 가로지르는 위치·방향으로 놓는다(v5.1.2)
-        out.push({ x: BR.x, y: BR.y, type: (z.id === 'silverbrook' ? 'bridge_wood' : 'bridge_stone'), seed: 7, solid: false, bridge: 1 });
+        var btype = (z.id === 'silverbrook' ? 'bridge_wood' : 'bridge_stone');
+        for (var bq = 0; bq < (RIV.brs || []).length; bq++) out.push({ x: RIV.brs[bq].x, y: RIV.brs[bq].y, type: btype, seed: 7 + bq, solid: false, bridge: 1 });
       }
       if (z.id === 'blackspire' || z.id === 'aether') put('gate', cx, cy - 620);
       if (z.id === 'ash_throne') { put('statue', cx, cy - 560); put('brazier', cx - 180, cy + 420); put('brazier', cx + 180, cy + 420); }
@@ -10706,9 +10905,10 @@ window.V513ATLAS={"hf_assassin":{"clip":[[21,20,111,115],[21,21,112,115],[22,22,
   // ------------------------- 몹 스폰 시 구조물 회피 (v5.1.1) -------------------------
   function acrossRiver(x, y) {
     if (!RIV || !RIV.on || !OPT.water) return false;
-    var b = RIV.br;
-    if (b) {
-      // v5.1.2: 다리 근처에 있는 대상은 건너서 사냥할 수 있으므로 제외하지 않는다
+    var bs = RIV.brs || (RIV.br ? [RIV.br] : []);
+    for (var bi = 0; bi < bs.length; bi++) {
+      var b = bs[bi];
+      // 다리 근처에 있는 대상은 건너서 사냥할 수 있으므로 제외하지 않는다(v5.1.4: 두 다리 모두)
       if (Math.abs(P.y - b.y) <= b.hw + 6) return false;
       if (Math.hypot(P.x - b.x, P.y - b.y) < 420 && Math.hypot(x - b.x, y - b.y) < 420) return false;
     }
