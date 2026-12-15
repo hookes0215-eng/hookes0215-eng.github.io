@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>루미아 마을 · 844x390 검증 프레임</title>
+<style>
+  html,body{margin:0;padding:0;background:#111;font-family:"Malgun Gothic",sans-serif;color:#eee}
+  #wrap{position:relative;width:844px;height:390px;margin:0;border:0}
+  iframe{width:844px;height:390px;border:0;display:block}
+  #log{position:fixed;left:852px;top:0;width:calc(100% - 860px);max-height:100vh;overflow:auto;
+    font-size:12px;line-height:1.4;padding:6px 8px;background:#1b1b1b;border-left:1px solid #444}
+  #log b{color:#8fd8ff}
+  #errs{color:#ff9d8a;white-space:pre-wrap}
+  #errCount{color:#ffe27a;font-weight:700}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="fr" src="./index.html?frame=844x390" title="ash crown muse"></iframe></div>
+<div id="log">
+  <div>뷰포트 <b>844×390</b> (모바일 가로) — 아래 프레임이 실제 인게임 화면</div>
+  <div>JS 오류 <span id="errCount">0</span>건</div>
+  <div id="errs"></div>
+</div>
+<script>
+  const errs = [];
+  const fr = document.getElementById('fr');
+  function show() {
+    document.getElementById('errCount').textContent = String(errs.length);
+    document.getElementById('errs').textContent = errs.map(e => '· ' + e).join('\n');
+  }
+  fr.addEventListener('load', () => {
+    try {
+      const w = fr.contentWindow;
+      w.addEventListener('error', e => { errs.push('error: ' + (e.message || e.error)); show(); });
+      w.addEventListener('unhandledrejection', e => { errs.push('reject: ' + e.reason); show(); });
+      const origErr = w.console.error;
+      w.console.error = function () { errs.push('console.error: ' + Array.from(arguments).join(' ')); show(); return origErr.apply(this, arguments); };
+    } catch (e) { errs.push('hook failed: ' + e.message); show(); }
+  });
+  window.__frameErrors = errs;
+</script>
+</body>
+</html>
