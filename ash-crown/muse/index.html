@@ -428,6 +428,15 @@
   .baseStatRow .statArrows button{border-radius:999px}
   .dollSlot .unequipBtn{border-radius:999px;width:18px}
   .equipFoot .resetMini{border-radius:999px;padding:2px 11px}
+  /* [patch-death-resurrection] 부활 선택 창/버튼 (버튼은 타원형 규칙 유지) */
+  #deathWin{left:50%;top:42%;transform:translate(-50%,-50%);width:270px;z-index:40;
+    text-align:center;display:none}
+  #deathWin.open{display:block}
+  #deathWin .deathBtns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  #deathWin .deathBtns button{border-radius:999px;padding:7px 14px}
+  #deathChoiceBtn{left:50%;bottom:86px;transform:translateX(-50%);z-index:39;
+    border-radius:999px;padding:7px 16px;display:none}
+
 </style>
 </head>
 <body>
@@ -468,6 +477,16 @@
 <button id="chatOpenBtn" class="panel" type="button" title="채팅창 펴기">💬 채팅<span id="chatBadge"></span></button>
 <div id="bossBar" class="panel"><div id="bossName">MVP</div><div id="bossTrack"><div id="bossFill"></div><span id="bossHpTxt"></span></div></div>
 
+<div id="deathWin" class="panel win" role="dialog" aria-label="부활 선택">
+  <h2>쓰러졌습니다</h2>
+  <div id="deathBody">마을에서 부활하면 Base 경험치를 잃습니다.<br>
+  이 자리에 남으면 사제의 부활을 기다릴 수 있습니다.</div>
+  <div class="deathBtns">
+    <button type="button" onclick="respawnInTown()">마을에서 부활</button>
+    <button type="button" onclick="stayDead()">이 자리에 남기</button>
+  </div>
+</div>
+<button id="deathChoiceBtn" class="panel" type="button" onclick="showDeathChoice()">부활 선택</button>
 <div id="hotbar" class="panel" aria-label="스킬 퀵바"></div>
 <div id="castBar" class="panel"><span id="castName"></span><div id="castTrack"><div id="castFill"></div></div></div>
 
@@ -718,7 +737,7 @@ const SKILL_ICON = {
   backstab:8, snatch:8, rogueInstinct:8, intimidate:9, raid:0,
   hammerFall:0, weaponResearch:10, adrenaline:6, smithSkin:9, cartRevolution:10,
   acidBomb:1, potionResearch:4, acidTerror:8, alchemistMind:5, homunculusCall:4,
-  greatHeal:4, sanctuary:5, holyLight:5, priestFaith:5, magnificat:5,
+  greatHeal:4, resurrection:4, sanctuary:5, holyLight:5, priestFaith:5, magnificat:5,
   comboStrike:0, ironFist:0, asuraStrike:3, monkBody:11, mentalStrength:9, sit:11, playDead:8,
 };
 function artIconHtml(sheet, idx) {
@@ -1729,7 +1748,7 @@ const MONSTER_TYPES = {
 
 /* ================= 게임 상태 ================= */
 const player = {
-  x: 2630, y: 1594, mapId: "town", dir: 1, faceY: 1, faceX: 0, faceVecY: 1, spriteRow: 0, moving: false, walkT: 0, sitting: false, playDead: false,
+  x: 2630, y: 1594, mapId: "town", dir: 1, faceY: 1, faceX: 0, faceVecY: 1, spriteRow: 0, moving: false, walkT: 0, sitting: false, playDead: false, dead: false, pendingExpLoss: 0,
   pendingPortal: null, tutorial: { step: 0, kills: 0, done: false },
   path: [], target: null, atkCd: 0, atkAnim: 0, smoothX: 0, smoothY: 1, atkDirX: 0, atkDirY: 1, walkDir8: 2,
   baseLv: 1, jobLv: 1, baseExp: 0, jobExp: 0,
@@ -1850,6 +1869,7 @@ function unequipEquipment(part) {
   return true;
 }
 function useItem(id) {
+  if (player.dead) { log("죽은 상태에서는 아이템을 사용할 수 없습니다.", "warn"); return false; }
   const def = ITEMS[id];
   if (!def || def.kind !== "use" || itemCount(id) <= 0) {
     log("사용할 아이템이 없습니다.", "warn"); return false;
@@ -2190,6 +2210,10 @@ Object.assign(SKILLS, {
   magnificat:{ job:"priest", name:"마그니피캇", icon:"🎼", maxLv:5, kind:"buff", req:{sanctuary:3},
     desc:"일정 시간 SP 회복과 명중이 오른다.", power:lv=>5+lv*2, sp:lv=>18+lv*2, cd:()=>30,
     buffKeys:["spRegen","hit"] },
+  resurrection:{ job:"priest", name:"부활", icon:"🕊️", maxLv:4, kind:"resurrect", range:180, cast:3,
+    req:{greatHeal:3},
+    desc:"죽은 대상을 그 자리에서 살린다. 레벨이 오르면 회복 HP와 경험치 손실 복구가 늘어난다. 자기 자신에게는 쓸 수 없다.",
+    power:lv=>[0,10,30,50,80][lv], sp:lv=>40+lv*10, cd:()=>10 },
   /* 무도가 */ comboStrike:{ job:"monk", name:"연환격", icon:"🥋", maxLv:10, kind:"damage", hits:4, range:96,
     req:{heal:3}, desc:"네 번 연속 타격한다.", power:lv=>0.95+lv*0.2, sp:lv=>14+lv*2, cd:()=>5 },
   ironFist:{ job:"monk", name:"철권 수련", icon:"👊", maxLv:10, kind:"passive", req:{divineProtection:3},
@@ -2527,26 +2551,95 @@ function renderGuide() {
     });
   }
 }
-/* 사망: Base 경험치 약 1% 손실 후 마을 부활 */
+/* [patch-death-resurrection] 죽음 상태와 부활 */
+/* 사망: 그 자리에 시체로 남고, 부활 선택 창을 띄운다.
+   경험치 손실은 마을 부활을 확정할 때만 적용된다. */
 let deathGuard = false;
+function deathExpLoss() {
+  return Math.min(player.baseExp,
+    Math.max(player.baseExp > 0 ? 1 : 0,
+      Math.floor(baseNeed(player.baseLv) * BALANCE.deathExpLossRate)));
+}
+function showDeathChoice() {
+  if (!player.dead) return;
+  const el = document.getElementById("deathWin");
+  if (el) el.classList.add("open");
+  const btn = document.getElementById("deathChoiceBtn");
+  if (btn) btn.style.display = "none";
+}
+function hideDeathChoice() {
+  const el = document.getElementById("deathWin");
+  if (el) el.classList.remove("open");
+  const btn = document.getElementById("deathChoiceBtn");
+  if (btn) btn.style.display = player.dead ? "block" : "none";
+}
+function stayDead() {
+  hideDeathChoice();
+  log("이 자리에 남습니다. 사제의 부활을 기다리거나 [부활 선택] 버튼을 누르세요.", "sys");
+}
+function clearDeathState() {
+  player.dead = false; player.pendingExpLoss = 0;
+  hideDeathChoice();
+}
 function onPlayerDeath() {
-  if (deathGuard) return false;
+  if (deathGuard || player.dead) return false;
   deathGuard = true;
-  const loss = Math.min(player.baseExp,
-    Math.max(player.baseExp > 0 ? 1 : 0, Math.floor(baseNeed(player.baseLv) * BALANCE.deathExpLossRate)));
-  player.baseExp -= loss;
-  for (const m of monsters) m.aggro = false;
-  player.buffs = {}; player.target = null; player.casting = null;
-  log("💀 쓰러졌습니다… Base 경험치 " + loss + "을(를) 잃고 루미아 마을에서 부활합니다.", "warn");
+  player.hp = 0;
+  player.dead = true;
+  player.pendingExpLoss = deathExpLoss();
+  player.sitting = false; player.playDead = false;
+  player.path = []; player.dest = null; player.target = null;
+  player.pickTarget = null; player.pendingPortal = null;
+  player.pendingBot = null; player.pendingNpc = false;
+  player.casting = null; player.moving = false;
+  player.buffs = {}; /* 버프/상태이상 정리 */
+  for (const m of monsters) { m.aggro = false; m.provokeT = 0; }
+  log("💀 쓰러졌습니다… 마을에서 부활하면 Base 경험치 " +
+    player.pendingExpLoss + "을(를) 잃습니다.", "warn");
+  showDeathChoice();
+  deathGuard = false;
+  refreshUI(); saveGame();
+  return true;
+}
+function respawnInTown() {
+  if (!player.dead) return;
+  const loss = player.pendingExpLoss || 0;
+  player.baseExp = Math.max(0, player.baseExp - loss);
+  clearDeathState();
   setMap("town", MAPS.town.spawn.x, MAPS.town.spawn.y, { silent: true });
   recalcStats(false);
   player.hp = player.maxHp; player.sp = player.maxSp;
   effects.push({ x: player.x, y: player.y - 20, t: 0, kind: "levelup" });
   dmgTexts.push({ x: player.x, y: player.y - 96, txt: "마을에서 부활",
     col: "#ffe27a", t: 0, big: true });
-  log("🕊️ 루미아 마을 광장에서 부활했습니다.", "sys");
-  deathGuard = false;
+  log("🕊️ 루미아 마을 광장에서 부활했습니다. (Base 경험치 -" + loss + ")", "sys");
   refreshUI(); saveGame();
+}
+/* 부활 스킬 효과: 죽은 대상을 그 자리에서 살린다.
+   레벨별 회복 HP 비율 / 경험치 손실 잔여 비율:
+   Lv1 10%/100%, Lv2 30%/75%, Lv3 50%/50%, Lv4 80%/0%
+   서버 멀티플레이에서는 다른 유저 객체를 target으로 넘긴다.
+   현재(봇 없음)는 죽은 본인이 자기 자신에게 쓸 수 없다. */
+const RESURRECT_HP_RATE = [0, 0.10, 0.30, 0.50, 0.80];
+const RESURRECT_LOSS_LEFT = [1, 1, 0.75, 0.50, 0];
+function resurrectTarget(target, lv) {
+  if (!target || !target.dead) return false;
+  const rate = RESURRECT_HP_RATE[Math.min(4, Math.max(1, lv))];
+  const lossLeft = RESURRECT_LOSS_LEFT[Math.min(4, Math.max(1, lv))];
+  const loss = Math.floor((target.pendingExpLoss || 0) * lossLeft);
+  if (typeof target.baseExp === "number")
+    target.baseExp = Math.max(0, target.baseExp - loss);
+  target.dead = false; target.pendingExpLoss = 0;
+  target.hp = Math.max(1, Math.round((target.maxHp || 1) * rate));
+  if (target === player) {
+    hideDeathChoice();
+    effects.push({ x: player.x, y: player.y - 20, t: 0, kind: "levelup" });
+    dmgTexts.push({ x: player.x, y: player.y - 96, txt: "부활!",
+      col: "#ffe27a", t: 0, big: true });
+    log("✨ 부활했습니다! (HP " + Math.round(rate * 100) +
+      "% 회복, Base 경험치 -" + loss + ")", "sys");
+    refreshUI(); saveGame();
+  }
   return true;
 }
 function shopPrice(id) {
@@ -5255,7 +5348,8 @@ function saveGame() {
       announcedJobChange: player.announcedJobChange, announcedSecondJob: player.announcedSecondJob,
       stats: player.stats, statPoints: player.statPoints,
       skillPoints: player.skillPoints, learnedSkills: player.learnedSkills,
-      hotbar: player.hotbar,
+      hotbar: player.hotbar, dead: player.dead,
+      pendingExpLoss: player.pendingExpLoss,
       social: player.social,
       bots: BOTS.map(b => ({ id:b.id, baseLv:b.baseLv, hp:b.hp, zeny:b.zeny,
         items:b.items, shop:b.shop, online:b.online })),
@@ -5367,7 +5461,16 @@ function loadGame() {
     }
     renderHotbar();
     /* 맵 마이그레이션: 구버전 저장은 배경 맵(초원) 좌표이므로 meadow로 둔다 */
-    const savedMap = MAPS[d.mapId] ? d.mapId : "meadow";
+    let savedMap = MAPS[d.mapId] ? d.mapId : "meadow";
+    /* [patch-death-resurrection] 죽은 상태로 저장됐으면 마을 부활로 보정 */
+    const wasDead = !!d.dead || (typeof d.hp === "number" && d.hp <= 0);
+    if (wasDead) {
+      const loss = Math.min(player.baseExp, Math.max(0, d.pendingExpLoss | 0));
+      player.baseExp = Math.max(0, player.baseExp - loss);
+      savedMap = "town";
+      player.x = MAPS.town.spawn.x; player.y = MAPS.town.spawn.y;
+      player.dead = false; player.pendingExpLoss = 0;
+    }
     /* 마을 그림 교체 마이그레이션: 구버전 마을 좌표는 새 그림과 맞지 않아 광장 스폰으로 보정 */
     if ((d.version | 0) < 8 && savedMap === "town") { player.x = MAPS.town.spawn.x; player.y = MAPS.town.spawn.y; }
     if (d.tutorial && typeof d.tutorial === "object") {
@@ -5381,7 +5484,8 @@ function loadGame() {
     setMap(savedMap, player.x, player.y, { silent: true, noSave: true });
     if (currentMapId !== "town" && player.social.stall.open) closePlayerStall(true);
     recalcStats(false);
-    player.hp = Math.min(player.maxHp, Math.max(1, player.hp));
+    player.hp = wasDead ? player.maxHp
+      : Math.min(player.maxHp, Math.max(1, player.hp));
     player.sp = Math.min(player.maxSp, Math.max(0, player.sp));
     return true;
   } catch (e) { return false; }
@@ -5406,7 +5510,7 @@ function screenToWorld(sx, sy) {
   return { x: cx + (sx - VW / 2) / s, y: cy + (sy - VH / 2) / s };
 }
 function goTo(x, y) {
-  if (player.sitting || player.playDead) return false;
+  if (player.dead || player.sitting || player.playDead) return false;
   player.casting = null;
   const dest = nearestFreePoint(x, y, 5);
   if (!dest) { log("그곳으로는 갈 수 없습니다.", "warn"); return false; }
@@ -5435,7 +5539,7 @@ canvas.addEventListener("pointerdown", e => {
   const p = deviceToStage(e.clientX, e.clientY,
     window.innerWidth, window.innerHeight, forceLS, flipLS);
   const w = screenToWorld(p.x, p.y);
-  if (player.playDead) return; // 죽은척 중에는 이동/공격 불가
+  if (player.dead || player.playDead) return; // 사망/죽은척 중에는 이동/공격 불가
   if (player.sitting) {
     // 앉은 채 이동 시도: 걷지 않고 몸 방향만 시도한 방향으로 바꾼다
     const dx = w.x - player.x, dy = w.y - player.y, dl = Math.hypot(dx, dy);
@@ -5560,6 +5664,7 @@ window.addEventListener("keydown", e => {
   else if (e.key === "Escape") closeAllWins();
 });
 function toggleSit() {
+  if (player.dead) { log("죽은 상태에서는 앉을 수 없습니다.", "warn"); return; }
   if (player.playDead) { log("죽은척 중에는 앉을 수 없습니다. 먼저 일어나세요.", "warn"); return; }
   player.sitting = !player.sitting;
   if (player.sitting) { player.path = []; player.target = null; player.casting = null;
@@ -5567,7 +5672,8 @@ function toggleSit() {
   else log("일어났습니다.", "sys");
 }
 function togglePlayDead() {
-  player.playDead = !player.playDead;
+  if (player.dead) { log("이미 죽은 상태입니다.", "warn"); return; }
+  player.playDead = !player.playDead && !player.dead;
   if (player.playDead) {
     player.sitting = false; player.path = []; player.target = null; player.casting = null;
     player.pendingPortal = null; player.pendingBot = null; player.pendingNpc = false;
@@ -5620,6 +5726,14 @@ function executeSkill(id) {
     player.atkDirX = (player.target.x - player.x) / dd;
     player.atkDirY = (player.target.y - player.y) / dd;
   } else { player.atkDirX = player.smoothX; player.atkDirY = player.smoothY; }
+  if (sk.kind === "resurrect") {
+    if (resurrectTarget(player.resurrectTarget, lv)) {
+      AudioSys.sfx("heal");
+      effects.push({ x: player.resurrectTarget.x, y: player.resurrectTarget.y - 30,
+        t: 0, kind: "heal" });
+    }
+    return;
+  }
   if (sk.kind === "heal") {
     const d = derivedStats();
     const amt = Math.min(player.maxHp - player.hp,
@@ -5696,6 +5810,7 @@ function useSkillById(id) {
     if (!skillLv(id)) { log("죽은척하기를 아직 배우지 않았습니다.", "warn"); return false; }
     togglePlayDead(); return true;
   }
+  if (player.dead) { log("죽은 상태에서는 스킬을 사용할 수 없습니다. 부활은 다른 사제가 걸어줘야 합니다.", "warn"); return false; }
   if (player.playDead) { log("죽은척 중에는 스킬을 사용할 수 없습니다.", "warn"); return false; }
   if (sk.kind === "passive") { log(sk.name + "은(는) 패시브 스킬입니다.", "sys"); return false; }
   if (isOverweight90()) { warnOverweight(); return false; }
@@ -5712,6 +5827,18 @@ function useSkillById(id) {
   }
   if (sk.kind === "heal" && player.hp >= player.maxHp) {
     log("HP가 가득 찼습니다.", "sys"); return false;
+  }
+  if (sk.kind === "resurrect") {
+    /* 봇이 없어 현재는 대상이 없다. 서버에서는 죽은 다른 유저를
+       player.resurrectTarget에 지정하는 구조로 연결한다. */
+    const rt = player.resurrectTarget;
+    if (!rt || !rt.dead) {
+      log("부활: 죽은 대상을 먼저 지정하세요. (자기 자신에게는 쓸 수 없습니다)", "warn");
+      return false;
+    }
+    if (Math.hypot(rt.x - player.x, rt.y - player.y) > sk.range) {
+      log("부활: 대상이 너무 멉니다.", "warn"); return false;
+    }
   }
   if (["damage","aoe","steal","debuff"].includes(sk.kind) && !skillTarget(sk)) return false;
   player.sp -= spCost;
@@ -5804,12 +5931,12 @@ function hitMonster(m, dmg, crit, magic, sourceBotId) {
   if (!m.contrib) m.contrib = { player:0, bots:{} };
   if (sourceBotId) m.contrib.bots[sourceBotId] = (m.contrib.bots[sourceBotId] || 0) + dmg;
   else m.contrib.player += dmg;
-  m.hp -= dmg; m.hitT = 0.18; if (!sourceBotId && !player.playDead) m.aggro = true;
+  m.hp -= dmg; m.hitT = 0.18; if (!sourceBotId && !player.playDead && !player.dead) m.aggro = true;
   if (!sourceBotId) AudioSys.sfx("hit", { crit: !!crit, throttle: 70 });
   if (def.ai === "link" && currentMapId !== "meadow") {
     for (const o of monsters)
       if (o !== m && o.alive && o.type === m.type &&
-          Math.hypot(o.x - m.x, o.y - m.y) < 280 && !player.playDead) o.aggro = true;
+          Math.hypot(o.x - m.x, o.y - m.y) < 280 && !player.playDead && !player.dead) o.aggro = true;
   }
   dmgTexts.push({ x: m.x + (Math.random() * 24 - 12), y: m.y - 52, txt: String(dmg),
     col: crit ? "#ffd23e" : "#ffffff", t: 0, big: !!crit });
@@ -5938,7 +6065,7 @@ function update(dt) {
   player.regenT += dt;
   player.weightWarnT = Math.max(0, (player.weightWarnT || 0) - dt);
   const dStats = derivedStats();
-  if (!isOverweight50()) {
+  if (!player.dead && !isOverweight50()) {
     player.hp = Math.min(player.maxHp,
       player.hp + dStats.hpRegen * (player.sitting ? 3.5 : 1) * dt);
     player.sp = Math.min(player.maxSp,
@@ -5947,7 +6074,7 @@ function update(dt) {
 
   // 대상 추적/공격
   const m = player.target;
-  if (m && m.alive) {
+  if (!player.dead && m && m.alive) {
     const d = Math.hypot(m.x - player.x, m.y - player.y);
     player.dir = m.x >= player.x ? 1 : -1;
     { // 타겟 방향도 스무딩해 추적 중 행이 튀지 않게 (공격 사거리 안에서는 즉시 정렬)
@@ -6095,10 +6222,10 @@ function update(dt) {
     }
     s.hopT += dt * (s.type === "goblin" || s.type === "wolf" || s.type === "bat" ? 9 : 6);
     const distP = Math.hypot(player.x - s.x, player.y - s.y);
-    if (player.playDead) { s.aggro = false; s.provokeT = 0; } // 죽은척: 타겟 해제
+    if (player.playDead || player.dead) { s.aggro = false; s.provokeT = 0; } // 죽은척/사망: 타겟 해제
     /* 선공형: 시야 범위 안이면 먼저 달려든다 (숨기 상태에서는 감지 못함) */
     if (!s.aggro && def.ai === "aggressive" && !mapDef().safe &&
-        distP < (def.aggroRange || 260) && buffAmt("hide") <= 0 && !player.playDead &&
+        distP < (def.aggroRange || 260) && buffAmt("hide") <= 0 && !player.playDead && !player.dead &&
         lineClear(s.x, s.y, player.x, player.y, 0)) {
       s.aggro = true;
       dmgTexts.push({ x: s.x, y: s.y - 84, txt: "!", col: "#ff5f6d", t: 0, big: true });
@@ -6153,7 +6280,7 @@ function update(dt) {
         s.atkAnim = 0.45;
         effects.push({ x:s.x, y:s.y, t:0, kind:"shockwave" });
         dmgTexts.push({ x:s.x, y:s.y - 150, txt:"대지 충격파!", col:"#ffd23e", t:0, big:true });
-        if (distP < 185 && buffAmt("hide") <= 0 && !player.playDead) {
+        if (distP < 185 && buffAmt("hide") <= 0 && !player.playDead && !player.dead) {
           const dmg = Math.max(1, 58 + Math.floor(Math.random()*30) - Math.floor(dStats.def/2));
           player.hp -= dmg;
           dmgTexts.push({ x:player.x, y:player.y - 88, txt:String(dmg), col:"#ff5f6d", t:0, big:true });
@@ -7295,8 +7422,8 @@ function drawPlayer() {
         ? Math.max(0, Math.sin((p.walkDist || 0) / 13 * Math.PI / 2)) * 0.45
         : Math.abs(Math.sin(p.walkT / 2.1 * Math.PI)) * 1.2)
     : Math.sin(performance.now() / 480) * 0.25;
-  if (!((p.sitting || p.playDead) &&
-        drawPoseSprite(p.playDead ? "dead" : "sit", p.job, p.x, p.y, p.spriteRow))) {
+  if (!((p.sitting || p.playDead || p.dead) &&
+        drawPoseSprite((p.playDead || p.dead) ? "dead" : "sit", p.job, p.x, p.y, p.spriteRow))) {
     const oneRow = !!(frontSheet || walk8Img);            // 1행 스트립(방향별 전용 시트)
     const frontish = !!(frontSheet || (walk8Img && p.spriteRow === 0));
     const walk8DiagFront = walkDir8 === 1 || walkDir8 === 3;
