@@ -124,12 +124,11 @@
   #castTrack{height:7px;background:rgba(0,0,0,.55);border-radius:2px;overflow:hidden;margin-top:2px}
   #castFill{height:100%;width:0;background:linear-gradient(90deg,#7ab8ff,#b18cff)}
   /* 소리/줌: 우하단 작은 버튼 */
-  #audioBox{right:56px;bottom:3px;display:flex;align-items:center;gap:2px;padding:1px 3px;z-index:7;opacity:.92}
-    background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:3px}
+  #audioBox{right:56px;bottom:3px;display:flex;align-items:center;gap:2px;padding:1px 3px;z-index:7;opacity:.92;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:3px}
   #soundBtn{width:20px;height:20px;border-radius:2px;border:1px solid rgba(255,255,255,.4);
     background:rgba(248,248,246,.9);font-size:11px;cursor:pointer;line-height:1;padding:0}
   #volumeRange{width:36px;height:14px;accent-color:#5a82b4;cursor:pointer}
-  #zoom{right:3px;bottom:3px;display:flex;gap:2px;opacity:.92}background:none;border:none}
+  #zoom{right:3px;bottom:3px;display:flex;gap:2px;opacity:.92;background:none;border:none}
   #zoom button{width:23px;height:23px;border-radius:3px;border:1px solid #7d8aa0;
     background:rgba(248,248,246,.9);color:#24344a;font-size:12px;cursor:pointer;padding:0}
   #loading{position:fixed;inset:0;background:#1c2a1e;display:flex;align-items:center;justify-content:center;
@@ -461,6 +460,66 @@
   #deathChoiceBtn{left:50%;bottom:86px;transform:translateX(-50%);z-index:39;
     border-radius:999px;padding:7px 16px;display:none}
 
+
+  /* [patch-hud-mobile-landscape-v1] */
+  /* 1) 좌상단: #info 와 #menuBtns 를 fixed 좌표 대신 문서 흐름으로 쌓아 높이가 달라져도 절대 안 겹침 */
+  #info{position:relative;top:auto;left:auto;margin:3px 0 0 3px}
+  #info>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;row-gap:0;min-width:0}
+  #info .job{margin-left:0;white-space:normal;min-width:0;line-height:1.3}
+  #info .sub{flex-wrap:wrap;column-gap:6px;row-gap:0}
+  #info .sub>span{min-width:0;white-space:nowrap}
+  #menuBtns{position:relative;left:auto;top:auto;margin:3px 0 0 3px;width:max-content}
+  /* 2) 우하단: 줌(고정 폭) 왼쪽에 소리 박스를 계산된 간격으로 배치 */
+  :root{--zb:24px}
+  #zoom{position:fixed;right:3px;bottom:3px;z-index:7;display:flex;flex-wrap:nowrap;align-items:center;gap:2px;width:max-content}
+  #zoom button{flex:0 0 var(--zb);width:var(--zb);height:var(--zb);min-width:0;padding:0;line-height:1;
+    display:flex;align-items:center;justify-content:center}
+  #audioBox{position:fixed;right:calc(3px + 2 * var(--zb) + 2px + 6px);bottom:3px;z-index:7;
+    display:flex;flex-wrap:nowrap;align-items:center;gap:3px;width:max-content;
+    height:var(--zb);padding:0 3px;box-sizing:border-box}
+  #soundBtn{flex:0 0 20px;width:20px;height:20px;padding:0;line-height:1;
+    display:flex;align-items:center;justify-content:center}
+  #volumeRange{flex:0 0 40px;width:40px;min-width:0;margin:0}
+
+  /* [patch-settings-menu-v1] */
+  #audioBox{display:none}
+  #settingsWin{display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,94%);
+    max-height:calc(100% - 12px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pan-x;z-index:9}
+  #settingsWin.open{display:block}
+  #settingsWin .sGroup{margin-top:6px;padding-top:6px;border-top:1px solid #d7e0ec}
+  #settingsWin .sGroup:first-of-type{margin-top:2px;padding-top:0;border-top:0}
+  #settingsWin .sTitle{font-size:11px;font-weight:800;color:#16324f;margin-bottom:4px}
+  #settingsWin .sNote{font-size:9.5px;color:#5a6c84;line-height:1.35;margin-top:3px}
+  #settingsAudio{display:flex;align-items:center;gap:8px}
+  #settingsWin #soundBtn{position:static;flex:0 0 32px;width:32px;height:32px;font-size:17px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
+  #settingsWin #volumeRange{display:block;flex:1 1 auto;width:auto;min-width:0;height:20px;margin:0;touch-action:pan-x}
+  .sBtn{display:block;width:100%;height:30px;margin-top:4px;padding:0 10px;border-radius:999px;
+    border:1px solid #5a82b4;background:linear-gradient(#7ea6d4,#5a82b4);color:#fff;
+    font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .sBtn.sub{background:#e8edf4;color:#33507a;border-color:#aab6c8}
+  .sBtn.danger{background:linear-gradient(#e58a78,#c44b36);border-color:#a8402d}
+  .sBtn:disabled{opacity:.45;cursor:default}
+  .slotList{margin-top:4px}
+  .slotRow{display:flex;align-items:center;gap:6px;padding:4px 6px;margin-top:3px;
+    border:1px solid #c3d0e0;border-radius:6px;background:#f4f7fb}
+  .slotRow.cur{background:#e7f6ec;border-color:#8cc79a}
+  .slotRow .sInfo{flex:1 1 auto;min-width:0;font-size:11px;line-height:1.3;color:#16324f}
+  .slotRow .sInfo b{display:block;font-size:11px}
+  .slotRow .sInfo span{display:block;font-size:9.5px;color:#5a6c84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slotRow button{flex:0 0 auto;height:24px;padding:0 10px;border-radius:999px;border:1px solid #5a82b4;
+    background:#5a82b4;color:#fff;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .slotRow button:disabled{background:#cfd8e3;border-color:#cfd8e3;color:#6b7686;cursor:default}
+  #titleScreen{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;background:radial-gradient(circle at 50% 35%,#2f4a33,#101a12 75%);color:#ffe9bb}
+  #titleScreen.open{display:flex}
+  #titleScreen h1{margin:0 0 4px;font-size:26px;letter-spacing:4px;text-shadow:0 2px 6px #000}
+  #titleScreen .tBox{width:min(300px,86%)}
+  #titleScreen .slotRow{color:#16324f}
+  @media (max-height:470px){
+    #titleScreen h1{font-size:20px;margin-bottom:0}
+    #settingsWin .sBtn{height:27px}
+  }
 </style>
 </head>
 <body>
@@ -522,6 +581,35 @@
   <button id="skillBtn" type="button"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg></span>스킬</button>
   <button id="jobBtn" type="button"><span class="mi"><svg viewBox="0 0 24 24"><path d="M6 18L14 4l2 8 3 6H6z"/><path d="M3 21h18"/><circle cx="15" cy="8" r="1"/></svg></span>전직</button>
   <button id="socialBtn" type="button"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.5 3-5 6-5s5.2 1.5 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 15.2c2.4.2 4 1.7 4.5 4.3"/></svg></span>소셜</button>
+  <button id="settingsBtn" type="button"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></span>설정</button>
+</div>
+
+<div id="settingsWin" class="panel win" role="dialog" aria-label="설정">
+  <button class="x" id="settingsClose" type="button">✕</button>
+  <h2>⚙️ 설정</h2>
+  <div class="sGroup">
+    <div class="sTitle">소리</div>
+    <div id="settingsAudio"></div>
+    <div class="sNote">스피커 아이콘: 음소거 켜기/끄기 · 슬라이더: 볼륨</div>
+  </div>
+  <div class="sGroup">
+    <div class="sTitle">캐릭터</div>
+    <button class="sBtn sub" id="openSlotsBtn" type="button">캐릭터 선택창</button>
+    <div class="slotList" id="settingsSlots" style="display:none"></div>
+    <button class="sBtn danger" id="resetCharBtn" type="button">현재 캐릭터 초기화</button>
+  </div>
+  <div class="sGroup">
+    <button class="sBtn" id="logoutBtn" type="button">로그아웃 / 타이틀로</button>
+    <div class="sNote">진행 상황을 저장한 뒤 타이틀 화면으로 이동합니다.</div>
+  </div>
+</div>
+
+<div id="titleScreen" role="dialog" aria-label="타이틀">
+  <h1 id="titleName">LUMIA</h1>
+  <div class="tBox">
+    <button class="sBtn" id="titleResume" type="button">게임으로 돌아가기</button>
+    <div class="slotList" id="titleSlots"></div>
+  </div>
 </div>
 
 <div id="bagWin" class="panel win">
@@ -1157,7 +1245,7 @@ const MAPS = {
       {x:640,y:1420,to:"meadow",tx:620,ty:700,label:"초원 마을 근교"},
     ],
     npcs:[
-      {id:"job",x:1900,y:1120},{id:"tool",x:2250,y:430},{id:"arms",x:2700,y:730},
+      {id:"job",x:1250,y:1000},{id:"tool",x:2250,y:430},{id:"arms",x:2700,y:730},
       {id:"guide",x:1980,y:1300},{id:"smith",x:700,y:1300},
     ],
     monsters:{},
@@ -8654,6 +8742,90 @@ window.__proto = { player, npc, ITEMS, SHOPS, WARP_POINTS, MAPS, AudioSys,
     aliveByType: Object.fromEntries(Object.keys(MONSTER_TYPES).map(t =>
       [t, monsters.filter(m => m.alive && m.type === t).length])) }; } };
 
+</script>
+
+<script>/* [patch-settings-menu-v1] */
+/* 슬롯 = 캐릭터 저장 1개만 취급: 설정값(볼륨/음소거/회전/채팅접기)은 슬롯과 무관하게 유지 */
+(function(){
+  var CFG={SAVE_KEYS:["ashCrownProtoSaveV1"],FLUSH_FN:"saveGame",SLOTS:3,TITLE:"LUMIA"};
+  var META="hudSlots.v1",leaving=false;
+  var $=function(i){return document.getElementById(i)};
+  var _set=Storage.prototype.setItem;
+  /* 전환/초기화 중에는 게임의 자동저장이 새 슬롯 데이터를 덮어쓰지 못하게 차단 */
+  Storage.prototype.setItem=function(k,v){
+    if(leaving&&CFG.SAVE_KEYS.indexOf(k)>-1)return;
+    return _set.apply(this,arguments);
+  };
+  function load(){try{var m=JSON.parse(localStorage.getItem(META));if(m&&Array.isArray(m.slots))return m}catch(e){}return{active:0,slots:[]}}
+  function store(m){try{_set.call(localStorage,META,JSON.stringify(m))}catch(e){}}
+  function flush(){try{if(!CFG.FLUSH_FN)return;var f=Function("return typeof "+CFG.FLUSH_FN+"==='function'?"+CFG.FLUSH_FN+":null")();if(f)f()}catch(e){}}
+  function snap(){var o={};CFG.SAVE_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o[k]=v});return o}
+  function put(o){CFG.SAVE_KEYS.forEach(function(k){if(o&&o[k]!=null)_set.call(localStorage,k,o[k]);else localStorage.removeItem(k)})}
+  function has(o){return !!o&&Object.keys(o).length>0}
+  function label(o){
+    if(!has(o))return["비어있음","새 캐릭터로 시작할 수 있습니다"];
+    var txt=Object.keys(o).map(function(k){return o[k]}).join(" ");
+    var nm=/"name"\s*:\s*"([^"]{1,12})"/.exec(txt),lv=/"(?:baseLv|baseLevel|base_lv|lv|level)"\s*:\s*(\d+)/i.exec(txt);
+    return[nm?nm[1]:"모험가",lv?"Base Lv "+lv[1]:"저장된 캐릭터"];
+  }
+  function reloadNow(){leaving=true;location.reload()}
+  function switchTo(i){
+    if(!CFG.SAVE_KEYS.length)return alert("저장 키를 찾지 못해 슬롯을 전환할 수 없습니다.");
+    var m=load();flush();
+    m.slots[m.active]={snap:snap(),ts:Date.now()};
+    var t=m.slots[i];
+    m.active=i;store(m);
+    leaving=true;put(t&&t.snap);location.reload();
+  }
+  function renderSlots(box){
+    if(!box)return;box.innerHTML="";
+    var m=load();
+    for(var i=0;i<CFG.SLOTS;i++){(function(i){
+      var cur=i===m.active,o=cur?snap():(m.slots[i]&&m.slots[i].snap),L=label(o);
+      var row=document.createElement("div");row.className="slotRow"+(cur?" cur":"");
+      row.innerHTML='<div class="sInfo"><b>슬롯 '+(i+1)+(cur?" · 현재":"")+"</b><span>"+L[0]+(has(o)?" · "+L[1]:"")+"</span></div>";
+      var b=document.createElement("button");b.type="button";
+      b.textContent=cur?"사용 중":(has(o)?"선택":"새로 시작");b.disabled=cur||!CFG.SAVE_KEYS.length;
+      b.onclick=function(){
+        var msg=has(o)?"슬롯 "+(i+1)+" 캐릭터로 전환합니다.\n현재 캐릭터는 저장됩니다.":"슬롯 "+(i+1)+"에서 새 캐릭터로 시작합니다.\n현재 캐릭터는 저장됩니다.";
+        if(confirm(msg))switchTo(i);
+      };
+      row.appendChild(b);box.appendChild(row);
+    })(i)}
+  }
+  function open(id){$(id).classList.add("open")}
+  function close(id){$(id).classList.remove("open")}
+
+  /* 하단 우측 소리 컨트롤을 설정창으로 이동 (기존 핸들러/ID 그대로 유지) */
+  var slot=$("settingsAudio");
+  ["soundBtn","volumeRange"].forEach(function(id){var el=$(id);if(el&&slot)slot.appendChild(el)});
+  var ab=$("audioBox");if(ab)ab.style.display="none";
+
+  $("settingsBtn").addEventListener("click",function(){
+    $("settingsWin").classList.contains("open")?close("settingsWin"):open("settingsWin");
+  });
+  $("settingsClose").addEventListener("click",function(){close("settingsWin")});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){close("settingsWin")}});
+
+  $("openSlotsBtn").addEventListener("click",function(){
+    var box=$("settingsSlots"),show=box.style.display==="none";
+    box.style.display=show?"block":"none";if(show)renderSlots(box);
+  });
+  $("resetCharBtn").addEventListener("click",function(){
+    if(!CFG.SAVE_KEYS.length)return alert("저장 키를 찾지 못해 초기화할 수 없습니다.");
+    if(!confirm("현재 슬롯의 캐릭터를 완전히 초기화합니다.\n되돌릴 수 없습니다. 계속할까요?"))return;
+    var m=load();m.slots[m.active]=null;store(m);
+    leaving=true;put(null);location.reload();
+  });
+  $("logoutBtn").addEventListener("click",function(){
+    flush();
+    if(CFG.SAVE_KEYS.length){var m=load();m.slots[m.active]={snap:snap(),ts:Date.now()};store(m)}
+    close("settingsWin");
+    $("titleName").textContent=CFG.TITLE;
+    renderSlots($("titleSlots"));open("titleScreen");
+  });
+  $("titleResume").addEventListener("click",function(){close("titleScreen")});
+})();
 </script>
 </body>
 </html>
