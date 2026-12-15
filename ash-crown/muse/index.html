@@ -5370,22 +5370,35 @@ function playerShieldInfo(row, col, state) {
   if (!id) return null;
   return { id, style: shieldStyleFor(id), pose: shieldPose(player.job, row, col, state) };
 }
+/* 앉기/죽은척 자세의 방패 위치. 포즈 시트는 행(0=정면,1=왼쪽,2=오른쪽,3=뒷면)마다
+   캐릭터가 다르게 누워/앉아 있어서 한 좌표로는 손에서 떠 보인다. 그래서 행별로 잡는다.
+   cx = 방패 손 쪽으로 벌리는 거리(서기 자세의 hand[0]과 같은 부호 규약), cy = 발 중심 원점
+   기준 위로 음수. 앉기는 방패 아래끝이 땅에 닿게, 죽은척은 몸 옆 땅에 눕게 잡았다.
+   [fix-shield-pose-2026-12-15] */
+const SHIELD_POSE_OFFSETS = {
+  sit: [ { cx: 15, cy: -13, angle: 12, flat: 0.9 },   // 정면: 무릎 옆, 아래끝이 땅에 닿는다
+         { cx: 22, cy: -13, angle: 6, flat: 0.45 },   // 왼쪽: 몸 뒤에 세워 두고 손을 얹는다
+         { cx: 22, cy: -13, angle: 6, flat: 0.45 },   // 오른쪽
+         { cx: 16, cy: -14, angle: 12, flat: 0.9 } ], // 뒷면: 허리 옆에 기대 세운다
+  dead: [ { cx: 20, cy: -24, angle: 55, flat: 0.95 }, // 정면: 뻗은 팔 위에 떨어진 방패
+          { cx: 12, cy: -6, angle: 90, flat: 0.35 },  // 왼쪽: 손 옆 땅에 눕는다
+          { cx: 12, cy: -6, angle: 90, flat: 0.35 },  // 오른쪽
+          { cx: 27, cy: -36, angle: 55, flat: 0.95 } ],// 뒷면
+};
+function shieldOverlayPose(kind, row) {
+  const tbl = SHIELD_POSE_OFFSETS[kind] || SHIELD_POSE_OFFSETS.sit;
+  const o = tbl[row] || tbl[0];
+  const side = -weaponPose(player.job, row, 0, "stand").dir;  // 무기 반대손 = 방패 손
+  return { cx: o.cx * side, cy: o.cy, angle: o.angle * side, flat: o.flat };
+}
 /* 앉기/죽은척/죽음 자세는 drawPoseSprite 로 그려지므로 본 캔버스에 직접 얹는다(1배 좌표). */
 function drawShieldPoseOverlay(kind, row) {
   const id = equippedShieldId();
   if (!id) return;
-  const w = weaponPose(player.job, row, 0, "stand");
-  const side = -w.dir;
-  const style = shieldStyleFor(id);
-  let cx, cy, angle, flat;
-  if (kind === "dead") {
-    cx = -18 * side; cy = -5; angle = -70 * side; flat = 0.9;   // 몸 옆에 눕는다
-  } else {
-    cx = -13 * side; cy = -22; angle = -14 * side; flat = 0.8;
-  }
+  const p = shieldOverlayPose(kind, row);
   ctx.save();
   ctx.translate(player.x, player.y);
-  drawShieldShape(ctx, cx, cy, 1, style, angle, flat);
+  drawShieldShape(ctx, p.cx, p.cy, 1, shieldStyleFor(id), p.angle, p.flat);
   ctx.restore();
 }
 /* [patch-shield-overlay-v1] 장착한 방패를 무기 반대손에 그린다(그림 파일 없이 캔버스 경로). */
