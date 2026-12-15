@@ -1970,7 +1970,7 @@ const player = {
   announcedJobChange: false, announcedSecondJob: false,
   stats: { STR: 5, AGI: 5, VIT: 5, INT: 5, DEX: 5, LUK: 5 },
   statPoints: 0, skillPoints: 1,
-  learnedSkills: { bash: 1, firstAid: 1, playDead: 1 },
+  learnedSkills: { bash: 1, firstAid: 1 },
   hotbar: ["bash", "firstAid", "sit", null, null, null, null, null, null],
   buffs: {}, casting: null, pendingBot: null,
   social: { partyMode:"equal", partyIds:[], friends:[],
@@ -2130,7 +2130,8 @@ const MAX_STAT = 99;
 /* 원작 방식: 스탯이 높을수록 올리는 비용이 구간별로 늘어난다 */
 const statCost = cur => 2 + Math.floor(Math.max(0, cur - 1) / 10);
 /* Base 레벨업 시 얻는 스탯 포인트 (레벨 구간별 차등) */
-const statPointsForLevel = newLv => 3 + Math.floor(Math.max(0, newLv - 2) / 5);
+/* [patch-stat-99cap-v1] 2-stat-99 budget: 98 grants x 3 = 294, sum floor((lv-2)/5) over lv 2..99 = 912, +1 on each of lv 66..99 = 34, total 1,240 = 2 x 620 */
+const statPointsForLevel = newLv => 3 + Math.floor(Math.max(0, newLv - 2) / 5) + (newLv > 65 ? 1 : 0);
 function totalStatPointsFor(baseLv) {
   let t = 0; for (let lv = 2; lv <= baseLv; lv++) t += statPointsForLevel(lv);
   return t;
@@ -2200,7 +2201,7 @@ function applyPendingStats() {
    kind: damage(단일) / aoe(범위) / heal / buff / steal / passive
    power/sp/cd는 레벨을 받아 값을 돌려주는 함수다. */
 const SKILLS = {
-  /* 노비스 (전직 후에도 유지) */
+  /* 노비스 (강타·응급치료는 전직 후에도 유지, 죽은척하기는 노비스 전용) */
   bash:      { job:"novice", name:"강타", icon:"⚔️", maxLv:5, kind:"damage", range:96,
     desc:"힘껏 내려쳐 큰 피해를 준다.", power:lv=>1.6+lv*0.35, sp:lv=>6+lv*2, cd:()=>3 },
   firstAid:  { job:"novice", name:"응급치료", icon:"✨", maxLv:5, kind:"heal", range:0, cast:0.5,
@@ -2210,8 +2211,8 @@ const SKILLS = {
     desc:"명중이 레벨당 +3 오른다." },
   nimble:    { job:"novice", name:"재빠른 발놀림", icon:"👟", maxLv:5, kind:"passive", req:{firstAid:2},
     desc:"회피가 레벨당 +3 오른다." },
-  playDead:  { job:"novice", name:"죽은척하기", icon:"💀", maxLv:1, kind:"toggle", range:0,
-    desc:"죽은 척 누워 선공 몬스터와 다른 유저의 타겟이 되지 않는다. 다시 사용하면 일어난다.",
+  playDead:  { job:"novice", name:"죽은척하기", icon:"💀", maxLv:1, kind:"toggle", range:0, innate:true,
+    desc:"죽은 척 누워 선공 몬스터와 다른 유저의 타겟이 되지 않는다. 다시 사용하면 일어난다. (노비스 전용 기본 스킬 · 스킬 포인트 0 · 전직하면 사라진다)",
     sp:()=>0, cd:()=>0 },
   /* 검사 */
   doubleBash:{ job:"swordman", name:"연타 베기", icon:"🗡️", maxLv:10, kind:"damage", hits:2, range:100,
@@ -2443,7 +2444,9 @@ const JOB_SUB_SKILL = { novice:"firstAid", swordman:"firstAid", mage:"firstAid",
   knight:"endure", paladin:"holyHeal", wizard:"stormGust", sage:"dispel",
   hunter:"aimedShot", bard:"musicalStrike", assassin:"grimtooth", rogue:"snatch",
   blacksmith:"adrenaline", alchemist:"acidTerror", priest:"holyLight", monk:"asuraStrike" };
-const skillLv = id => player.learnedSkills[id] || 0;
+/* [patch-playdead-novice-v1] 죽은척하기: 노비스 기본 제공(innate) 스킬. 저장/학습하지 않고 노비스일 때만 레벨 1. */
+let legacyPlayDeadPaid = false;   /* loadGame: 구버전 저장에 playDead 레벨이 있었는가 (1차 전직 환급용, 저장 안 함) */
+const skillLv = id => id === "playDead" ? (player.job === "novice" ? 1 : 0) : (player.learnedSkills[id] || 0);
 function skillEligible(id) {
   const sk = SKILLS[id]; if (!sk) return false;
   return sk.job === "novice" || jobLineage().includes(sk.job);
@@ -2460,6 +2463,7 @@ function skillReqText(id) {
 }
 function canLearnSkill(id) {
   const sk = SKILLS[id];
+  if (sk && sk.innate) return { ok:false, why:"기본 제공 스킬입니다" };
   if (!sk || !skillEligible(id)) return { ok:false, why:"배울 수 없는 직업입니다" };
   if (skillLv(id) >= sk.maxLv) return { ok:false, why:"최대 레벨입니다" };
   if (!skillReqMet(id)) return { ok:false, why:"선행 스킬이 부족합니다" };
@@ -3354,6 +3358,8 @@ function renderSkillWindow() {
   };
   const canPending = id => {
     const sk = SKILLS[id];
+    if (sk && sk.innate) return { ok:false, why:"기본 제공 스킬입니다" +
+      (player.job === "novice" ? "" : " · 노비스 전용 스킬") };
     if (!sk || !skillEligible(id)) return { ok:false, why:"배울 수 없는 직업입니다" };
     if (effLv(id) >= sk.maxLv) return { ok:false, why:"최대 레벨입니다" };
     if (!reqMetEff(id)) return { ok:false, why:"선행 스킬이 부족합니다" };
@@ -3377,14 +3383,16 @@ function renderSkillWindow() {
       "</div><div class='skillGrid'>";
     for (const [id, sk] of Object.entries(SKILLS).filter(([, v]) => v.job === jobId)) {
       const lv = skillLv(id), pend = pendingSkills[id] || 0;
-      const state = lv > 0 || pend > 0 ? "learned" : reqMetEff(id) ? "unlocked" : "locked";
+      const state = sk.innate ? (player.job === "novice" ? "learned" : "locked")
+        : lv > 0 || pend > 0 ? "learned" : reqMetEff(id) ? "unlocked" : "locked";
       html += "<button type='button' class='skillCell " + state +
         (selectedSkill === id ? " selected" : "") + "' data-skill='" + id +
         "' title='" + sk.name + " 레벨 " + lv + " / " + sk.maxLv + "'>" +
         (pend ? "<span class='pendingBadge'>+" + pend + "</span>" : "") +
         "<span class='si'>" + skillIconHtml(id) + "</span><span class='sm'>" +
         "<span class='st'>" + sk.name + "</span>" +
-        "<span class='sl'>레벨 " + lv + " / " + sk.maxLv +
+        "<span class='sl'>" + (sk.innate ? (player.job === "novice" ? "기본 습득" : "노비스 전용")
+          : "레벨 " + lv + " / " + sk.maxLv) +
         (pend ? " (+" + pend + ")" : "") + "</span></span></button>";
     }
     html += "</div></div>";
@@ -4161,6 +4169,18 @@ function changeJob(jobId) {
   if (isFirst) player.firstJob = jobId;
   player.job = jobId;
   if (isSecond) { player.jobLv = 1; player.jobExp = 0; }
+  if (isFirst) {
+    /* 죽은척하기는 노비스 전용: 전직과 함께 삭제 (무적 상태로 악용 방지) */
+    delete player.learnedSkills.playDead;
+    player.playDead = false;
+    for (let i = 0; i < player.hotbar.length; i++) if (player.hotbar[i] === "playDead") player.hotbar[i] = null;
+    if (legacyPlayDeadPaid) {
+      player.skillPoints += 1;
+      legacyPlayDeadPaid = false;
+      log("죽은척하기를 스킬 포인트로 배웠던 캐릭터라 1포인트를 반환합니다.", "sys");
+    }
+    log("죽은척하기는 노비스 전용 스킬이라 전직과 함께 사라집니다.", "sys");
+  }
   const starterId = JOB_STARTER_WEAPON[jobId];
   if (starterId && !player.equipment.some(e => e.itemId === starterId)) {
     const gift = makeEquipment(starterId);
@@ -4176,6 +4196,7 @@ function changeJob(jobId) {
   recalcStats(true);
   player.hp = player.maxHp; player.sp = player.maxSp;
   for (const k of Object.keys(skillCds)) skillCds[k] = 0;
+  if (isFirst) for (let i = 0; i < player.hotbar.length; i++) if (player.hotbar[i] === "playDead") player.hotbar[i] = null;
   renderHotbar();
   $("npcWin").classList.remove("open");
   effects.push({ x: player.x, y: player.y - 20, t: 0, kind: "levelup" });
@@ -5261,6 +5282,113 @@ function equippedWeaponFamily() {
   const def = inst && ITEMS[inst.itemId];
   return (def && def.weaponFamily) || null;
 }
+
+/* ===== 방패 외형 오버레이 =====
+   장착한 방패를 무기 반대손에 그린다. 방패 그림 시트가 없으므로
+   캔버스 경로(원형 버클러 / 아래로 뾰족한 히터 실드)로 그린다.
+   좌표는 weaponPose 와 같은 캐릭터 표시 좌표(발 중심 원점, 스프라이트 100x104). */
+const SHIELD_STYLES = {
+  buckler: { kind:"round", w:9.5, h:9.5, face:"#8a5a2b", rim:"#d8b06a", boss:"#f0dfae", edge:"#4a2f14" },
+  guardShield: { kind:"heater", w:11, h:15, face:"#5b80aa", rim:"#cfe0f2", boss:"#f2d574", edge:"#2f4a67" },
+};
+function shieldStyleFor(id) {
+  const st = SHIELD_STYLES[id];
+  if (st) return st;
+  // 방패 아이템이 늘어도 외형이 사라지지 않게 등급으로 대체 외형을 고른다
+  const grade = (ITEMS[id] && ITEMS[id].grade) || 1;
+  return grade >= 2 ? SHIELD_STYLES.guardShield : SHIELD_STYLES.buckler;
+}
+function equippedShieldId() {
+  const inst = equippedInst("shield");
+  const def = inst && ITEMS[inst.itemId];
+  return (def && def.part === "shield") ? inst.itemId : null;
+}
+/* 반대손 위치: 무기 손(weaponPose.dir)의 반대편. 무기 자체는 건드리지 않는다. */
+function shieldPose(jobId, row, col, state) {
+  const w = weaponPose(jobId, row, col, state);
+  const side = -w.dir;
+  let hand, angle, flat = 1;
+  if (state === "attack") {
+    hand = [13 * side, row === 3 ? -50 : -45]; angle = -18 * side;
+  } else if (state === "frontWalk") {
+    hand = [14 * side, -35]; angle = -10 * side;
+  } else if (row === 0 || row === 3) {
+    hand = [14 * side, -36]; angle = -10 * side;
+  } else {
+    // 측면(행 1·2)은 방패가 옆에서 보이므로 납작하게
+    hand = [11 * side, -34]; angle = -10 * side; flat = 0.55;
+  }
+  return { hand, side, flat, angle };
+}
+/* 한 개의 방패를 그린다. 좌표 단위는 넘겨받은 컨텍스트의 픽셀. */
+function drawShieldShape(t, cx, cy, k, style, angleDeg, flat) {
+  if (!style) return;
+  const w = style.w * k, h = style.h * k;
+  t.save();
+  t.translate(cx, cy);
+  t.rotate(angleDeg * Math.PI / 180);
+  t.scale(flat, 1);
+  t.beginPath();
+  if (style.kind === "round") {
+    t.ellipse(0, 0, w, h, 0, 0, Math.PI * 2);
+  } else {
+    t.moveTo(-w, -h * 0.66);
+    t.quadraticCurveTo(-w, -h, 0, -h);
+    t.quadraticCurveTo(w, -h, w, -h * 0.66);
+    t.quadraticCurveTo(w, h * 0.22, 0, h);
+    t.quadraticCurveTo(-w, h * 0.22, -w, -h * 0.66);
+  }
+  t.closePath();
+  t.fillStyle = style.face;
+  t.fill();
+  t.lineJoin = "round";
+  /* [tweak-shield-edge-2026-12-15] 어두운 테두리를 더 굵게 먼저 깔아 바깥 한 줄만 남기고,
+     그 안쪽에 밝은 테두리 띠(2.2k)를 얹는다(같은 경로에 다시 그으면 띠가 갈라져 어두워진다). */
+  t.lineWidth = 3.6 * k;
+  t.strokeStyle = style.edge || style.rim;
+  t.stroke();
+  t.lineWidth = 2.2 * k;
+  t.strokeStyle = style.rim;
+  t.stroke();
+  // 가운데 못(boss)
+  t.beginPath();
+  t.arc(0, -h * 0.3, (style.kind === "round" ? 0.32 : 0.26) * Math.min(w, h), 0, Math.PI * 2);
+  t.fillStyle = style.boss;
+  t.fill();
+  // 위쪽 하이라이트 한 줄
+  t.beginPath();
+  t.moveTo(-w * 0.5, -h * 0.52);
+  t.quadraticCurveTo(0, -h * 0.86, w * 0.5, -h * 0.52);
+  t.lineWidth = 1.1 * k;
+  t.strokeStyle = "rgba(255,255,255,.5)";
+  t.stroke();
+  t.restore();
+}
+/* 무기와 무관하게 방패만 따로 판정한다(무기 계열이 기본 그림과 같아도 방패는 보여야 하므로). */
+function playerShieldInfo(row, col, state) {
+  const id = equippedShieldId();
+  if (!id) return null;
+  return { id, style: shieldStyleFor(id), pose: shieldPose(player.job, row, col, state) };
+}
+/* 앉기/죽은척/죽음 자세는 drawPoseSprite 로 그려지므로 본 캔버스에 직접 얹는다(1배 좌표). */
+function drawShieldPoseOverlay(kind, row) {
+  const id = equippedShieldId();
+  if (!id) return;
+  const w = weaponPose(player.job, row, 0, "stand");
+  const side = -w.dir;
+  const style = shieldStyleFor(id);
+  let cx, cy, angle, flat;
+  if (kind === "dead") {
+    cx = -18 * side; cy = -5; angle = -70 * side; flat = 0.9;   // 몸 옆에 눕는다
+  } else {
+    cx = -13 * side; cy = -22; angle = -14 * side; flat = 0.8;
+  }
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  drawShieldShape(ctx, cx, cy, 1, style, angle, flat);
+  ctx.restore();
+}
+/* [patch-shield-overlay-v1] 장착한 방패를 무기 반대손에 그린다(그림 파일 없이 캔버스 경로). */
 /* 손 위치·각도·기존 무기 지우기 구간. 좌표는 캐릭터 표시 좌표
    (발 중심 원점, 스프라이트 100x104) 기준이다. */
 function weaponPose(jobId, row, col, state) {
@@ -5320,7 +5448,7 @@ function weaponAngle(family, pose) {
   return pose.dir > 0 ? 54 : 126;
 }
 let _weaponTempCanvas = null;
-function composeCharCanvas(sheet, row, col, animCols, animRows, weapon) {
+function composeCharCanvas(sheet, row, col, animCols, animRows, weapon, shield) {
   if (!_weaponTempCanvas) {
     _weaponTempCanvas = document.createElement("canvas");
     _weaponTempCanvas.width = 288; _weaponTempCanvas.height = 312;
@@ -5329,29 +5457,34 @@ function composeCharCanvas(sheet, row, col, animCols, animRows, weapon) {
   t.clearRect(0, 0, tc.width, tc.height);
   // 표시 좌표(발 중심 원점)를 임시 캔버스 2배 좌표로: x'=144+2x, y'=208+2y
   drawSheetFrame(sheet, row, col, 44, 14, 200, 208, animCols, animRows, t);
-  const pose = weapon.pose;
-  t.save();
-  t.globalCompositeOperation = "destination-out";
-  t.lineCap = "round"; t.strokeStyle = "#000";
-  for (const [x1,y1,x2,y2,w] of pose.erase) {
-    t.lineWidth = w * 2;
-    t.beginPath(); t.moveTo(144 + x1 * 2, 208 + y1 * 2);
-    t.lineTo(144 + x2 * 2, 208 + y2 * 2); t.stroke();
-  }
-  t.restore();
-  const fam = weapon.family && WEAPON_FAMILIES[weapon.family];
-  if (fam && WEAPON_FAMILY_SHEET.complete && WEAPON_FAMILY_SHEET.naturalWidth) {
-    const scale = pose.state === "attack" ? 1.06 : 0.96;
-    const S = fam.size * scale * 2;
+  if (weapon) {
+    const pose = weapon.pose;
     t.save();
-    t.translate(144 + pose.hand[0] * 2, 208 + pose.hand[1] * 2);
-    // 원본 무기 축은 우상단 대각선(약 -50도)
-    t.rotate((weaponAngle(weapon.family, pose) + 50) * Math.PI / 180);
-    t.imageSmoothingEnabled = true;
-    t.drawImage(WEAPON_FAMILY_SHEET, fam.idx * 192, 0, 192, 192,
-      -fam.anchor[0] * S, -fam.anchor[1] * S, S, S);
+    t.globalCompositeOperation = "destination-out";
+    t.lineCap = "round"; t.strokeStyle = "#000";
+    for (const [x1,y1,x2,y2,w] of pose.erase) {
+      t.lineWidth = w * 2;
+      t.beginPath(); t.moveTo(144 + x1 * 2, 208 + y1 * 2);
+      t.lineTo(144 + x2 * 2, 208 + y2 * 2); t.stroke();
+    }
     t.restore();
+    const fam = weapon.family && WEAPON_FAMILIES[weapon.family];
+    if (fam && WEAPON_FAMILY_SHEET.complete && WEAPON_FAMILY_SHEET.naturalWidth) {
+      const scale = pose.state === "attack" ? 1.06 : 0.96;
+      const S = fam.size * scale * 2;
+      t.save();
+      t.translate(144 + pose.hand[0] * 2, 208 + pose.hand[1] * 2);
+      // 원본 무기 축은 우상단 대각선(약 -50도)
+      t.rotate((weaponAngle(weapon.family, pose) + 50) * Math.PI / 180);
+      t.imageSmoothingEnabled = true;
+      t.drawImage(WEAPON_FAMILY_SHEET, fam.idx * 192, 0, 192, 192,
+        -fam.anchor[0] * S, -fam.anchor[1] * S, S, S);
+      t.restore();
+    }
   }
+  // 방패는 지우기(destination-out) 뒤 마지막에 그려 몸 위에 얹힌다
+  if (shield) drawShieldShape(t, 144 + shield.pose.hand[0] * 2, 208 + shield.pose.hand[1] * 2,
+    2, shield.style, shield.pose.angle, shield.pose.flat);
   return tc;
 }
 function playerWeaponInfo(row, col, state) {
@@ -5366,14 +5499,15 @@ function drawDollCanvas() {
   const c = cv.getContext("2d");
   c.clearRect(0, 0, cv.width, cv.height);
   const weapon = playerWeaponInfo(0, 0, "stand");
-  if (weapon) {
-    const tc = composeCharCanvas(sheet, 0, 0, 0, 4, weapon);
+  const shield = playerShieldInfo(0, 0, "stand");
+  if (weapon || shield) {
+    const tc = composeCharCanvas(sheet, 0, 0, 0, 4, weapon, shield);
     c.drawImage(tc, 24, 0, 240, 260, 0, 0, 192, 208);
   } else {
     drawSheetFrame(sheet, 0, 0, 6, 4, 180, 200, 0, 4, c);
   }
 }
-function drawCharSprite(sheet, x, y, row, col, bob, sitting, lungeX, lungeY, tilt, squash, animCols, animRows, weapon) {
+function drawCharSprite(sheet, x, y, row, col, bob, sitting, lungeX, lungeY, tilt, squash, animCols, animRows, weapon, shield) {
   const dw = 100, dh = 104; // 서기/걷기/공격 모두 동일 크기 (걷기만 122로 늘어나던 버그 수정)
   ctx.save(); ctx.translate(x, y);
   // 접지 그림자: 몬스터(dw의 30% 반경)처럼 발보다 넓고 또렷하게.
@@ -5386,8 +5520,8 @@ function drawCharSprite(sheet, x, y, row, col, bob, sitting, lungeX, lungeY, til
   if (tilt) { ctx.translate(0, -6); ctx.rotate(tilt); ctx.translate(0, 6); }
   if (squash) ctx.scale(2 - squash, squash);
   // 발 기준선(셀 150 중 약 145)이 그림자 중심(y+4)에 닿도록 3px 내림
-  if (weapon) {
-    const tc = composeCharCanvas(sheet, row, col, animCols, animRows, weapon);
+  if (weapon || shield) {
+    const tc = composeCharCanvas(sheet, row, col, animCols, animRows, weapon, shield);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(tc, -72, -104, 144, 156);
   } else {
@@ -5623,6 +5757,12 @@ function loadGame() {
       for (const k of STAT_KEYS)
         player.stats[k] = Math.min(MAX_STAT, Math.max(1, d.stats[k] | 0 || 5));
       player.statPoints = Math.max(0, d.statPoints | 0);
+      /* [patch-stat-99cap-v1] 저장 캐릭터: 레벨 기준 새 예산 - 이미 쓴 포인트 (재분배 없음, 음수 없음) */
+      {
+        const entitlement = totalStatPointsFor(player.baseLv); let spentOnStats = 0;
+        for (const k of STAT_KEYS) for (let c = 5; c < player.stats[k]; c++) spentOnStats += statCost(c);
+        player.statPoints = Math.max(0, entitlement - spentOnStats);
+      }
     } else {
       player.stats = { STR:5, AGI:5, VIT:5, INT:5, DEX:5, LUK:5 };
       player.statPoints = totalStatPointsFor(player.baseLv);
@@ -5634,13 +5774,15 @@ function loadGame() {
           Math.min(SKILLS[id].maxLv, Math.max(0, lv | 0));
       player.skillPoints = Math.max(0, d.skillPoints | 0);
     } else {
-      player.learnedSkills = { bash: 1, firstAid: 1, playDead: 1 };
+      player.learnedSkills = { bash: 1, firstAid: 1 };
       player.skillPoints = 1 + Math.max(0, player.jobLv - 1) +
         (player.job !== "novice" ? 5 : 0);
     }
     if (!skillLv("bash")) player.learnedSkills.bash = 1;
     if (!skillLv("firstAid")) player.learnedSkills.firstAid = 1;
-    if (!skillLv("playDead")) player.learnedSkills.playDead = 1;
+    /* 죽은척하기는 더 이상 저장 레벨을 쓰지 않는다: 삭제하고, 1차 전직 환급용으로 존재 여부만 기억한다. */
+    legacyPlayDeadPaid = (player.learnedSkills.playDead | 0) > 0;
+    delete player.learnedSkills.playDead;
     const mainSkill = JOB_MAIN_SKILL[player.job];
     if (player.job !== "novice" && !skillLv(mainSkill)) player.learnedSkills[mainSkill] = 1;
     if (player.firstJob) {
@@ -5656,6 +5798,7 @@ function loadGame() {
     } else {
       player.hotbar = [mainSkill, "firstAid", "sit", null, null, null, null, null, null];
     }
+    if (player.job !== "novice") player.hotbar = player.hotbar.map(id => id === "playDead" ? null : id);
     /* 소셜 마이그레이션: 구버전 저장에는 파티/친구/노점이 없다 */
     if (d.social && typeof d.social === "object") player.social = d.social;
     ensureSocialState();
@@ -5881,6 +6024,7 @@ function toggleSit() {
   else log("일어났습니다.", "sys");
 }
 function togglePlayDead() {
+  if (player.job !== "novice") { player.playDead = false; log("죽은척하기는 노비스 전용 스킬입니다. 전직하면 사용할 수 없습니다.", "warn"); return; }
   if (player.dead) { log("이미 죽은 상태입니다.", "warn"); return; }
   player.playDead = !player.playDead && !player.dead;
   if (player.playDead) {
@@ -6016,6 +6160,7 @@ function useSkillById(id) {
   const sk = SKILLS[id];
   if (!sk) return false;
   if (id === "playDead") {
+    if (player.job !== "novice") { log("죽은척하기는 노비스 전용 스킬입니다. 전직하면 사용할 수 없습니다.", "warn"); return false; }
     if (!skillLv(id)) { log("죽은척하기를 아직 배우지 않았습니다.", "warn"); return false; }
     togglePlayDead(); return true;
   }
@@ -7640,8 +7785,11 @@ function drawPlayer() {
         ? Math.max(0, Math.sin((p.walkDist || 0) / 13 * Math.PI / 2)) * 0.45
         : Math.abs(Math.sin(p.walkT / 2.1 * Math.PI)) * 1.2)
     : Math.sin(performance.now() / 480) * 0.25;
-  if (!((p.sitting || p.playDead || p.dead) &&
-        drawPoseSprite((p.playDead || p.dead) ? "dead" : "sit", p.job, p.x, p.y, p.spriteRow))) {
+  const poseKind = (p.playDead || p.dead) ? "dead" : "sit";
+  const poseDrawn = (p.sitting || p.playDead || p.dead) &&
+    drawPoseSprite(poseKind, p.job, p.x, p.y, p.spriteRow);
+  if (poseDrawn) drawShieldPoseOverlay(poseKind, p.spriteRow);
+  if (!poseDrawn) {
     const oneRow = !!(frontSheet || walk8Img);            // 1행 스트립(방향별 전용 시트)
     const frontish = !!(frontSheet || (walk8Img && p.spriteRow === 0));
     const walk8DiagFront = walkDir8 === 1 || walkDir8 === 3;
@@ -7649,7 +7797,8 @@ function drawPlayer() {
       : frontish ? "frontWalk" : p.moving ? "walk" : "stand";
     // 대각선 시트는 손 위치 규약이 없어 가장 가까운 앞/뒤 행 기준으로 무기를 얹는다
     const weapon = playerWeaponInfo(walk8Diag ? (walk8DiagFront ? 0 : 3) : frontish ? 0 : p.spriteRow, col, wState);
-    drawCharSprite(useSheet, p.x, p.y, oneRow ? 0 : p.spriteRow, col, bob, false, lungeX, lungeY, tilt, squash, animCols, oneRow ? 1 : 4, weapon);
+    const shield = playerShieldInfo(walk8Diag ? (walk8DiagFront ? 0 : 3) : frontish ? 0 : p.spriteRow, col, wState);
+    drawCharSprite(useSheet, p.x, p.y, oneRow ? 0 : p.spriteRow, col, bob, false, lungeX, lungeY, tilt, squash, animCols, oneRow ? 1 : 4, weapon, shield);
   }
   // 이름표 (기존과 동일 위치)
   ctx.font = "700 11px 'Malgun Gothic',sans-serif"; ctx.textAlign = "center";
