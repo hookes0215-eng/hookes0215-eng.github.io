@@ -849,7 +849,7 @@ let gripX=(wx-f.origin)*s*flip,gripY=(wy-baseY-f.bot)*s
 let shX=(lx-f.origin)*s*flip,shY=(ly-baseY-f.bot)*s
 function body(){g.save();g.scale(s*flip,s);blit(g,f.m,-f.origin,-f.bot);g.restore()}
 if(male&&struck)[gripX,gripY,shX,shY]=f.hands; if(struck&&gear[2]&&r>=2)shield(shX+(back?-12:13),shY+5,r)
-if(gear[0]&&cap===4){g.save();g.scale(s,s);wear(r,head,f,'b');g.restore()}
+if(gear[0]&&cap===4&&cap4Back.length){g.save();g.scale(s,s);wear(r,head,f,'b');g.restore()}
 body()
 if(gear[0]){g.save();g.scale(s,s);wear(r,head,f);g.restore()}
 if(!struck&&gear[1]&&(act==='시전'||act==='돌던지기')&&kind>=3){const an=[2.05,2.04,1.99,1.92,1.91][r]+(kind===6?-.25:0);if(kind===6){
