@@ -888,40 +888,85 @@ function drawAim(r,time,at){
  if(gear[0])wear(r,[0,-141,0,1.14],atlas[r+'a0'])
 }
 
-let mageArt=null,alternateArt=null,alternateCast=null;
-/* 2026-12-27 로컬 최소 패치: NoHat zip의 variants.webp가 1280x27(손상)이라
-   대체 성별 시트(10열x32행=1280x4608)가 없으면 기존 공용 시트(poseSheet)로 폴백 */
-function altArtReady(){return !!(alternateArt&&alternateArt.naturalHeight>=4608)}
+let alternateArt=null;
 function classArt(){
  const alt=jobClass==='archer'?male:!male&&(jobClass==='mage'||jobClass==='thief'||jobClass==='merchant');
- return alt&&altArtReady()?alternateArt:poseSheet;
+ return alt?alternateArt:poseSheet;
 }
-const mageHands=[
- [[43,98],[34,78],[34,78],[43,99],[95,81]],
- [[48,98],[34,76],[30,75],[47,99],[100,78]],
- [[54,98],[44,76],[34,75],[56,101],[104,78]],
- [[51,97],[38,76],[33,74],[51,100],[102,73]],
- [[45,96],[33,78],[32,74],[42,99],[99,77]]
-];
+// Grip centers in the 160 x 176 source cells, then shaft tilt in degrees.
+const wizGrips=[
+[
+[[66,103,-25],[64,107,-21],[45,114,-14],[51,117,-18],[51,117,-20],[60,89,-28],[51,104,-19],[50,106,-16]],
+[[74,102,-33],[66,105,-27],[46,106,-12],[52,117,-19],[57,113,-20],[64,80,-36],[58,102,-23],[45,107,-14]],
+[[79,106,-40],[83,109,-37],[43,102,-12],[61,117,-24],[75,113,-32],[69,80,-42],[69,105,-31],[55,113,-21]],
+[[100,103,29],[98,106,32],[46,100,55],[76,114,44],[105,113,24],[113,78,16],[88,106,38],[78,112,33]],
+[[106,107,17],[108,109,16],[103,107,18],[108,109,16],[109,110,20],[116,76,18],[104,99,28],[117,118,22]]
+],[
+[[66,102,-24],[66,102,-22],[46,113,-14],[49,114,-16],[50,111,-17],[51,82,-28],[45,104,-16],[43,109,-12]],
+[[75,101,-34],[74,100,-32],[44,102,-11],[57,115,-19],[55,108,-18],[59,77,-37],[44,100,-15],[43,109,-13]],
+[[84,104,-43],[89,102,-41],[43,101,-12],[63,116,-22],[78,110,-31],[74,72,-42],[51,105,-20],[56,113,-21]],
+[[101,101,29],[106,102,27],[44,99,54],[71,113,43],[103,110,25],[113,75,18],[87,109,36],[96,118,31]],
+[[110,101,18],[108,101,18],[109,101,18],[110,102,18],[111,104,20],[117,69,18],[104,99,28],[116,110,22]]
+]]
 function magicPalm(){
- const [x,y]=mageHands[Math.min(d,8-d)][4];
- return{x:X+(x-64)*.61*4/3*(d>4?-1:1),y:Y+(y-140)*.61*4/3}
+ const [u,v]=(male?[[74,48],[80,52],[81,52],[81,46],[77,42]]:[[72,48],[77,48],[80,48],[81,43],[77,42]])[Math.min(d,8-d)]
+ return {x:X+(u-50+5*Math.abs(sin(d*pi/4)))*(d>4?-1:1),y:Y+v-104}
 }
-function drawWizard(r){
- const pc=pendingCast,bolt=pc&&skillAsset(pc.id).projectileFx?.startsWith('bolt:');
- const release=Math.max(.06,pc?pc.at*(bolt?.59:1):castHitTime());
- const j=elapsed<release*.32?0:elapsed<release?1:elapsed<release+.195?2:3;
- const [x,y]=mageHands[r][j];
- g.save();g.scale(4/3,4/3);g.translate(-64,-140);
- const body=()=>g.drawImage(male||!altArtReady()?mageArt:alternateCast,128*j,144*r,128,144,0,0,128,144);
- body();
- if(gear[1]&&kind===6){
- const tilt=[-.25,-.46,-.17,-.29][j];
- fieldWeapon(g,6,x,y,tilt,.58,blade,true);
- g.save();g.beginPath();g.arc(x,y,6.8,0,2*pi);g.clip();body();g.restore()
+
+let wizSheets
+function mageFrame(){
+ const u=elapsed,toss=act==='돌던지기',bolt=pendingCast&&skillAsset(pendingCast.id).projectileFx?.startsWith('bolt:')
+ switch(act){
+ case '죽음':return u<.22?10:u<.42?9:11
+ case '부활':return u<.26?11:u<.6?9:4
+ case '앉기':return u<.075?4:u<.2?9:8
+ case '일어나기':return u<.08?8:u<.25?9:4
+ case '줍기':return u<.095||u>.65?4:9
+ case '피격':return u<.23?10:4
+ case '돌던지기':case '시전':{
+ const at=Math.max(.05,toss?.27:pendingCast?pendingCast.at*(bolt?.59:1):castHitTime())
+ return u<.16*at?4:u<at-.035?5:u<at+.13?6:u<at+.30?7:4
+ }}
+ if(a<duration()){const hit=HIT_AT[kind]||.34;return a<hit*.83?5:a<hit+.09?6:a<hit+.24?7:4}
+ return walk?Math.floor(walk*6.85)%4:4
+}
+function fullMage(){
+ const r=Math.min(d,8-d),j=mageFrame(),sheet=wizSheets[male?0:1],flip=d>4?-1:1;
+ const [ax,ay,degrees]=wizGrips[male?0:1][r][j]||[50,70],x=ax*.625-50,y=ay*.625-104;
+ const aim=sin(r*pi/4),lean=[0,0,0,0,0,-2,5,3,0,3,-4,0][j];
+ const rise=j===4?.7*sin(t*3):0;
+ g.save();g.translate(X,Y);ellipse(0,0,j===11?40:26,7,'#35202a50');g.scale(flip*1.085,1.085);
+ g.translate(aim*lean,rise);
+ const sprite=()=>g.drawImage(sheet,j*160,r*176,160,176,-50,-104,100,110);
+ const armed=gear[1]&&j<8,staff=armed&&kind===6,hidden=r===4&&j===6;
+ const tilt=(degrees||0)*pi/180;
+ function weapon(){
+  if(staff)fieldWeapon(g,6,x,y,tilt,.64,blade,true);
+  else if(armed&&kind<=2)stamp(kind,blade,x,y,j===5?-.6:j===6?1.5:2.16,.76,.76)
  }
- g.restore();
- if(gear[0])wear(r,[0,j===2?-138:-143,0,1.14],atlas[r+'a0'])
+ // Route the upper shaft behind the shoulder when facing away.
+ const rear=staff&&(hidden||r===3&&j===6);
+ if(rear)weapon();
+ sprite();
+ if(gear[0]&&j!==11)wear(r,[0,[-78,-81,-78,-81,-80,-77,-73,-75,-53,-59,-73][j],0,.74],atlas[r+'a0']);
+ if(armed&&!hidden){
+  if(rear){
+   g.save();g.beginPath();g.rect(x-24,y-6,48,34);g.clip();weapon();g.restore()
+  }else weapon();
+  if(staff){
+   g.save();g.translate(x,y);g.rotate(tilt);
+   if(r>=3)g.scale(-1,1);
+   // Closed fingers overlap the wood, thumb crosses the near edge.
+   g.lineCap='round';g.lineJoin='round';
+   g.fillStyle='#e8a977';g.strokeStyle='#402332';g.lineWidth=1.05;
+   const fist=new Path2D('M-4.7 -1 Q-4.4 -4.8 -1 -4.5 L2.4 -4 Q4.8 -3 4 -1 Q5 0 4 1.4 Q4.4 3.7 1.4 4 L-1 4.1 Q-5 3.8 -4.7 -1Z');
+   g.fill(fist);g.stroke(fist);
+   g.fillStyle='#ffdbad';g.fill(new Path2D('M-4 -1 Q-3 -4 0 -4 L2 -3.5 Q4 -2.7 3.6 0 Q2 3 -2 2Z'));
+   g.strokeStyle='#b16b50';g.lineWidth=.65;g.stroke(new Path2D('M3.8 -.9 L1 -.9 M3.7 1 L1.2 1 M-3.6 -2 Q-1.2 -4 .2 -1.6 L-1.1 .3'));
+   g.restore()
+  }else{g.save();g.beginPath();g.arc(x,y,4.2,0,2*pi);g.clip();sprite();g.restore()}
+ }
+ g.restore()
 }
 
 const poseUnit=1;
@@ -949,12 +994,11 @@ function drawJob(){
  else if(dead)f=fall>.12?8:9;
  else if(act==='피격')f=5;
  else if(cast){const end=act==='시전'?1.23:.68;f=elapsed<.09?0:elapsed<end*.69?7:elapsed<end-.08?6:0}
- else if(atk)f=a<hit*.72?5:a<hit+.36*(duration()-hit)?6:0;
+ else if(atk)f=a<hit*(kind===2?.89:kind===1?.75:.82)?5:a<hit+.36*(duration()-hit)?6:0;
  else if(walk)f=1+Math.floor(walk*6.85)%4;
  const stride=[0,1,0,-1,0][f]||0;
  g.save();g.translate(X,Y);ellipse(0,0,31,8,'#35202a50');g.scale(d>4?-.61:.61,.61);
  if(fall){g.translate(-62*fall,-29*fall);g.rotate(fall*1.5)}
- if(row===0&&act==='시전'&&mageArt){drawWizard(r);g.restore();return}
  if(row===1&&gear[1]&&kind===5&&(atk||(cast&&pendingCast&&skillAsset(pendingCast.id).projectileFx==='arrow'))){
  const at=atk?HIT_AT[5]:pendingCast.at*.64,clock=atk?a:elapsed;
  if(clock<at+.17){drawAim(r,clock,at);g.restore();return}
@@ -982,16 +1026,21 @@ function drawJob(){
  if(!showGear||!gear[1])return;
  const winding=k===5,impact=k===6;
  if(kind===5){
- const ang=.26+.22*c;
+ // fieldWeapon draws a horizontal bow. Match the aim sprite's vertical curve.
+ const ang=pi/2+.36*c+.19+.055*stride;
  fieldWeapon(g,5,hx,hy,ang,.76,blade,true);
 
  }else if(kind===6){
- const angle=holy?(r===0||r===1?-.42:.67):impact?1.23+.5*c:winding?-.62:r===0?-.26:r===4?.32:r===1?-.57:r===2?1.28:1.15;
+ const angle=holy?(r===0||r===1?-.42:.67):impact?1.23+.5*c:winding?-.62:[-.31,-.43,.48,.52,.32][r]+.055*stride;
  fieldWeapon(g,6,hx,hy,angle,.75,blade,true)
  }else if(kind>=3)fieldWeapon(g,kind,hx,hy,impact?1.6:winding?-.65:2.13,.72,blade);
  else{
- const angle=holy&&f===7?(r<2?-.66:.88):phase>=0?(phase===0?1.57+.56*c:r===0?-2.51:2.74):impact?1.57+.49*c:winding?-.9:
- r===0?-2.22:r===4?2.21:2.02+.085*stride;
+ // Use the hand in the contact frame as pivot, even at high ASPD.
+ const recovery=impact&&atk?easePose((a-hit)/Math.max(.01,(duration()-hit)*.36)):0;
+ const profile=kind===1?[1.53,.37,-.65,1.89,.08]:kind===2?[1.66,.53,-.47,2.26,.31]:[1.57,.49,-.90,2.02,.23];
+ const [sweep,depth,lift,rest,follow]=profile;
+ const angle=holy&&f===7?(r<2?-.66:.88):phase>=0?(phase===0?1.57+.56*c:r===0?-2.51:2.74):impact?sweep+depth*c+follow*recovery:winding?lift:
+ r===0?-rest:r===4?rest:rest+.07*stride;
  stamp(kind,blade,hx,hy,angle,.84,.84)
  }
  if(near)fingers(hx,hy)
@@ -1027,6 +1076,7 @@ const pairedHands=[
 ];
 
 function hero(){
+ if(jobClass==="mage"&&wizSheets)return fullMage();
  if(!strideRate[jobClass])return bodyPose();
  const w=walk,phase=w*strideRate[jobClass],side=sin(d*pi/4),depth=cos(d*pi/4);
  let pitch=0,drop=0,lean=0;
@@ -3598,8 +3648,7 @@ function renderStatWin(body){
  if(okb)okb.onclick=()=>statPendingConfirm();
 }
 let sheets;function blit(q,m,x,y,s=1){if(m.reverse){q.save();q.translate(x+m.width*s,y);q.scale(-1,1);blit(q,{...m,reverse:false},0,0,s);q.restore();return}let [p,u,v,w,h]=m.pos;q.drawImage(sheets[p],u,v,w,h,x+m.l*s,y+m.u*s,w*s,h*s)}
-async function boot(){let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();mageArt=new Image();mageArt.src="assets/characters/mage-cast.webp";await mageArt.decode();
-[alternateArt,alternateCast]=await Promise.all(['variants','wizard-f'].map(async name=>{
- const im=new Image();im.src='assets/characters/'+name+'.webp';await im.decode();return im;
+async function boot(){let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
+const im=new Image();im.src='assets/characters/'+name+'.webp';await im.decode();return im
 }));const skillSrc={...SKILL_ICON_SRC,...SKILL_FX_SRC};await Promise.all(Object.keys(skillSrc).map(async k=>{try{let pic=new Image();pic.src=skillSrc[k];await pic.decode();skillImgs[k]=pic}catch(e){console.warn("스킬 에셋 로드 실패",skillSrc[k])}}));variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();$('busy').remove();loop(0)}
 refreshSize();boot().catch(e=>{const b=$('busy');if(b)b.textContent='로드 실패 '+e.message;console.error(e)})
