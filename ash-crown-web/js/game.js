@@ -846,46 +846,117 @@ function paintedCart(w){
  g.restore()
 }
 let poseSheet=null;
-const aimHands=[
-[[89,98,56,98],[80,87,66,87],[95,85,52,76],[99,83,43,70]],
-[[89,98,66,98],[89,85,75,85],[102,83,53,77],[104,82,43,71]],
-[[88,96,79,96],[97,84,88,84],[106,82,56,77],[107,82,46,71]],
-[[91,89,79,88],[98,78,83,78],[103,77,71,75],[103,76,57,70]],
-[[92,93,47,93],[92,84,51,84],[99,79,60,80],[99,79,56,78]]
+// [bow hand x,y, string hand x,y] in normalized sprite coordinates
+const archHands=[[[[45,69],[35,71],[45,69],[35,71],[36,75],[41,62,60,62],[43,59,67,54],[43,58]],[[52,68],[37,71],[30,68],[52,67],[69,74],[69,59,45,59],[80,52,29,48],[81,51]],[[64,66],[49,71],[33,65],[59,67],[51,73],[69,54,52,58],[78,52,35,51],[79,52]],[[68,63],[62,73],[36,68],[65,69],[66,72],[68,55,65,60],[76,52,38,51],[78,51]],[[67,62],[65,63],[67,62],[65,63],[34,75],[37,53,66,53],[31,52,64,55],[31,52]]],[[[45,67],[34,75],[45,67],[34,75],[35,74],[41,59,60,59],[43,57,68,53],[43,56]],[[54,66],[41,71],[30,68],[54,65],[69,71],[68,55,48,57],[81,46,32,45],[83,46]],[[65,65],[55,70],[31,65],[64,65],[51,72],[68,50,54,56],[79,46,31,46],[82,46]],[[70,64],[66,72],[35,68],[69,68],[66,70],[66,53,62,57],[77,46,35,46],[80,46]],[[69,65],[66,65],[69,65],[66,65],[36,73],[35,52,64,52],[30,51,63,52],[30,51]]]];
+
+let archerSheets;
+const bowStyles=[
+ ['#703a21','#c87832','#ffe393','#ab4434'],
+ ['#2c4157','#809bb3','#e3f7ff','#386ea6'],
+ ['#165243','#35936a','#dbf493','#bb7836']
 ];
-function bowOrigin(){
- if(jobClass!=='archer'||kind!==5||!gear[1])return{x:X,y:Y-58};
- const [x,y]=aimHands[Math.min(d,8-d)][3];
- return{x:X+(x-64)*.81333*(d>4?-1:1),y:Y+(y-140)*.81333}
+// Common arrow geometry. Positions in world space refer to the point, not shaft centre.
+function arrowInk(x,y,theta,len){
+ g.save();g.translate(x,y);g.rotate(theta);g.scale(len/64,1);g.lineCap='round';
+ function line(x1,y1,x2,y2,w,col){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineWidth=w;g.strokeStyle=col;g.stroke()}
+ line(-63,0,-5,0,2.8,'#412734');line(-63,0,-5,0,1.15,'#ffda99');
+ for(const sign of [-1,1])line(-62,sign*2.3,-54,0,2,'#ae422e');
+ shape('M0 0L-9 -3.4L-7 0L-9 3.4Z','#f0f7fc','#3d3240',1);g.restore()
 }
-function drawAim(r,time,at){
- const p=time/Math.max(.001,at),j=p<.27?0:p<.56?1:p<1?2:3,n=r*4+j;
- const [x,y,u,v]=aimHands[r][j],dx=sin(r*pi/4),dy=cos(r*pi/4);
- const sprite=()=>g.drawImage(classArt(),n%10*128*poseUnit,(25+Math.floor(n/10))*144*poseUnit,128*poseUnit,144*poseUnit,0,0,128,144);
- g.save();g.scale(4/3,4/3);g.translate(-64,-140);
- const behind=r>=3;
- if(!behind)sprite();
- const wood=['#9e5624','#60768e','#248367'][blade%3];
- g.save();g.translate(x,y);
- const tilt=.52*dy+(j===0?.53:0);
- g.rotate(tilt);
- const tip=-(6+dx*12);
- function bowline(col,w){g.beginPath();g.moveTo(tip,-44);g.bezierCurveTo(tip+10,-34,7,-25,0,0);g.bezierCurveTo(7,25,tip+10,34,tip,44);g.lineWidth=w;g.strokeStyle=col;g.stroke()}
- bowline('#41232a',5);bowline(wood,3);bowline('#efc679',1);
- const tx=j===3?tip+(time-at<.032?3:0):(u-x)*cos(tilt)+(v-y)*sin(tilt),ty=j===3?0:(v-y)*cos(tilt)-(u-x)*sin(tilt);
- g.beginPath();g.moveTo(tip,-44);g.lineTo(tx,ty);g.lineTo(tip,44);g.strokeStyle='#fff1ce';g.lineWidth=1.2;g.stroke();
- for(const yy of [-44,44]){circle(tip,yy,2.4,'#503222');circle(tip,yy,1.5,'#ffe288')}
- g.restore();
- if(j<3&&r!==0&&r!==4){
- g.save();g.translate(u,v);g.rotate(Math.atan2(y-v,x-u));const len=Math.hypot(x-u,y-v)+15;
- g.fillStyle='#4f2819';g.fillRect(-5,-1.4,len+3,2.8);g.fillStyle='#ffda93';g.fillRect(-4,-1,len,1);
- g.translate(len,0);shape('M6 0L-4 -3L-2 0L-4 3Z','#c2dfef','#282337',1);g.restore()
+function releaseLine(e){
+ const r=Math.min(d,8-d),flip=d>4?-1:1;
+ const [gx,gy,u,v]=archHands[male?0:1][r][6];
+ const x=X+(gx-50)*1.085*flip,y=Y+(gy-104)*1.085;
+ const theta=e?Math.atan2(e.y-46-y,e.x-x):Math.atan2(cos(d*pi/4)*.82,sin(d*pi/4));
+ const reach=Math.hypot(gx-u,gy-v),len=(reach+15)*1.085;
+ const offset=len-Math.min(reach,[7,17,35,17,7][r])*1.085;
+ const lead=e?Math.min(offset,Math.hypot(e.y-46-y,e.x-x)*.65):offset;
+ return {x:x+lead*cos(theta),y:y+lead*sin(theta),theta,len,lead}
+}
+function arrowFlight(s){
+ const p=clamp(s.t/s.dur,0,1);
+ const tx=s.target?.hp>0?s.target.x:s.tx,ty=s.target?.hp>0?s.target.y-46:s.ty;
+ const dx=tx-s.x,dy=ty-s.y,angle=Math.atan2(dy,dx);
+ arrowInk(s.x+dx*p,s.y+dy*p,angle,s.len||48)
+}
+
+function bowOrigin(){
+ if(jobClass!=='archer'||kind!==5||!gear[1]||!archerSheets)return{x:X,y:Y-58};
+ const [x,y]=archHands[male?0:1][Math.min(d,8-d)][7];
+ return{x:X+(x-50)*1.085*(d>4?-1:1),y:Y+(y-104)*1.085}
+}
+function archerPose(){
+ const shot=act==='시전'||act==='돌던지기',skill=shot&&pendingCast&&skillAsset(pendingCast.id).projectileFx==='arrow';
+ if((!act&&a<duration())||skill){
+  const at=skill?pendingCast.at*.64:HIT_AT[5],time=skill?elapsed:a;
+  const j=time<at*.36?5:time<at?6:time<at+.14?7:time<at+.23?5:4;
+  return [j,at,time]
  }
- if(j<3&&(r===0||r===4)){g.save();g.translate(x,y);g.scale(1,dy);shape("M0 18L-4 10L-1 11L-1 -8L1 -8L1 11L4 10Z","#ebecff","#472e24",1);g.restore()}
- if(behind)sprite();
- else for(const [a,b] of [[x,y],[u,v]]){g.save();g.beginPath();g.arc(a,b,5.6,0,pi*2);g.clip();sprite();g.restore()}
- g.restore();
- if(gear[0])wear(r,[0,-141,0,1.14],atlas[r+'a0'])
+ switch(act){
+  case '죽음':return [elapsed<.19?10:elapsed<.38?9:11]
+  case '부활':return [elapsed<.27?11:elapsed<.55?9:4]
+  case '앉기':return [elapsed<.09?4:elapsed<.21?9:8]
+  case '일어나기':return [elapsed<.08?8:elapsed<.27?9:4]
+  case '피격':return [elapsed<.22?10:4]
+  case '줍기':return [elapsed<.10||elapsed>.65?4:9]
+ }
+ if(shot)return [elapsed<.12?4:elapsed<.45?5:elapsed<.61?7:4]
+ return [walk?Math.floor(walk*7.05)%4:4]
+}
+function rangerBow(r,j,hand,at,time){
+ const [x,y,u,v]=hand,side=sin(r*pi/4),depth=cos(r*pi/4);
+ const [dark,wood,trim,wrap]=bowStyles[blade%3]||bowStyles[0];
+ const nocked=at!=null&&time<at,aim=j===6||j===7,draw=j===6?1:j===5?.22:0;
+ const vibration=j===7&&at!=null?Math.exp(-23*(time-at))*sin((time-at)*124)*2.4:0;
+ const angle=(aim?[1.44,.32,0,-.32,-1.44][r]:j===5?[1.26,.84,.78,-.33,-1.26][r]:[1.54,1.61,1.62,1.47,1.39][r]+.06*([1,0,-1,0,0][j]||0));
+ const length=34-3.4*draw,tip=-(8+8*side+4*draw);
+ const lineOfFire=nocked?releaseLine(pendingCast?.target||impact||enemy):null;
+ const alignment=nocked?easePose((time/at-.70)/.29):0;
+ const ax=nocked?cos(lineOfFire.theta)*(d>4?-1:1):0,ay=nocked?sin(lineOfFire.theta):0;
+ const lengthPx=nocked?lineOfFire.len/1.085:0;
+ const pull=nocked?lengthPx-lineOfFire.lead/1.085:0;
+ const nx=nocked?(u-x)*(1-alignment)-ax*pull*alignment:0;
+ const ny=nocked?(v-y)*(1-alignment)-ay*pull*alignment:0;
+ const tx=nocked?nx*cos(angle)+ny*sin(angle):tip+vibration,ty=nocked?ny*cos(angle)-nx*sin(angle):0;
+ g.save();g.translate(x,y);g.rotate(angle);g.lineCap='round';g.lineJoin='round';
+ function line(points,w,color){g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);g.stroke()}
+ const cord=[tip,-length,tx,ty,tip,length];
+ line(cord,1.45,'#482e2baa');line(cord,.72,'#fff6d5');
+ for(const sign of [-1,1]){
+  g.save();g.scale(1,sign);
+  for(const [w,col] of [[5,'#321e23'],[3.4,wood],[1.15,trim]]){
+   g.beginPath();g.moveTo(0,0);g.bezierCurveTo(3,13,tip+12,length-8,tip,length);
+   g.quadraticCurveTo(tip-2,length+2,tip+1,length+5);g.lineWidth=w;g.strokeStyle=col;g.stroke()
+  }
+  line([tip-.2,length,tip+1,length+4.5],2.8,trim);
+  line([0,4,0,8],5,dark);line([-2,7,2,7],1.6,trim);
+  g.restore()
+ }
+ line([0,-5,0,5],4,wrap);g.restore();
+ if(nocked){
+  const theta=Math.atan2(-ny,-nx);
+  arrowInk(x+nx+lengthPx*cos(theta),y+ny+lengthPx*sin(theta),theta,lengthPx)
+ }
+}
+function fullArcher(){
+ const r=Math.min(d,8-d),[j,at,time]=archerPose(),sex=male?0:1;
+ const grip=archHands[sex][r][j],sheet=archerSheets[sex];
+ const armed=gear[1]&&kind===5&&j<8,back=r>2;
+ g.save();g.translate(X,Y);ellipse(0,0,j===11?39:26,7,'#35202a50');
+ g.scale(d>4?-1.085:1.085,1.085);g.translate(-50,-104+(j===4?.65*sin(t*3):0));
+ const body=()=>g.drawImage(sheet,160*j,176*r,160,176,0,0,100,110);
+ const bow=()=>rangerBow(r,j,grip,at,time);
+ if(back&&armed)bow();
+ body();
+ if(armed&&back&&j<5){g.save();g.beginPath();g.rect(grip[0]-34,grip[1]-10,68,48);g.clip();bow();g.restore();g.save();g.beginPath();g.arc(grip[0],grip[1],4,0,7);g.clip();body();g.restore()}
+ if(armed&&!back){
+  bow();
+  for(const i of at!=null&&time<at?[0,2]:[0]){
+   g.save();g.beginPath();g.ellipse(grip[i],grip[i+1],4.1,3.9,0,0,2*pi);g.clip();body();g.restore()
+  }
+ }
+ if(gear[0]&&j!==11)wear(r,[50,[26,23,26,23,24,26,28,27,51,45,31][j],0,.75],atlas[r+'a0']);
+ g.restore()
 }
 
 let alternateArt=null;
@@ -999,10 +1070,6 @@ function drawJob(){
  const stride=[0,1,0,-1,0][f]||0;
  g.save();g.translate(X,Y);ellipse(0,0,31,8,'#35202a50');g.scale(d>4?-.61:.61,.61);
  if(fall){g.translate(-62*fall,-29*fall);g.rotate(fall*1.5)}
- if(row===1&&gear[1]&&kind===5&&(atk||(cast&&pendingCast&&skillAsset(pendingCast.id).projectileFx==='arrow'))){
- const at=atk?HIT_AT[5]:pendingCast.at*.64,clock=atk?a:elapsed;
- if(clock<at+.17){drawAim(r,clock,at);g.restore();return}
- }
  const holy=row===4&&act==='시전';
  if(holy){
  const at=pendingCast?.at??castHitTime();
@@ -1076,6 +1143,7 @@ const pairedHands=[
 ];
 
 function hero(){
+ if(jobClass==="archer"&&archerSheets)return fullArcher();
  if(jobClass==="mage"&&wizSheets)return fullMage();
  if(!strideRate[jobClass])return bodyPose();
  const w=walk,phase=w*strideRate[jobClass],side=sin(d*pi/4),depth=cos(d*pi/4);
@@ -1914,7 +1982,7 @@ function useActiveSkill(s,lv){
   const at=md>0?Math.min(skCastOf(s,lv),md*(SA.hitTiming||.6)):skCastOf(s,lv);
   pendingCast={id,lv,at,target:e,done:false};
   if(SA.castFx)pushSkillFx(id,'castFx',X,Y-40);
-  if(e&&SA.projectileFx){const pr=pushSkillFx(id,'projectileFx',X,Y-58,e.x,e.y-46);if(pr){pr.dur=Math.max(.12,at);if(jobClass==='archer'&&gear[1]&&kind===5&&pr.style==='arrow'){Object.assign(pr,bowOrigin());pr.t=-at*.64;pr.dur-=at*.64}else if(jobClass==='mage'&&s.motion==='시전'&&pr.style.startsWith('bolt:')){Object.assign(pr,magicPalm());pr.t=-at*.59;pr.dur-=at*.59;pr.owner=pendingCast}}}
+  if(e&&SA.projectileFx){const pr=pushSkillFx(id,'projectileFx',X,Y-58,e.x,e.y-46);if(pr){pr.dur=Math.max(.12,at);if(jobClass==='archer'&&gear[1]&&kind===5&&pr.style==='arrow'){Object.assign(pr,releaseLine(e));pr.owner=pendingCast;pr.target=e;pr.t=-at*.64;pr.dur-=at*.64}else if(jobClass==='mage'&&s.motion==='시전'&&pr.style.startsWith('bolt:')){Object.assign(pr,magicPalm());pr.t=-at*.59;pr.dur-=at*.59;pr.owner=pendingCast}}}
   logMsg(s.name+'  ·  시전'+(gc?'  (골드 −'+gc+')':''),'#bcd6ff',1);
   return
  }
@@ -2211,7 +2279,8 @@ function wagonDraw(){
 function step(dt){
 if(uiOpen())return
 t+=dt;cd=Math.max(0,cd-dt);healCd=Math.max(0,healCd-dt);stoneCd=Math.max(0,stoneCd-dt);potCd=Math.max(0,potCd-dt);if(castT>0)castT=Math.max(0,castT-dt);const cycleActive=((!act&&!casting&&enemy&&a<duration())||(act==='시전'&&castKind==='basic'&&a<duration()));const atkBoost=cycleActive?attackRate():1;a+=dt*atkBoost;const carry=cycleActive?Math.max(0,a-duration()):0;elapsed+=dt;if(act==="시전"&&castKind==="basic")elapsed=a*times[act].at(-1)/duration();if(!dead&&!feign)mana=Math.min(mpMax(),mana+(7+Math.max(0,passiveBonus().mregen||0))*dt*weightRegenFactor())
-fx=fx.filter(f=>(f.life-=dt)>0);skillFx=skillFx.filter(f=>(f.age+=dt)<f.dur);skillShots=skillShots.filter(s=>(!s.owner||s.owner===pendingCast)&&(s.t+=dt)<s.dur)
+fx=fx.filter(f=>(f.life-=dt)>0);skillFx=skillFx.filter(f=>(f.age+=dt)<f.dur);for(const shot of skillShots)if(shot.style==='arrow'&&shot.t<0&&shot.owner===pendingCast&&shot.target)Object.assign(shot,releaseLine(shot.target));
+skillShots=skillShots.filter(s=>(!s.owner||s.owner===pendingCast)&&(s.t+=dt)<s.dur)
 if(dead){auto=false;return}
 for(const s of arrows){s.t+=dt;if(s.t>=s.dur){if(s.target&&s.target.hp>0){if(s.hit){hitMonster(s.target,s.raw,'phys',s.crit);skillFxPush('fxImpact',s.target.x,s.target.y-46,.72,.55)}else{effect(s.target.x,s.target.y-62,'MISS','#cfd8e6');logMsg('화살  ·  '+s.target.name+'에게 빗나감','#cfd8e6',1)}}}}
 arrows=arrows.filter(s=>s.t<s.dur)
@@ -2230,7 +2299,7 @@ let e=impact;impact=null;if(clear(X,Y,e.x,e.y)&&dist(e)<(act?380:gear[1]?basicRa
   else hitMonster(e,magicDamage(),'magic');
  }else{
   const crit=Math.random()*100<derived().CRI.total,ht=attackHitType(),landed=rollHit(playerHitChance(e));
-  if(ht==='projectile'){arrows.push({...bowOrigin(),tx:e.x,ty:e.y-46,t:0,dur:Math.max(.1,Math.min(.3,Math.hypot(e.x-X,(e.y-Y)*1.28)/1500)),target:e,raw:basicDamage(crit),crit,hit:landed})}
+  if(ht==='projectile'){arrows.push({...releaseLine(e),tx:e.x,ty:e.y-46,t:0,dur:Math.max(.1,Math.min(.3,Math.hypot(e.x-X,(e.y-Y)*1.28)/1500)),target:e,raw:basicDamage(crit),crit,hit:landed})}
   else if(landed)hitMonster(e,basicDamage(crit),'phys',crit);
   else{effect(e.x,e.y-62,'MISS','#cfd8e6');logMsg('공격  ·  '+e.name+'에게 빗나감','#cfd8e6',1)}
   const db=passiveBonus().dbl;if(landed&&db>0&&e.hp>0&&Math.random()*100<db)hitMonster(e,Math.round(basicDamage(false)*.7),'phys');
@@ -2384,11 +2453,10 @@ function drawSkillFx(){
   g.fillStyle='#c9c9d2';g.beginPath();g.arc(-3,-4,3,0,7);g.fill();g.restore();
  }
  for(const s of skillShots){if(s.t<0)continue;const p=Math.max(0,Math.min(1,s.t/Math.max(.05,s.dur)));const x=s.x+(s.tx-s.x)*p,y=s.y+(s.ty-s.y)*p;const dx=s.tx-s.x,dy=s.ty-s.y,a=Math.atan2(dy,dx);
-  if(s.style==='arrow'){g.save();g.translate(x,y);g.rotate(a);g.lineCap='round';g.strokeStyle='#5a3a1a';g.lineWidth=2.6;g.beginPath();g.moveTo(-20,0);g.lineTo(16,0);g.stroke();g.fillStyle='#d7e6f5';g.beginPath();g.moveTo(24,0);g.lineTo(14,-4.5);g.lineTo(14,4.5);g.closePath();g.fill();g.strokeStyle='#d94b3d';g.lineWidth=2;g.beginPath();g.moveTo(-20,0);g.lineTo(-13,-5);g.moveTo(-20,0);g.lineTo(-13,5);g.stroke();g.restore()}
+  if(s.style==='arrow'){arrowFlight(s)}
   else{const col={'bolt:fire':'#ff9a3c','bolt:ice':'#8fdcff','bolt:thunder':'#ffe46a','bolt:holy':'#fff3b0','bolt:arcane':'#c9a4ff','bolt:soul':'#d8b4ff','bolt:earth':'#c9a16b'}[s.style]||'#9fd4ff';g.save();g.translate(x,y);g.shadowColor=col;g.shadowBlur=14;g.fillStyle=col;g.beginPath();g.arc(0,0,8,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#ffffffee';g.beginPath();g.arc(-2,-2,3.4,0,7);g.fill();g.strokeStyle=col+'88';g.lineWidth=3;g.beginPath();g.moveTo(-Math.cos(a)*22,-Math.sin(a)*22);g.lineTo(0,0);g.stroke();g.restore()}
  }
- for(const s of arrows){const p=Math.max(0,Math.min(1,s.t/Math.max(.05,s.dur)));const tx=s.target&&s.target.hp>0?s.target.x:s.tx,ty=s.target&&s.target.hp>0?s.target.y-46:s.ty;const x=s.x+(tx-s.x)*p,y=s.y+(ty-s.y)*p;const a=Math.atan2(ty-s.y,tx-s.x);
-  g.save();g.translate(x,y);g.rotate(a);g.lineCap='round';g.strokeStyle='#5a3a1a';g.lineWidth=2.8;g.beginPath();g.moveTo(-22,0);g.lineTo(16,0);g.stroke();g.fillStyle='#e7f1fb';g.beginPath();g.moveTo(25,0);g.lineTo(14,-5);g.lineTo(14,5);g.closePath();g.fill();g.strokeStyle='#d94b3d';g.lineWidth=2.2;g.beginPath();g.moveTo(-22,0);g.lineTo(-14,-5.5);g.moveTo(-22,0);g.lineTo(-14,5.5);g.stroke();g.restore()}
+ for(const s of arrows)arrowFlight(s)
 }
 function drawWarpPortal(){
  if(!warpPortal||warpPortal.t<=0)return;
@@ -3648,7 +3716,7 @@ function renderStatWin(body){
  if(okb)okb.onclick=()=>statPendingConfirm();
 }
 let sheets;function blit(q,m,x,y,s=1){if(m.reverse){q.save();q.translate(x+m.width*s,y);q.scale(-1,1);blit(q,{...m,reverse:false},0,0,s);q.restore();return}let [p,u,v,w,h]=m.pos;q.drawImage(sheets[p],u,v,w,h,x+m.l*s,y+m.u*s,w*s,h*s)}
-async function boot(){let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
+async function boot(){let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();archerSheets=await Promise.all(['m','f'].map(async sex=>{const img=new Image();img.src='assets/characters/archer-'+sex+'.webp';await img.decode();return img}));[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
 const im=new Image();im.src='assets/characters/'+name+'.webp';await im.decode();return im
 }));const skillSrc={...SKILL_ICON_SRC,...SKILL_FX_SRC};await Promise.all(Object.keys(skillSrc).map(async k=>{try{let pic=new Image();pic.src=skillSrc[k];await pic.decode();skillImgs[k]=pic}catch(e){console.warn("스킬 에셋 로드 실패",skillSrc[k])}}));variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();$('busy').remove();loop(0)}
 refreshSize();boot().catch(e=>{const b=$('busy');if(b)b.textContent='로드 실패 '+e.message;console.error(e)})
