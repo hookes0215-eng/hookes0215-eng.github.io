@@ -874,17 +874,34 @@ g.restore()}
 const strideRate={swordsman:6.7,mage:6.45,archer:7.05,thief:7.65,merchant:6.32,acolyte:6.58};
 function easePose(x){x=clamp(x,0,1);return x*x*(3-2*x)}
 let jobSheet=null;
-function paintedCart(w){
- const d8=(Math.round(w.dir*4/pi)%8+8)%8,r=Math.min(d8,8-d8);
- g.save();g.translate(w.x,w.y);ellipse(0,0,39,10,'#39231e50');
- const dx=X-w.x,dy=Y-w.y;
- g.lineCap='round';
- for(let [c,b] of [['#492c20',5],['#d49a53',2]]){
- g.beginPath();g.moveTo(0,-18);g.lineTo(dx*.87,dy*.87-32);g.lineWidth=b;g.strokeStyle=c;g.stroke()}
- g.scale(d8>4?1:-1,1);g.translate(0,walk?sin(w.spin*2)*1.2:0);
- g.drawImage(jobSheet,r*192,0,192,192,-41,-75,82,82);
- if(r===2){g.save();g.translate(0,-14);g.rotate(-w.spin);for(let i=0;i<4;i++){g.rotate(pi/4);g.beginPath();g.moveTo(-11,0);g.lineTo(11,0);g.strokeStyle='#d69d52';g.lineWidth=1.65;g.stroke()}circle(0,0,3,'#69422c');g.restore()}
- if(cartStage>1){const col=['','','#2884cb','#60ab41','#9a53ae','#ffc642'][cartStage];g.fillStyle='#513320';g.fillRect(-22,-83,2.6,50);shape('M-20 -83L6 -78L-20 -67Z',col,'#54311d',1.5);if(cartStage===5)gem(-9,-67)}
+const wagonArt=new Image();
+let revolutionAt=-1000;
+function cartLimit(){return sandboxAll||testMode?5:1+[41,66,81,91].filter(n=>lvBase>=n).length}
+function wagonDraw(){
+ const w=wagon;if(!w)return;
+ const dir=(Math.round(w.dir*4/pi)%8+8)%8,r=Math.min(dir,8-dir);
+ const t=clamp((performance.now()-revolutionAt)/460,0,1),hop=sin(pi*t);
+ g.save();g.translate(w.x,w.y);ellipse(0,0,25,7,'#39231e50');
+ g.scale(dir>4?1:-1,1);g.translate(0,(walk?sin(w.spin*2)*.85:0)-hop*10);
+ g.rotate(.17*sin(2*pi*t));
+ if(dir===4){
+   const royal=Math.min(cartStage,cartLimit())===5;
+   g.lineCap='round';
+   for(const side of [-1,1]){
+    g.save();g.scale(side,1);
+    const top=royal?-68:-57;
+    function rail(x,y,x2,y2,width,color){
+     g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.strokeStyle=color;g.lineWidth=width;g.stroke()
+    }
+    rail(14,-26,10,top,5.8,'#412717');
+    rail(14,-26,10,top,3.7,'#bc7840');
+    rail(13,-26,9,top,1,'#ffd487');
+    rail(11,top+8,10,top,4,'#874529');
+    for(const dy of [1,5,9])rail(8.5+dy*.12,top+dy,11.5+dy*.12,top+dy-.4,1.2,royal?'#ffcf66':'#e4a963');
+    g.restore()
+   }
+ }
+ g.drawImage(wagonArt,r*160,(Math.min(cartStage,cartLimit())-1)*160,160,160,-33,-59,66,66);
  g.restore()
 }
 let poseSheet=null;
@@ -1104,6 +1121,22 @@ const acHands=[
 
 // 2026-12-27: 투구 실효 크기 0.60 보정 — classes.webp 실측 머리 꼭대기·가로 중심 기반 프레임(f)×방향(r)별 착용 좌표(남/여)
 const acolyteHatX=[[[0.9,0.9,2.5,2,-0.5],[0.4,1.4,0.2,-1.6,-0.2],[0.9,0.9,2.6,2,-0.6],[0.8,0.7,1.4,-1.2,-0.8],[0.9,0.5,2.8,2.3,1.1],[-0.3,-0.1,3.9,0.8,1.1],[2.5,6.9,-3,-4.6,-7.7],[-2.3,-8.3,-9.4,-8.4,-4.7],[0,-4.6,-14.7,-14.3,-1.6],[-0.3,0.6,2.7,0,-1.7]],[[0.9,2.7,1.8,2.7,-0.3],[0.6,2.7,1.7,0.3,0.7],[0.7,2.7,1.9,2.7,-0.4],[1.1,2.7,-0.9,-0.5,0.3],[0.6,3,2.8,3,0.1],[1.6,4.2,1.7,3.3,0.4],[2.3,8.5,0.1,1.2,-1.6],[-1.3,-8.5,-12.9,-10.9,-6.4],[1.1,-4.9,-13.4,-12.7,-1.6],[1.5,8.1,12.7,11.2,5.5]]],acolyteHatY=[-145.1,-141.1,-145.1,-141.1,-144.9,-139.6,-129,-142.7,-99.6,-107.5];
+let merchantHair;
+const merchantAnchors=[
+[[64,8],[64,6],[64,8],[64,6],[64,10],[64,18],[63,8],[63,40],[69,34]],
+[[64,8],[64,6],[64,8],[64,6],[67,10],[66,17],[58,7],[59,40],[72,34]],
+[[62,8],[62,5],[62,8],[62,6],[66,10],[62,18],[54,8],[57,40],[75,34]],
+[[63,8],[63,6],[63,8],[63,6],[65,9],[60,17],[55,8],[57,40],[77,34]],
+[[64,8],[64,6],[64,8],[64,6],[65,10],[57,18],[62,8],[57,40],[75,34]]];
+function merchantSprite(ctx,r,f){
+ const [x,y]=merchantAnchors[r][f-1],w=(r===4?71:78)*(f===6||f===8?.94:1),h=w*.91;
+ ctx.save();ctx.translate(-85.33,-186.67);ctx.scale(4/3,4/3);
+ ctx.beginPath();ctx.rect(0,y+h*.44,128,144);ctx.clip();
+ ctx.drawImage(poseSheet,128*f,144*(15+r),128,144,0,0,128,144);ctx.restore();
+ ctx.save();ctx.translate(-85.33,-186.67);ctx.scale(4/3,4/3);
+ ctx.drawImage(merchantHair,r*100,0,100,49,x-w/2,y-2,w,h*.49);
+ ctx.restore()
+}
 function drawJob(){
  const row=CLASS_ORDER.indexOf(jobClass)-2,r=Math.min(d,8-d),s=sin(r*pi/4),c=cos(r*pi/4);
  const sit=act==='앉기'||act==='일어나기',dead=act==='죽음'||act==='부활',grab=act==='줍기',cast=act==='시전'||act==='돌던지기',atk=!act&&a<duration();
@@ -1136,7 +1169,7 @@ function drawJob(){
  const k=f===0?2:f===7&&!holy?5:f,idx=2*(k-1);
  const point=(table)=>[(table[idx]-64)*4/3,(table[idx+1]-88)*4/3];
  const [hx,hy]=phase>=0?toHand(0):point(row===4?acHands[male?0:1][r]:grips[row][r]),[lx,ly]=phase>=0?toHand(2):point(spareGrip[r]);
- function sprite(){g.drawImage(classArt(),tileX*poseUnit,tileY*poseUnit,128*poseUnit,144*poseUnit,-85.33,-186.67,170.66,192)}
+ function sprite(){if(row===3&&male)return merchantSprite(g,r,f||2);g.drawImage(classArt(),tileX*poseUnit,tileY*poseUnit,128*poseUnit,144*poseUnit,-85.33,-186.67,170.66,192)}
  function fingers(x,y){g.save();g.beginPath();g.ellipse(x,y,6,5.6,0,0,pi*2);g.clip();sprite();g.restore()}
  const near=phase>=0?phase===0||r<3:r!==4||k===6;
  function hand(){
@@ -1523,7 +1556,7 @@ sk({id:'identify',ro:'MC_IDENTIFY',cls:'merchant',name:'아이템 감정',type:'
 sk({id:'loud',ro:'MC_LOUD',cls:'merchant',name:'고성방가',type:'active',kind:'buff',quest:true,max:1,tier:1,pos:3,base:1,job:3,desc:'큰 소리로 기합을 넣어 5분간 STR을 +4 올립니다. (퀘스트 · 무료 습득)',mp:10,cd:10,cast:0,range:0,motion:null,dur:300,buff:lv=>({strAdd:4}),buffTxt:()=>'STR +4 (ATK 상승) · 5분'});
 sk({id:'discount',ro:'MC_DISCOUNT',cls:'merchant',name:'디스카운트',type:'passive',max:10,tier:2,pos:0,base:1,job:2,req:[['enlarge-weight',3]],pas:lv=>({}),extra:lv=>[['상점 구매 할인',Math.round(Math.min(.24,.024*lv)*100)+'%']],desc:'상점 구매가에서 최대 24%까지 할인받습니다.'});
 sk({id:'push-cart',ro:'MC_PUSHCART',cls:'merchant',name:'푸시 카트',type:'passive',max:10,tier:2,pos:1,base:1,job:3,req:[['enlarge-weight',5]],pas:lv=>({wmax:20*lv}),desc:'습득하면 캐릭터 뒤에 카트가 따라옵니다. 무게 한도가 더 오르고 카트 스킬을 쓸 수 있습니다.'});
-sk({id:'change-cart',ro:'MC_CHANGECART',cls:'merchant',name:'체인지 카트',type:'active',kind:'special',quest:true,max:1,tier:2,pos:2,base:1,job:4,req:[['push-cart',1]],needCart:true,desc:'카트 외형을 1~5단계로 바꿉니다. (퀘스트 · 무료 습득)',mp:5,cd:1,cast:0,range:0,motion:null,spTxt:()=>'카트 외형 1~5단계 순환',special:'change-cart'});
+sk({id:'change-cart',ro:'MC_CHANGECART',cls:'merchant',name:'체인지 카트',type:'active',kind:'special',quest:true,max:1,tier:2,pos:2,base:1,job:4,req:[['push-cart',1]],needCart:true,desc:'Base Lv.1·41·66·81·91에 열린 카트를 순서대로 바꿉니다. (퀘스트 · 무료 습득)',mp:5,cd:1,cast:0,range:0,motion:null,spTxt:()=>'카트 외형 1~5단계 순환',special:'change-cart'});
 sk({id:'overcharge',ro:'MC_OVERCHARGE',cls:'merchant',name:'오버차지',type:'passive',max:10,tier:3,pos:0,base:1,job:3,req:[['discount',3]],pas:lv=>({}),extra:lv=>[['상점 판매 할증',Math.round(Math.min(.24,.024*lv)*100)+'%']],desc:'상점 판매가가 최대 24%까지 올라갑니다.'});
 sk({id:'vending',ro:'MC_VENDING',cls:'merchant',name:'노점 개설',type:'active',kind:'special',max:10,tier:3,pos:1,base:1,job:4,req:[['push-cart',3]],needCart:true,desc:'간이 노점을 열어 여분 아이템 판매 창으로 연결합니다.',mp:lv=>8+lv,cd:lv=>Math.max(3,10-.5*lv),cast:0,range:0,motion:null,spTxt:()=>'간이 노점 개설 · 여분 아이템 판매 창',exec:(lv)=>{shopTab='sell';if(modalKind==='스킬'||!mm.open){closeMoss()}toast('노점 개설  ·  여분 아이템 판매');logMsg('노점 개설  ·  여분 아이템 판매 창 연결','#ffe2a0',1);openMoss('상점');return true}});
 sk({id:'cart-revolution',ro:'MC_CARTREVOLUTION',cls:'merchant',name:'카트 레볼루션',type:'active',kind:'damage',quest:true,max:1,tier:3,pos:2,base:1,job:5,req:[['push-cart',1]],needCart:true,desc:'카트를 휘둘러 주변 130 거리의 몬스터를 모두 공격하고 뒤로 밀쳐냅니다. (퀘스트 · 무료 습득)',mp:12,cd:5,cast:0,range:130,aoe:130,aoeSelf:true,motion:null,pow:lv=>Math.round(basicDamage(false)*1.5),onHit:(e,lv)=>{if(e.hp>0)knockback(e,55)},onTxt:()=>'주변 130 광역 + 넉백 55'});
@@ -2022,7 +2055,7 @@ function skillAutoBerserk(){
 function skillChangeCart(){
  if(dead)return toast('쓰러진 상태에서는 사용할 수 없습니다')
  if(skillLv('push-cart')<=0)return toast('푸시 카트 스킬이 필요합니다')
- cartStage=cartStage>=5?1:cartStage+1;save()
+ if(cartLimit()===1)return toast('다음 카트는 Base Lv.41에 열립니다');cartStage=cartStage>=cartLimit()?1:cartStage+1;save()
  toast('체인지 카트  ·  '+cartStage+'단계 카트');logMsg('체인지 카트  ·  '+cartStage+'단계','#ffe2a0',1)
  return true
 }
@@ -2096,7 +2129,7 @@ function useActiveSkill(s,lv){
  if(ok!==false)logMsg(s.name+(e&&s.kind==='damage'?'  ·  '+e.name+'에게 적중':'')+(gc?'  (골드 −'+gc+')':''),'#ffe2a0',1);
  save();
 }
-function applySkill(s,lv,e){
+function applySkill(s,lv,e){if(s?.id==='cart-revolution')revolutionAt=performance.now();
  if(!s)return false;
  if(s.kind==='damage'){
   const R=s.aoe||0;let targets=[];
@@ -2342,43 +2375,12 @@ function wagonStep(dt){
  w.spin+=Math.hypot(X-w.px,(Y-w.py)*1.28)/14;w.px=X;w.py=Y;
  for(const off of [0,.42,-.42,.85,-.85,1.57,-1.57,pi]){
  const ang=w.angle+off;
- for(const len of [70+(cos(ang)>0?56:38)*Math.abs(cos(ang))**4,70,58,44]){
- const x=X-sin(ang)*len,y=Y-cos(ang)*len*.79;
+ const u=clamp((Math.abs(cos(ang))-.75)*4,0,1),axial=u*u*(3-2*u);
+ for(const len of [35+(cos(ang)>0?4:13)*Math.abs(cos(ang))**6,32,28]){
+ const x=X-sin(ang)*len-(24-14*axial)*Math.max(0,cos(ang))**12,y=Y-cos(ang)*len*.79+(cos(ang)<0?axial*(Math.min(cartStage,cartLimit())===5?17:10):0);
  if(valid(x,y)&&clear(X,Y,x,y)){w.x=x;w.y=y;w.dir=ang;return}
  }}
  w.x=X;w.y=Y+20;w.dir=angle;
-}
-function wagonDraw(){
- const w=wagon;if(!w)return;if(jobSheet)return paintedCart(w);
- const [cloth,light]=[['#a13929','#fa8652'],['#235389','#6fbaff'],['#3c734c','#a3d662'],['#70408c','#db93ee'],['#99501e','#ffda54']][cartStage-1];
- const ink='#452332',c=cos(w.dir),s=sin(w.dir);
- g.save();g.translate(w.x,w.y);g.lineJoin='round';g.lineCap='round';
- const line=(x,y,u,v,col,width)=>{g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.strokeStyle=col;g.lineWidth=width;g.stroke()};
- ellipse(0,0,39,11,'#39231e50');
- const proj=(x,y,h)=>[x*c+y*s,(y*c-x*s)*.49-h];
- function wheel(side){
- let [x,y]=proj(side*25,0,14);g.save();g.translate(x,y);g.scale(.42+.58*Math.abs(s),1);g.rotate(w.spin*(s<0?-1:1));
- circle(0,0,16,ink);circle(0,0,14,'#bb7738');circle(0,0,11,'#52311d');
- for(let i=0;i<4;i++){g.rotate(pi/4);line(0,-11,0,11,'#e4a955',2.3)}
- circle(0,0,6,ink);circle(0,0,4,'#ffd979');g.restore()
- }
- const near=s>0?-1:1;
- if(Math.abs(s)>.25){for(const [color,size] of [[ink,6],["#da9d58",3]])line(0,-17,(X-w.x)*.86,(Y-w.y)*.86-31,color,size)}
- wheel(-near);
- g.translate(0,walk?sin(w.spin*2)*1.2:0);
- function box(h,rad,col){
- let pts=[[-rad,-26],[rad,-26],[rad,26],[-rad,26]].map(([x,y])=>proj(x,y,h));
- g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fillStyle=col;g.fill();g.strokeStyle=ink;g.lineWidth=2;g.stroke();
- }
- for(let h=14;h<=32;h+=3)box(h,21+h*.12,h===32?'#f2bb65':h%2?'#a35629':'#ce8641');
- shape('M-15 -34Q-24 -46 -13 -54L-17 -62L-5 -59L2 -63L0 -54Q16 -43 7 -32Z','#e0b579',ink,2);
- line(-14,-54,0,-54,'#82432d',3);
- shape('M-6 -35Q-5 -54 10 -54Q24 -53 24 -36Q14 -28 -6 -35Z',cloth,ink,2);
- shape('M-2 -44Q10 -59 19 -45Q8 -50 -2 -40Z',light,null);
- line(7,-53,5,-33,'#ffe8a5',3);
- if(cartStage>=3){line(-19,-37,-19,-77,ink,3);shape('M-18 -77L4 -72L-18 -63Z',light,ink,1.5)}
- if(cartStage===5)gem(12,-57);
- wheel(near);g.restore()
 }
 
 function step(dt){
@@ -2608,7 +2610,7 @@ let scale=c.width/W;S=Math.max(W/1672,H/941,Math.min(W/990,H/535)*z);ox=clamp(W*
 g.setTransform(scale*S,0,0,scale*S,ox*scale,oy*scale);g.drawImage(bg,0,0)
 if(goal) {ellipse(goal.x,goal.y,20,8,'#fff9');ellipse(goal.x,goal.y,14,5,'#789766')}
 namePlates=[];const visible=(x,y,w,h)=>x+w>=-ox/S&&x-w<=(W-ox)/S&&y+90>=-oy/S&&y-h<=(H-oy)/S;let queue=[[Y,()=>{hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,80,120)).map(m=>[m.y,()=>drawMonster(m)]),[MERCHANT.y,()=>drawMerchant()]]
-if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y,wagonDraw])}
+if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y-1,wagonDraw])}
 if(warpPortal&&warpPortal.t>0)queue.push([warpPortal.y,()=>drawWarpPortal()])
 for(let [,fn] of queue.sort((a,b)=>a[0]-b[0]))fn()
 for(let o of drops)if(visible(o.x,o.y,100,90))loot(o)
@@ -3821,7 +3823,7 @@ function renderStatWin(body){
  if(okb)okb.onclick=()=>statPendingConfirm();
 }
 let sheets;function blit(q,m,x,y,s=1){if(m.reverse){q.save();q.translate(x+m.width*s,y);q.scale(-1,1);blit(q,{...m,reverse:false},0,0,s);q.restore();return}let [p,u,v,w,h]=m.pos;q.drawImage(sheets[p],u,v,w,h,x+m.l*s,y+m.u*s,w*s,h*s)}
-async function boot(){let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();thiefSheets=await Promise.all([0,1].map(async i=>{const img=new Image();img.src='assets/characters/thief-'+i+'.webp';await img.decode();return img}));archerSheets=await Promise.all(['m','f'].map(async sex=>{const img=new Image();img.src='assets/characters/archer-'+sex+'.webp';await img.decode();return img}));[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
+async function boot(){merchantHair=new Image();merchantHair.src="assets/characters/merchant-hair.png";await merchantHair.decode();wagonArt.src="assets/merchant-carts.png";await wagonArt.decode();let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();thiefSheets=await Promise.all([0,1].map(async i=>{const img=new Image();img.src='assets/characters/thief-'+i+'.webp';await img.decode();return img}));archerSheets=await Promise.all(['m','f'].map(async sex=>{const img=new Image();img.src='assets/characters/archer-'+sex+'.webp';await img.decode();return img}));[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
 const im=new Image();im.src='assets/characters/'+name+'.webp';await im.decode();return im
 }));const skillSrc={...SKILL_ICON_SRC,...SKILL_FX_SRC};await Promise.all(Object.keys(skillSrc).map(async k=>{try{let pic=new Image();pic.src=skillSrc[k];await pic.decode();skillImgs[k]=pic}catch(e){console.warn("스킬 에셋 로드 실패",skillSrc[k])}}));variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();$('busy').remove();loop(0)}
 refreshSize();boot().catch(e=>{const b=$('busy');if(b)b.textContent='로드 실패 '+e.message;console.error(e)})
