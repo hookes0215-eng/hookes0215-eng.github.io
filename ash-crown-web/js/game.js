@@ -1194,7 +1194,59 @@ const pairedHands=[
 [[107,73,35,92],[100,89,34,91],[46,94,113,73],[56,100,95,80]]
 ];
 
+let thiefSheets;
+const thiefPoints=[[[80,42,54,106,106,106],[82,41,54,99,105,90],[80,42,62,93,104,100],[83,41,56,99,105,90],[81,41,58,99,102,90],[81,38,54,103,110,102],[85,38,78,79,106,96],[86,44,56,103,106,100],[79,38,115,75,54,92],[80,37,117,76,56,93],[81,48],[81,53],[68,49],[79,45],[79,100],[81,42,53,101,105,96],[80,41,54,106,105,106],[79,43,64,108,115,108],[73,43,72,108,123,108],[74,44,37,102,127,80],[77,41,41,89,92,95],[81,41,53,96,108,89],[80,41,70,95,94,99],[81,41,56,99,105,90],[80,41,62,99,104,90],[84,37,63,102,109,102],[81,39,125,76,58,91],[91,46,69,103,106,102],[83,40,130,76,51,90],[84,38,135,76,56,90],[79,49],[88,54],[66,49],[77,46],[68,103],[81,41,47,100,111,96],[81,42,57,105,105,105],[80,42,65,105,113,105],[75,42,73,105,121,105],[74,44,35,97,128,79],[80,42,70,104,102,103],[80,42,57,100,106,88],[80,42,91,96,77,94],[80,41,70,103,104,90],[80,41,89,99,102,93],[84,39,77,102,101,100],[77,39,130,73,57,93],[90,46,78,105,97,105],[84,40,132,77,55,92],[82,38,136,78,59,93],[70,51],[90,58],[68,47],[75,46],[81,115],[80,41,47,101,111,88],[80,42,61,107,96,101],[79,40,72,106,107,100],[73,41,79,106,114,100],[76,43,35,94,131,79],[79,42,103,103,57,101],[81,42,106,89,54,95],[80,42,102,93,61,96],[80,43,102,94,58,97],[78,43,103,94,59,97],[85,37,109,100,54,102],[75,39,133,65,55,95],[91,44,99,104,56,101],[80,38,132,69,55,90],[85,39,139,70,62,91],[73,56],[91,65],[67,51],[81,49],[80,119],[82,39,115,79,46,96],[82,42,103,105,56,103],[79,42,112,105,65,103],[75,42,122,105,75,103],[77,44,30,98,129,77],[80,41,105,102,55,102],[82,42,107,89,53,100],[81,43,101,91,55,97],[79,42,108,102,55,90],[80,43,104,91,57,99],[81,39,113,96,49,96],[77,40,130,64,48,87],[86,45,110,102,60,96],[79,40,127,70,53,90],[80,40,127,70,53,90],[79,56],[81,60],[68,48],[80,47],[80,124],[84,40,111,82,51,99],[82,41,108,105,55,105],[77,41,117,105,64,105],[77,42,130,105,77,105],[78,44,31,98,130,77],[80,40,62,111,46],[85,46,61,115,43],[86,46,50,101,49],[95,49,88,99,16],[99,50,137,89,0],[95,50,127,98,18],[86,46,64,102,34],[80,40,60,111,46],[80,40,53,111,56,105,111,68],[85,46,38,101,125,91,109,121],[86,46,46,110,54,114,76,0],[95,49,57,104,46,108,116,61],[99,50,37,106,117,113,76,-3],[95,50,127,86,-2,44,84,172],[86,46,115,120,63,41,94,152],[80,40,53,110,51,107,110,64]],[[81,39,51,106,109,106],[81,39,50,103,109,93],[80,40,59,98,105,101],[82,39,52,104,108,93],[80,41,60,102,106,95],[80,40,52,101,108,100],[81,40,79,77,107,94],[80,46,56,101,106,98],[76,41,113,74,52,91],[80,40,122,74,61,91],[80,54],[82,63],[68,51],[80,52],[80,107],[83,38,52,101,102,100],[80,39,55,104,105,104],[79,40,63,105,113,105],[73,41,69,106,119,106],[75,41,35,99,125,77],[79,40,47,93,101,102],[79,41,53,105,107,93],[80,43,59,106,106,102],[82,40,57,105,107,93],[80,40,59,104,103,97],[83,41,63,103,109,103],[82,40,126,77,59,92],[87,46,69,103,106,102],[83,42,135,76,56,90],[84,41,143,77,64,91],[72,53],[87,62],[66,49],[78,49],[71,104],[81,38,48,99,112,89],[80,38,58,105,108,103],[79,40,66,106,116,104],[73,40,70,106,120,104],[76,41,35,94,128,76],[80,40,66,104,103,98],[79,40,63,107,106,94],[80,42,83,99,99,99],[80,40,60,104,109,92],[80,41,66,106,107,96],[82,40,76,103,100,101],[75,40,129,74,56,94],[82,44,82,107,101,107],[80,41,136,79,59,94],[78,40,139,79,62,94],[66,54],[90,66],[67,48],[74,48],[80,124],[78,37,49,98,108,82],[80,37,65,106,104,104],[80,37,73,106,112,104],[72,38,76,106,115,104],[79,41,34,90,130,75],[79,40,104,106,56,106],[78,40,111,93,57,101],[80,43,96,94,59,102],[79,40,98,91,61,100],[80,43,100,97,58,101],[79,42,107,103,52,105],[74,42,134,69,56,99],[86,47,102,109,59,106],[77,43,134,72,57,93],[79,42,141,73,64,94],[65,61],[91,69],[65,51],[78,50],[80,125],[81,39,113,79,48,96],[80,38,101,103,59,101],[79,41,110,105,68,103],[71,41,112,105,70,103],[76,41,26,95,125,74],[79,38,108,101,53,103],[81,38,108,91,53,106],[80,38,106,93,59,97],[83,38,104,101,57,91],[80,38,104,93,69,91],[80,42,112,98,48,98],[71,42,131,66,49,89],[81,48,108,104,58,98],[73,45,126,72,52,92],[81,42,132,72,58,92],[79,62],[83,67],[68,49],[79,50],[80,132],[80,41,107,80,48,99],[80,40,107,103,57,103],[79,41,116,103,66,103],[71,41,119,103,69,103],[77,41,26,95,125,74],[80,40,62,111,46],[85,46,61,115,43],[86,46,50,101,49],[95,49,88,100,16],[99,50,137,88,0],[95,50,127,98,18],[86,46,64,102,34],[80,40,60,110,46],[80,40,53,111,56,105,111,68],[85,46,38,101,125,91,109,121],[86,46,46,111,54,114,77,0],[95,49,57,104,46,108,116,61],[99,50,37,106,117,113,76,-3],[95,50,127,85,-2,44,84,172],[86,46,115,119,63,41,94,152],[80,40,53,109,51,107,109,64]]];
+function fullThief(){
+ const r=Math.min(d,8-d),sex=male?0:1,flip=d>4?-1:1;
+ const knife=gear[1]&&kind===1,off=knife&&gear[2]&&offhandId?racks[1].findIndex(o=>idOf(o)===offhandId):-1;
+ const dual=off>=0,attacking=!act&&a<duration(),base=20*r;
+ let f=0;
+ if(attacking){
+   const tm=a*.16/(HIT_AT[kind]||.16);
+   if(r===1&&(flip>0||dual)){
+     const gates=dual?[.05,.125,.195,.222,.255,.325,.38]:[.04,.074,.103,.135,.208,.27,.365];
+     f=100+(dual?8:0)+gates.filter(v=>tm>=v).length-base
+   }else{
+     const first=d>4?19:6,last=d>4?6:19;
+     f=tm<.05?5:tm<.123?7:tm<.204?first:tm<.25?7:dual&&tm<.333?last:tm<.38?5:0
+   }
+ }else switch(act){
+ case '앉기':f=elapsed<.09?0:elapsed<.2?11:10;break;
+ case '일어나기':f=elapsed<.09?10:elapsed<.23?11:0;break;
+ case '죽음':f=elapsed<.18?12:elapsed<.35?11:14;break;
+ case '부활':f=elapsed<.25?14:elapsed<.55?11:0;break;
+ case '줍기':f=elapsed<.08||elapsed>.63?0:11;break;
+ case '피격':f=elapsed<.23?12:0;break;
+ case '시전':case '돌던지기':{
+ const at=pendingCast?.at??(act==='돌던지기'?.27:.85);
+ f=elapsed<.08?5:elapsed<at?13:elapsed<at+.22?6:0;break}
+ default:if(walk)f=(r===0?[1,4,3,2]:[1,2,15,4])[Math.floor(walk*7.65)%4]
+ }
+ const n=base+f,m=thiefPoints[sex][n],sheet=thiefSheets[sex],diag=n>=100;
+ const draw=()=>g.drawImage(sheet,n%16*160,Math.floor(n/16)*160,160,160,0,0,160,160);
+ g.save();g.translate(X,Y);ellipse(0,0,f===14?42:27,7,'#35202a50');g.scale(flip*.747,.747);g.translate(-80,-149);
+ if(gear[0]&&f!==14)capBack(r,[m[0],m[1],0,.8],atlas[r+'a0']);
+ function hand(left){
+   const id=left?off:blade;
+   if(!knife||id<0||m.length<5||act)return;
+   let h=left?1:0;if(flip<0)h=1-h;
+   const i=2+h*(diag?3:2),x=m[i],y=m[i+1];
+   const forward=(f===6&&h===0)||(f===19&&h===1);
+   let angle=diag?m[i+2]:forward?[84,31,0,-22,-55][r]:[h?65:116,h?51:65,h?51:64,h?125:56,h?121:54][r];
+   if(f===19&&!h)angle=r===0?127:149;
+   if(f===6&&r===0&&h)angle=62;
+   if(f===6&&h&&r!==0)angle=125;
+   if(!Number.isFinite(angle+x+y))return;
+   g.save();g.translate(x,y);g.rotate(pi/2+angle*pi/180);g.scale(.34,.34);blit(g,racks[1][id].img[1],-128,-214);g.restore();
+   g.save();g.beginPath();g.arc(x,y,6.25,0,2*pi);g.clip();draw();g.restore()
+ }
+ draw();hand(true);hand(false);
+ if(gear[0]&&f!==14)wear(r,[m[0],m[1],0,.8],atlas[r+'a0']);
+ g.restore()
+}
+
 function hero(){
+ if(jobClass==="thief"&&thiefSheets)return fullThief();
  if(jobClass==="archer"&&archerSheets)return fullArcher();
  if(jobClass==="mage"&&wizSheets)return fullMage();
  if(!strideRate[jobClass])return bodyPose();
@@ -3769,7 +3821,7 @@ function renderStatWin(body){
  if(okb)okb.onclick=()=>statPendingConfirm();
 }
 let sheets;function blit(q,m,x,y,s=1){if(m.reverse){q.save();q.translate(x+m.width*s,y);q.scale(-1,1);blit(q,{...m,reverse:false},0,0,s);q.restore();return}let [p,u,v,w,h]=m.pos;q.drawImage(sheets[p],u,v,w,h,x+m.l*s,y+m.u*s,w*s,h*s)}
-async function boot(){let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();archerSheets=await Promise.all(['m','f'].map(async sex=>{const img=new Image();img.src='assets/characters/archer-'+sex+'.webp';await img.decode();return img}));[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
+async function boot(){let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();thiefSheets=await Promise.all([0,1].map(async i=>{const img=new Image();img.src='assets/characters/thief-'+i+'.webp';await img.decode();return img}));archerSheets=await Promise.all(['m','f'].map(async sex=>{const img=new Image();img.src='assets/characters/archer-'+sex+'.webp';await img.decode();return img}));[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
 const im=new Image();im.src='assets/characters/'+name+'.webp';await im.decode();return im
 }));const skillSrc={...SKILL_ICON_SRC,...SKILL_FX_SRC};await Promise.all(Object.keys(skillSrc).map(async k=>{try{let pic=new Image();pic.src=skillSrc[k];await pic.decode();skillImgs[k]=pic}catch(e){console.warn("스킬 에셋 로드 실패",skillSrc[k])}}));variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();$('busy').remove();loop(0)}
 refreshSize();boot().catch(e=>{const b=$('busy');if(b)b.textContent='로드 실패 '+e.message;console.error(e)})
