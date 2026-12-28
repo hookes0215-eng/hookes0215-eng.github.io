@@ -110,6 +110,7 @@ function checkOwnedGear(){
 }
 
 function clearModeCombat(){
+ gunFlash=gunSide=gunCount=gunReload=0;wagon=null;
  buffs={};skillCds={};autoBerserk=false;auto=false;feign=false;dead=false;
  act='';a=10;walk=elapsed=castT=cd=healCd=potCd=stoneCd=0;casting=false;castKind='';
  picking=goal=enemy=impact=pendingCast=stoneTarget=stoneShot=safetyWall=pneuma=warpPortal=qbPlace=qbDrag=null;
@@ -574,7 +575,12 @@ function spendStat(k){
  toast(k+' '+v+' → '+(v+1)+'   ·   스탯 포인트 −'+c);
  return true;
 }
-function afterEquipChange(){if(jobClass==='gunner'){impact=null;a=5;gunFlash=gunReload=gunCount=0;}
+function afterEquipChange(){
+ const previous=classLoads[jobClass];
+ if(!previous||previous[0]!==kind||previous[1]!==blade||previous[2]!==gear[1]){
+  if(!act||castKind==='basic'){impact=null;a=5;if(castKind==='basic'){act='';casting=false;castKind='';castT=0}}
+  if(jobClass==='gunner'){gunFlash=gunSide=0}
+ }
  hp=Math.min(hp,hpMax());mana=Math.min(mana,mpMax());
  loads[+swordsman]=[kind,blade,gear[1]];
  classLoads[jobClass]=[kind,blade,gear[1]];
@@ -587,6 +593,7 @@ function equipItem(id){
  if(isEquipped(id)&&slot!=='acc')return true;
  const cc=curClass();
  if(slot==='weapon'){
+  if(pendingCast&&!pendingCast.done){toast('시전이 끝난 뒤 무기를 교체하세요');return false}
   const k=typeKind(it.type);
   if(!allowed(k)){
    const jl=(WEAPON_DEFS[k].jobs||[]).map(j=>CLASSES[j].name).join('·');
@@ -612,6 +619,7 @@ function equipItem(id){
  afterEquipChange();return true
 }
 function unequipSlot(slot){
+ if(slot==='weapon'&&pendingCast&&!pendingCast.done){toast('시전이 끝난 뒤 무기를 해제하세요');return false}
  if(slot==='weapon'){
   if(offhandId&&kind===1){const it2=byId(offhandId);offhandId=null;gear[2]=false;if(it2){kind=1;blade=it2.i;gear[1]=true;toast(it2.name+'  ·  오른손으로 이동')}else gear[1]=false}
   else gear[1]=false
@@ -1078,7 +1086,7 @@ function fullMage(){
  g.translate(aim*lean,rise);
  const sprite=()=>g.drawImage(sheet,j*160,r*176,160,176,-50,-104,100,110);
  const armed=gear[1]&&j<8,staff=armed&&kind===6,hidden=r===4&&j===6;
- const tilt=(degrees||0)*pi/180;
+ const tilt=(j===2&&r===2?-35:j===2&&r===1?-30:degrees||0)*pi/180;
  function weapon(){
   if(staff)fieldWeapon(g,6,x,y,tilt,.64,blade,true);
   else if(armed&&kind<=2)stamp(kind,blade,x,y,j===5?-.6:j===6?1.5:2.16,.76,.76)
@@ -1282,7 +1290,7 @@ function fullThief(){
  g.restore()
 }
 
-let gunSide=0,gunArt={},gunReload=0,gunFlash=0,gunCount=0,gunShotDir=0;
+let gunPreview=false,gunSide=0,gunArt={},gunReload=0,gunFlash=0,gunCount=0,gunShotDir=0;
 const gunMotion=(()=>{
 const frames=[
 [0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],
@@ -1332,7 +1340,7 @@ const rifles=[[
 [[124,115,29],[131,72,-1],[134,62,-2],[142,69,-1],[128,44,-20],[130,56,-11],[134,63,-2],[125,106,28]],
 [[125,106,24],[123,57,-25],[127,48,-18],[126,50,-21],[122,36,-37],[123,45,-22],[127,52,-15],[125,61,-21]],
 [[104,82,-18],[102,54,-25],[104,46,-19],[107,54,-15],[108,36,-42],[103,45,-29],[106,48,-20],[105,69,-29]]]];return {paint,burst,muzzles,rifles}})();
-const gunTips=[[[107,65],[131,69],[128,76],[131,54],[133,58]],[[118,65],[137,69],[136,75],[138,57],[137,55]]];
+const gunTips=[[[130,69],[132,70],[130,71],[125,69],[134,69]],[[146,65],[147,65],[146,67],[146,63],[147,63]]];
 function gunTip(sex,r){
  if(kind===11){let [x,y,t]=gunMotion.rifles[sex][r][3],l=blade?[0,15,23,16,7][r]:0;return [x+(!sex&&r===2?8:0)+l*Math.cos(t*pi/180),y+l*Math.sin(t*pi/180)]}
  return gunSide?gunMotion.muzzles[sex][r][0]:gunTips[sex][r]
@@ -1343,18 +1351,25 @@ function gunLine(e){
  return {x:X+(x-68.5)*.8*(d>4?-1:1),y:Y+(y-143)*.8,bullet:true}
 }
 function drawGunner(){
- const sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,down=dead||act==='죽음'||act==='부활'||feign,sit=act==='앉기'||act==='일어나기',pc=pendingCast,quick=pc?.id==='gun-quick',rifle=pc?.id==='gun-focus'||(!quick&&kind===11),atk=!act&&a<duration(),fire=gunFlash>0,stepF=walk?Math.floor(walk*8)%4:0;
+ const sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,down=!gunPreview&&(dead||act==='죽음'||act==='부활'||feign),sit=act==='앉기'||act==='일어나기',pc=gunPreview?null:pendingCast,quick=pc?.id==='gun-quick',rifle=pc?.id==='gun-focus'||(!quick&&kind===11),atk=!act&&a<duration(),fire=!gunPreview&&gunFlash>0,stepF=walk?Math.floor(walk*8)%4:0;
  g.save();g.translate(X,Y);g.scale(.8,.8);
- if(gear[0]&&!down)capBack(r,[0,sit||act==="줍기"?-70:-103,0,1.03],atlas[r+"a0"]);
+ const pickup=act==='줍기'&&elapsed>=.1&&elapsed<.68;
+ const low=pickup||(sit&&(act==='앉기'?elapsed>.12:elapsed<.25));
+ const fallen=down&&(act==='부활'?elapsed<.23:elapsed>.32);
+ if(gear[0]&&!down)capBack(r,[0,low?-70:-103,0,1.03],atlas[r+"a0"]);
  const cell=(key,i)=>{const full=gunArt[key+sex],src=full||gunArt['p'+sex];if(!src)return;const ft=full?0:(i+r)%8,sx=full?i*300:(ft%4)*300,sy=full?r*300:(ft>>2)*300;g.save();g.scale(flip,1);g.fillStyle='#62391928';g.beginPath();g.ellipse(0,0,down?48:34,6,0,0,7);g.fill();g.drawImage(src,sx,sy,300,300,-68.5,-143,150,150);g.restore()};
- if(down||sit)cell('b',down?3:2);
- else if(act==='줍기')cell('b',2);
+ if(fallen)cell('b',3);
+ else if(down||low){
+   if(gear[1]&&kind===11)gunMotion.paint(g,gunArt,sex,d,2,sit&&!down?6:2);
+   else if(pickup){g.save();g.translate(5*flip*sin(r*pi/4),0);g.rotate(flip*.14*sin(r*pi/4));cell('b',2);g.restore()}
+   else cell('b',2);
+ }
  else if(!gear[1]&&!pc)cell('c',0);
  else if(rifle){
  let u=pc?elapsed/Math.max(.01,pc.at):a/.36;
  if(atk||pc||fire)gunMotion.paint(g,gunArt,sex,d,1,fire?7:u<1?Math.floor(u*7):Math.min(15,8+Math.floor((u-1)*5)),blade);
  else gunMotion.paint(g,gunArt,sex,d,0,stepF)
- }else if(gunReload>0&&!fire&&!pc)cell(gunReload>.72||gunReload<.19?'c':'b',gunReload>.72||gunReload<.19?3:0);
+ }else if(!gunPreview&&gunReload>0&&!fire&&!pc&&!walk)cell(gunReload>.72||gunReload<.19?'c':'b',gunReload>.72||gunReload<.19?3:0);
  else if(atk||pc||fire){
  const u=pc?elapsed/Math.max(.01,pc.at):a/.22;
  if(!fire&&(u<.3||u>2.5))gunMotion.paint(g,gunArt,sex,d,4,0);
@@ -1367,12 +1382,12 @@ function drawGunner(){
  g.scale(flip,1);g.translate(-68.5,-143);
  for(const [x,y] of quick?gunMotion.muzzles[sex][r].slice(2):[gunTip(sex,r)]){
  g.save();g.translate(x,y);g.rotate([0,.08,0,-.3,0][r]);
- if(blade&&!kick){g.fillStyle=['','#df912e','#2e7398','#282232'][blade];g.fillRect(r%4?-11:-3,-3,r%4?14:6,6);g.fillStyle='#fff3aa';g.fillRect(-1,-3,1,6)}
+ if(blade&&kind===10){g.fillStyle=['','#df912e','#2e7398','#282232'][blade];g.fillRect(r%4?-11:-3,-3,r%4?14:6,6);g.fillStyle='#fff3aa';g.fillRect(-1,-3,1,6)}
  if(fire)gunMotion.burst(g,r,.78);g.restore()
  }g.restore()
  }
  }else gunMotion.paint(g,gunArt,sex,d,4,stepF);
- if(gear[0]&&!down)wear(r,[0,sit||act==="줍기"?-70:-103,0,1.03],atlas[r+"a0"]);
+ if(gear[0]&&!down)wear(r,[0,low?-70:-103,0,1.03],atlas[r+"a0"]);
  g.restore()
  
 }
@@ -2198,7 +2213,7 @@ function useSkill(id){
  return useActiveSkill(s,skillLv(id))
 }
 function useActiveSkill(s,lv){
- if(s.cls==='gunner'&&gunReload>0&&!sandboxAll)return toast('재장전 중입니다');if(!sandboxAll&&s.cls==='gunner'&&(!gear[1]||kind!==(s.id==='gun-quick'?10:11)))return toast(s.id==='gun-quick'?'쌍권총을 장착하세요':'양손 장총을 장착하세요');
+ if(s.id==='gun-quick'&&gunReload>0&&!sandboxAll)return toast('재장전 중입니다');if(!sandboxAll&&s.cls==='gunner'&&(!gear[1]||kind!==(s.id==='gun-quick'?10:11)))return toast(s.id==='gun-quick'?'쌍권총을 장착하세요':'양손 장총을 장착하세요');
  const id=s.id,cost=skMpCost(s,lv),cdv=skillCds[id]||0;
  if(dead)return toast('쓰러진 상태에서는 사용할 수 없습니다');
  if(feign)return toast('죽은 척하기 중입니다 · 다시 눌러 일어나세요');
@@ -2284,11 +2299,11 @@ function applySkill(s,lv,e){if(s?.id==='cart-revolution')revolutionAt=performanc
 function skillTick(dt){
  if(pendingCast&&act!=='시전'&&act!=='돌던지기')pendingCast=null;
  if(pendingCast&&!pendingCast.done&&elapsed>=pendingCast.at){
-  const pc=pendingCast;pendingCast.done=true;if(jobClass==='gunner'&&pc.id.startsWith('gun-'))gunFlash=.085;const s=SKILLS[pc.id];
+  const pc=pendingCast;pendingCast.done=true;const s=SKILLS[pc.id];
   if(s){
    const e=pc.target;
    if(s.needTarget){
-    if(e&&e.hp>0&&clear(X,Y,e.x,e.y)&&dist(e)<=(tv(s.range,pc.lv)||330)+60)applySkill(s,pc.lv,e);
+    if(e&&e.hp>0&&clear(X,Y,e.x,e.y)&&dist(e)<=(tv(s.range,pc.lv)||330)+60){if(jobClass==='gunner'&&pc.id.startsWith('gun-'))gunFlash=.085;applySkill(s,pc.lv,e)}
     else if(!e||e.hp<=0){effect(X,Y-90,'대상 소멸','#cfd8e6');toast('대상이 쓰러져 시전이 허무하게 끝났습니다');logMsg('대상 소멸  ·  '+s.name+' 시전 실패','#cfd8e6',1)}
     else{effect(X,Y-90,'빗나감','#cfd8e6');toast('대상이 범위를 벗어났습니다')}
    }else applySkill(s,pc.lv,null)
@@ -2494,8 +2509,8 @@ gunReload=Math.max(0,gunReload-dt);gunFlash=Math.max(0,gunFlash-dt)
 t+=dt;cd=Math.max(0,cd-dt);healCd=Math.max(0,healCd-dt);stoneCd=Math.max(0,stoneCd-dt);potCd=Math.max(0,potCd-dt);if(castT>0)castT=Math.max(0,castT-dt);const cycleActive=((!act&&!casting&&enemy&&a<duration())||(act==='시전'&&castKind==='basic'&&a<duration()));const atkBoost=cycleActive?attackRate():1;a+=dt*atkBoost;const carry=cycleActive?Math.max(0,a-duration()):0;elapsed+=dt;if(act==="시전"&&castKind==="basic")elapsed=a*times[act].at(-1)/duration();if(!dead&&!feign)mana=Math.min(mpMax(),mana+(7+Math.max(0,passiveBonus().mregen||0))*dt*weightRegenFactor())
 fx=fx.filter(f=>(f.life-=dt)>0);skillFx=skillFx.filter(f=>(f.age+=dt)<f.dur);for(const shot of skillShots)if(shot.style==='arrow'&&shot.t<0&&shot.owner===pendingCast&&shot.target)Object.assign(shot,releaseLine(shot.target));
 skillShots=skillShots.filter(s=>(!s.owner||s.owner===pendingCast)&&(s.t+=dt)<s.dur)
-if(dead){auto=false;return}
-for(const s of arrows){s.t+=dt;if(s.t>=s.dur){if(s.target&&s.target.hp>0){if(s.hit){hitMonster(s.target,s.raw,'phys',s.crit);skillFxPush('fxImpact',s.target.x,s.target.y-46,.72,.55)}else{effect(s.target.x,s.target.y-62,'MISS','#cfd8e6');logMsg('화살  ·  '+s.target.name+'에게 빗나감','#cfd8e6',1)}}}}
+if(dead){arrows=[];auto=false;return}
+for(const s of arrows){s.t+=dt;if(s.t>=s.dur){if(s.target&&s.target.hp>0){if(s.hit){hitMonster(s.target,s.raw,'phys',s.crit);skillFxPush('fxImpact',s.target.x,s.target.y-46,.72,.55)}else{effect(s.target.x,s.target.y-62,'MISS','#cfd8e6');logMsg((s.bullet?'총탄':'화살')+'  ·  '+s.target.name+'에게 빗나감','#cfd8e6',1)}}}}
 arrows=arrows.filter(s=>s.t<s.dur)
 if(auto){if(feign)auto=false;else{
  if(goal&&goal.id&&(!drops.includes(goal)||!lootCarryOK(byId(goal.id))))goal=null
@@ -2506,7 +2521,7 @@ if(auto){if(feign)auto=false;else{
  }
 }}
 if(impact&&((act==='시전'&&elapsed>=castHitTime())||(!act&&!casting&&a>=HIT_AT[kind]))){
-let e=impact;impact=null;if(clear(X,Y,e.x,e.y)&&dist(e)<(act?380:gear[1]?basicRange():115)){
+let e=impact;impact=null;if(e.hp>0&&clear(X,Y,e.x,e.y)&&dist(e)<=(act&&castKind!=='basic'?380:basicRange())){
  if(act){
   if(castKind==='basic'){hitMonster(e,magicBasicDamage(),'magic');skillFxPush('fxImpact',e.x,e.y-46,.72,.55)}
   else hitMonster(e,magicDamage(),'magic');
@@ -2524,8 +2539,8 @@ if(drops.includes(o)){const it=byId(o.id);if(!it){drops.splice(drops.indexOf(o),
 if(act==='돌던지기'&&!stoneShot&&stoneTarget&&elapsed>=STONE_RELEASE){let e=stoneTarget;stoneTarget=null;stoneShot={x:X,y:Y-58,tx:e.x,ty:e.y-46,flip:e.x<X,t:0,dur:Math.max(.2,Math.min(.5,dist(e)/850)),target:e}}
 if(stoneShot){let s=stoneShot;s.t+=dt;if(s.target&&s.target.hp>0){s.tx=s.target.x;s.ty=s.target.y-46}
 if(s.t>=s.dur){stoneShot=null;skillFxPush('fxStoneFling',s.tx,s.ty-28,.86,.6);if(s.target&&s.target.hp>0){hitMonster(s.target,Math.round(stoneDamage()),'phys');if(s.target.hp>0){if(Math.random()<.25){s.target.stun=Math.max(s.target.stun||0,.8);effect(s.target.x,s.target.y-70,'기절','#ffe08a')}else if(Math.random()<.25){s.target.blind=Math.max(s.target.blind||0,4);effect(s.target.x,s.target.y-70,'암흑','#b39ddb')}}}}}
-const bmEnd=act==='시전'&&castKind==='basic'&&!impact&&a>=duration();
-if(act&&act!=='앉기'&&!(feign&&act==='죽음')&&(bmEnd||elapsed>=times[act].at(-1))){const wasCast=casting;act='';casting=false;castT=0;pendingCast=null;castKind='';if(wasCast&&enemy&&enemy.hp>0)face(enemy.x,enemy.y)}
+const staffCycle=act==='시전'&&castKind==='basic';
+if(act&&act!=='앉기'&&!(feign&&act==='죽음')&&(staffCycle?a>=duration():elapsed>=times[act].at(-1))){const wasCast=casting;act='';casting=false;castT=0;pendingCast=null;castKind='';if(wasCast&&enemy&&enemy.hp>0)face(enemy.x,enemy.y)}
 let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+(joy?.dx||0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+(joy?.dy||0)
 if(dx||dy){
  if(act==='앉기'){d=(Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8;goal=null}
@@ -2538,7 +2553,7 @@ let obj=enemy||goal
 if(obj){
 let range=enemy?approachRange():(obj.id?39:5)
 if(dist(obj)<=range&&clear(X,Y,obj.x,obj.y)){face(obj.x,obj.y)
-if(enemy&&jobClass==='gunner'&&gear[1]&&gunReload>0){walk=0}
+if(enemy&&jobClass==='gunner'&&gear[1]&&kind===10&&gunReload>0){walk=0}
 else if(enemy){if(attackHitType()==='magic'){begin('시전');castKind='basic';impact=obj;a=carry;elapsed=a*times[act].at(-1)/duration();walk=0}else{a=carry;impact=obj;if(jobClass==='gunner'&&gear[1]){gunSide^=1;gunShotDir=d;}walk=0}}
 else{if(obj.id){picking=obj;begin('줍기')}else if(obj.shop){goal=null;shopTab='buy';openMoss('상점')}goal=null}}
 else{let [u,v]=route(X,Y,obj.x,obj.y);dx=u-X;dy=v-Y}}
@@ -2563,7 +2578,7 @@ else{const ms=monStat(m),magic=ms.atkType==='magic';
 if(!magic&&safetyWall&&safetyWall.t>0&&safetyWall.charges>0){safetyWall.charges--;effect(X,Y-100,'세이프티 월','#9fe6ff');logMsg('세이프티 월  ·  '+m.name+'의 근접 공격 흡수 (남은 '+safetyWall.charges+'회)','#9fe6ff',1);if(safetyWall.charges<=0){safetyWall=null;logMsg('세이프티 월  ·  방어막 소진','#cfe0f5',1)}}
 else if(magic&&pneuma&&pneuma.t>0&&Math.hypot(X-pneuma.x,(Y-pneuma.y)*1.28)<=pneuma.r){effect(X,Y-100,'뉴마','#bfe9ff');logMsg('뉴마  ·  '+m.name+'의 원거리 공격 차단','#bfe9ff',1)}
 else{const dmg=magic?takenMagicDamage(m):takenDamage(m);hp=Math.max(0,hp-dmg);logMsg(m.name+(magic?'의 마법 공격':'의 공격')+'  ·  HP −'+dmg,'#ffb4a8',1);effect(X,Y-100,'−'+dmg,'#ff967c')
-if(!hp){dead=true;feign=false;stoneShot=null;stoneTarget=null;goal=enemy=picking=null;auto=false;begin('죽음');logMsg('쓰러졌습니다 · 부활 버튼으로 일어나세요','#ffb4a8',3);for(let e of monsters){e.rage=false;e.atk=0};return}
+if(!hp){arrows=[];dead=true;feign=false;stoneShot=null;stoneTarget=null;goal=enemy=picking=null;auto=false;begin('죽음');logMsg('쓰러졌습니다 · 부활 버튼으로 일어나세요','#ffb4a8',3);for(let e of monsters){e.rage=false;e.atk=0};return}
 if(a>=duration()&&(!act||act==='앉기')&&!(buffs.endure&&buffs.endure.t>0))begin('피격')}}}}
 else if(m.atk<=0){
 let x=m.rage?X:m.x0+40*cos(t*.67+m.i),y=m.rage?Y:m.y0+24*sin(t*.8+m.i)
@@ -2774,7 +2789,7 @@ function hudPortrait(px,py,ps){
  const sX=X,sY=Y,sd=d,sw=walk,sa=a,sact=act,sel=elapsed,sfeign=feign;
  X=0;Y=0;d=0;walk=0;a=99;act='';elapsed=0;feign=false;
  g.save();g.translate(px+ps*.5,py+ps*.99);g.scale(ps/122,ps/122);
- try{hero()}catch(e){}
+ try{gunPreview=true;hero()}catch(e){console.error(e)}finally{gunPreview=false}
  g.restore();
  X=sX;Y=sY;d=sd;walk=sw;a=sa;act=sact;elapsed=sel;feign=sfeign;
  g.restore();
@@ -3673,7 +3688,7 @@ function drawEqPreview(){
  const og=g,sX=X,sY=Y,sd=d,sw=walk,sa=a,sact=act,sel=elapsed,sfeign=feign;
  g=q;X=0;Y=0;d=lockerPrevDir;walk=0;a=99;act='';elapsed=0;feign=false;
  q.save();q.translate(W0/2,H0*.95);q.scale(H0/152,H0/152);
- try{hero()}catch(e){}
+ try{gunPreview=true;hero()}catch(e){console.error(e)}finally{gunPreview=false}
  q.restore();
  g=og;X=sX;Y=sY;d=sd;walk=sw;a=sa;act=sact;elapsed=sel;feign=sfeign;
 }
