@@ -14,14 +14,15 @@ const WEAPON_DEFS=[
  {kind:6,key:'staff',name:'지팡이',atk:4,matk:22,range:330,approach:240,aspdMod:0,hitType:'magic',hand:'two',motionId:'staffcast',jobs:['mage','acolyte']},
  {kind:7,key:'axe',name:'도끼',atk:55,matk:0,range:141,approach:93,aspdMod:0,hitType:'melee',hand:'two',motionId:'axechop',jobs:[]},
  {kind:8,key:'book',name:'책',atk:6,matk:28,range:330,approach:240,aspdMod:0,hitType:'magic',hand:'one',motionId:'bookcast',jobs:[]},
- {kind:9,key:'knuckle',name:'너클',atk:28,matk:12,range:110,approach:84,aspdMod:0,hitType:'melee',hand:'one',motionId:'punch',jobs:[]}
+ {kind:9,key:'knuckle',name:'너클',atk:28,matk:12,range:110,approach:84,aspdMod:0,hitType:'melee',hand:'one',motionId:'punch',jobs:[]},
+{"kind":10,"key":"pistol","name":"쌍권총","atk":24,"matk":0,"range":290,"approach":214,"aspdMod":0,"hitType":"projectile","hand":"two","motionId":"pistol","jobs":["gunner"]},{"kind":11,"key":"rifle","name":"양손 장총","atk":46,"matk":0,"range":395,"approach":320,"aspdMod":0,"hitType":"projectile","hand":"two","motionId":"rifle","jobs":["gunner"]}
 ];
 const weaponDef=k=>WEAPON_DEFS[k]||WEAPON_DEFS[0];
 function curWeaponDef(){return gear[1]?weaponDef(typeKind(weaponItem().type)):null}
 function attackHitType(){const w=curWeaponDef();return w?w.hitType:'melee'}
 function basicRange(){const w=curWeaponDef();return (w?w.range:115)+(w&&w.key==='bow'?(passiveBonus().range||0):0)}
 function approachRange(){const w=curWeaponDef();return w?w.approach:73}
-const HIT_AT=[.34,.16,.51,.51,.35,.30,.40,.45,.40,.18];
+const HIT_AT=[.34,.16,.51,.51,.35,.30,.40,.45,.40,.18,.22,.36];
 const allowed=k=>curClass().weapons.includes(k);
 const typeKind=n=>n>=5?n-2:n,showTab=n=>n===3||n===4||allowed(typeKind(n));
 function weaponItem(){return racks[kind>=3?kind+2:kind][blade]}
@@ -58,7 +59,7 @@ function changeClass(id){
  if(jobClass==='novice')loads[0]=[kind,blade,gear[1]];
  if(sandboxAll||testMode){
   /* 운영자 모드: 직업만 즉시 전환. 정식 육성 데이터(jobChanged·lvJob·expJob·skillPts·classJobs·skills)는 보존 */
-  setJobClass(id);
+  setJobClass(id);if(id==='gunner'){for(const wid of ['pistol0','pistol1','pistol2','pistol3','rifle0','rifle1'])itemsHeld[wid]=Math.max(1,itemsHeld[wid]||0);classLoads.gunner??=[10,0,true]}
   if(!classLoads[id]){
    if(id==='swordsman'||id==='novice')classLoads[id]=(loads[id==='swordsman'?1:0]||[0,0,true]).slice();
    else if(id==='thief'){const di=racks[1].findIndex(o=>itemsHeld[idOf(o)]);classLoads[id]=di>=0?[1,di,true]:[0,0,false]}
@@ -147,7 +148,7 @@ function setSandboxAll(on){
   sandboxAll=true;testMode=true;clearModeCombat();if(adminKeep){sandboxRestore(adminKeep);adminKeep=null}pinAdminStats();checkOwnedGear();
   hp=Math.min(hp,hpMax());mana=Math.min(mana,mpMax());
   save();
-  toast('운영자 모드 ON  ·  전 직업·전 스킬 개방');logMsg('운영자 모드 ON  ·  전 직업·전 스킬 (69종) 개방','#ffe9a8',3);
+  toast('운영자 모드 ON  ·  전 직업·전 스킬 개방');logMsg('운영자 모드 ON  ·  전 직업·전 스킬 (72종) 개방','#ffe9a8',3);
  }else{
   adminKeep=sandboxSnapshot();const keep=sandboxKeep;
   sandboxAll=false;testMode=false;sandboxKeep=null;
@@ -167,7 +168,7 @@ function quickChange(mode){
  const cc=curClass();
  let types=cc.weapons.filter(k=>racks[k<3?k:k+2].some(o=>itemsHeld[idOf(o)]));
  if(!types.length)return toast('현재 직업이 쓸 수 있는 무기가 없습니다');
- if(kind>=3&&blade<2&&itemsHeld[idOf(racks[kind+2][blade+1])]){blade++;gear[1]=true;save();return toast(weaponItem().name)}
+ if(jobClass==='gunner'){const ids=['pistol0','pistol1','pistol2','pistol3','rifle0','rifle1'].filter(id=>itemsHeld[id]>0);const id=ids[(ids.indexOf(gear[1]?idOf(weaponItem()):null)+1)%ids.length];if(equipItem(id))toast(byId(id).name);return}if(kind>=3&&blade+1<racks[kind+2].length&&itemsHeld[idOf(racks[kind+2][blade+1])]){blade++;gear[1]=true;save();return toast(weaponItem().name)}
  let k=types[(types.indexOf(kind)+1)%types.length];
  choose(k);blade=racks[k>=3?k+2:k].findIndex(o=>itemsHeld[idOf(o)]);
  if(gear[1]&&isTwoHand(weaponItem())){gear[2]=false;offhandId=null;toast('양손 무기  ·  왼손 장비 해제')}
@@ -191,6 +192,7 @@ const sockets={
 [69,65,100,53],[67,74,104,80],[68,71,105,67],[68,65,103,51],
 [70,61,101,47],[68,71,105,73],[67,69,105,65],[70,65,104,47]]}
 function fieldWeapon(q,k,x,y,ang,scale,i=blade,part=false){
+if(k===10||k===11){q.save();q.translate(x,y);q.rotate(-.58);q.scale(scale,scale);for(let b of k===10?[-12,12]:[0]){q.fillStyle='#543627';q.fillRect(-6,b-5,k===10?32:55,11);q.fillRect(-7,b,10,14);q.fillStyle='#465064';q.fillRect(6,b-8,k===10?29:65,7);q.fillStyle='#edba56';q.fillRect(3,b-9,5,12)}q.restore();return}
 q.save();q.translate(x,y);q.rotate(ang);q.scale(scale,scale);q.lineJoin='round'
 const gold='#ffc960',dark='#432936',gem=['#3574bc','#ff383e','#10b6a6'][i]
 function path(str,fill,line=dark,size=1.9){let p=new Path2D(str);if(fill){q.fillStyle=fill;q.fill(p)}if(line){q.strokeStyle=line;q.lineWidth=size;q.stroke(p)}}
@@ -401,7 +403,7 @@ function roundShield(x,y,r){g.save();g.translate(x,y);g.scale(r==2?.55:.85,1);fo
 let blade=0,freeze=-1
 const names=['철검','빙하검','황금검','화염검']
 
-items.push({type:5,i:0,title:'양손검',name:'새벽 대검',group:'great'},{type:6,i:0,title:'창',name:'붉은깃 창',group:'pike'},...['홍련 대검','빙정 대검','삼지창','청룡창'].map((name,j)=>({name,type:j<2?5:6,i:j%2+1,title:j<2?'양손검':'창',group:j<2?'great':'pike'})));items.push({type:7,i:0,title:'활',name:'단풍나무 활',group:'bow'},{type:8,i:0,title:'지팡이',name:'참나무 지팡이',group:'staff'},...['바람결 장궁','은빛 사냥궁'].map((name,j)=>({name,type:7,i:j+1,title:'활',group:'bow'})),...['수정 지팡이','별빛 지팡이'].map((name,j)=>({name,type:8,i:j+1,title:'지팡이',group:'staff'})));const racks=Array.from({length:12},(_,i)=>items.filter(o=>o.type===i))
+items.push({type:5,i:0,title:'양손검',name:'새벽 대검',group:'great'},{type:6,i:0,title:'창',name:'붉은깃 창',group:'pike'},...['홍련 대검','빙정 대검','삼지창','청룡창'].map((name,j)=>({name,type:j<2?5:6,i:j%2+1,title:j<2?'양손검':'창',group:j<2?'great':'pike'})));items.push({type:7,i:0,title:'활',name:'단풍나무 활',group:'bow'},{type:8,i:0,title:'지팡이',name:'참나무 지팡이',group:'staff'},...['바람결 장궁','은빛 사냥궁'].map((name,j)=>({name,type:7,i:j+1,title:'활',group:'bow'})),...['수정 지팡이','별빛 지팡이'].map((name,j)=>({name,type:8,i:j+1,title:'지팡이',group:'staff'})));items.push({type:12,i:0,title:'쌍권총',name:'새벽의 쌍권총',group:'pistol'},{type:13,i:0,title:'양손 장총',name:'황혼의 장총',group:'rifle'});items.push(...['황동 쌍권총','청금 쌍권총','흑철 쌍권총'].map((name,j)=>({type:12,i:j+1,title:'쌍권총',name,group:'pistol'})),{type:13,i:1,title:'양손 장총',name:'청금 장총',group:'rifle'});const racks=Array.from({length:14},(_,i)=>items.filter(o=>o.type===i))
 // ═══════════════════════════════════════════════════════════════════════
 //  2026-12-24: 캐릭터 스탯(6 + 파생 8) · 10슬롯 장비 · 가방 · 무게 시스템
 // ═══════════════════════════════════════════════════════════════════════
@@ -449,14 +451,14 @@ const STARTER_EXTRA=['head5','mid0','bot0','armor0','cape0','shoes0','acc0','acc
    o.slot='shield';o.wt=6+o.i*2;o.st={def:4+o.i*2,mdef:Math.floor(o.i/2)};
    o.desc='왼손 방패. 물리 피해를 줄입니다.';
   }else{ // 무기 (0 한손검, 1 단검, 2 둔기, 5 양손검, 6 창, 7 활, 8 지팡이)
-   const base={0:34,1:23,2:49,5:59,6:43,7:26,8:4}[o.type]||16;
+   const base={0:34,1:23,2:49,5:59,6:43,7:26,8:4,12:24,13:46}[o.type]||16;
    const w0={0:8,1:5,2:10,5:12,6:10,7:6,8:8}[o.type]||8;
    const spd=0; // weapon delay included in baseSpeedTable
    const bonus={0:{hit:1},1:{hit:4,flee:2},2:{cri:1},5:{cri:1},6:{hit:2},7:{hit:2},8:{}}[o.type]||{};
    const matkW={8:22+o.i*3}[o.type]||0;
    o.slot='weapon';o.wt=w0+o.i*(o.type===2?2:1);
    o.st=Object.assign({atk:base+o.i*2,aspd:spd},matkW?{matk:matkW}:null,bonus);
-   o.desc={0:'한손검. 검사·노비스·상인이 사용할 수 있습니다.',1:'단검. 빠르고 명중이 높습니다 (노비스·도둑).',2:'둔기. 묵직한 한 방 (노비스·상인·복사).',5:'양손검. 강한 공격력 (검사 전용).',6:'창. 긴 사거리 (검사 전용).',7:'활. 화살을 쏘는 원거리 기본공격 (궁수 전용).',8:'지팡이. MATK 기반 원거리 마법 공격·시전시간 (마법사·복사 전용).'}[o.type]||'무기.';
+   o.desc={12:'거너 전용 · 좌우 교대 사격 · 사거리 290',13:'거너 전용 · 양손 조준 · 사거리 395',0:'한손검. 검사·노비스·상인이 사용할 수 있습니다.',1:'단검. 빠르고 명중이 높습니다 (노비스·도둑).',2:'둔기. 묵직한 한 방 (노비스·상인·복사).',5:'양손검. 강한 공격력 (검사 전용).',6:'창. 긴 사거리 (검사 전용).',7:'활. 화살을 쏘는 원거리 기본공격 (궁수 전용).',8:'지팡이. MATK 기반 원거리 마법 공격·시전시간 (마법사·복사 전용).'}[o.type]||'무기.';
   }
  }
  for(const [grp,list] of EXTRA_DEFS){
@@ -497,7 +499,7 @@ function jobBonus(){
  const jl=Math.max(0,lvJob-1);
  if(jobClass==='swordsman')return {STR:2+Math.floor(jl/2),AGI:1,VIT:1+Math.floor(jl/4),INT:0,DEX:1,LUK:0};
  if(jobClass==='novice')return {STR:2+Math.floor(jl/4),AGI:1,VIT:1+Math.floor(jl/4),INT:0,DEX:1,LUK:0};
- const J={mage:{INT:3+Math.floor(jl/2),DEX:1,STR:0,AGI:0,VIT:0,LUK:0},archer:{DEX:3+Math.floor(jl/2),AGI:1,STR:0,VIT:0,INT:0,LUK:0},thief:{AGI:3+Math.floor(jl/2),DEX:1,STR:1,VIT:0,INT:0,LUK:0},merchant:{STR:2+Math.floor(jl/2),VIT:2,DEX:1,AGI:0,INT:0,LUK:0},acolyte:{INT:2+Math.floor(jl/2),VIT:2,DEX:1,STR:0,AGI:0,LUK:0}}[jobClass];
+ const J={gunner:{DEX:3+Math.floor(jl/2),AGI:1,STR:0,VIT:0,INT:0,LUK:0},mage:{INT:3+Math.floor(jl/2),DEX:1,STR:0,AGI:0,VIT:0,LUK:0},archer:{DEX:3+Math.floor(jl/2),AGI:1,STR:0,VIT:0,INT:0,LUK:0},thief:{AGI:3+Math.floor(jl/2),DEX:1,STR:1,VIT:0,INT:0,LUK:0},merchant:{STR:2+Math.floor(jl/2),VIT:2,DEX:1,AGI:0,INT:0,LUK:0},acolyte:{INT:2+Math.floor(jl/2),VIT:2,DEX:1,STR:0,AGI:0,LUK:0}}[jobClass];
  return J||{STR:0,AGI:0,VIT:0,INT:0,DEX:0,LUK:0};
 }
 function statTotals(){
@@ -507,7 +509,7 @@ function statTotals(){
 }
 function derived(){
  const t=statTotals(),gs=gearStats(),sb=passiveBonus(),bb=buffBonus(),unarmed=gear[1]?0:16,D={};
- D.ATK={base:Math.floor(t.STR*1.5+t.DEX*.3)+unarmed,gear:gs.atk,sk:sb.atk};D.ATK.total=D.ATK.base+D.ATK.gear+D.ATK.sk;
+ D.ATK={base:Math.floor(jobClass==='gunner'&&gear[1]?t.DEX*1.5+t.STR*.3:t.STR*1.5+t.DEX*.3)+unarmed,gear:gs.atk,sk:sb.atk};D.ATK.total=D.ATK.base+D.ATK.gear+D.ATK.sk;
  D.MATK={base:Math.floor(t.INT*2+t.DEX*.5),gear:gs.matk,sk:sb.matk};D.MATK.total=D.MATK.base+D.MATK.gear+D.MATK.sk;
  D.DEF={base:Math.floor(t.VIT*.8),gear:gs.def,sk:sb.def+bb.defAdd};D.DEF.total=D.DEF.base+D.DEF.gear+D.DEF.sk;
  D.MDEF={base:Math.floor((t.INT+t.VIT)*.4),gear:gs.mdef,sk:sb.mdef+bb.mdefAdd};D.MDEF.total=D.MDEF.base+D.MDEF.gear+D.MDEF.sk;
@@ -530,6 +532,7 @@ function castHitTime(){return Math.max(.35,.85-Math.max(0,statTotals().DEX-2)*.0
 const baseSpeedTable={
  novice:{bare:150,dagger:135,sword:130,mace:130,staff:135},
  swordsman:{bare:160,dagger:150,sword:145,great:140,mace:135,pike:130,axe:125},
+ gunner:{bare:160,pistol:155,rifle:119},
  archer:{bare:160,dagger:140,bow:130},
  thief:{bare:160,dagger:150,sword:135,bow:115},
  mage:{bare:150,dagger:130,staff:140},
@@ -571,7 +574,7 @@ function spendStat(k){
  toast(k+' '+v+' → '+(v+1)+'   ·   스탯 포인트 −'+c);
  return true;
 }
-function afterEquipChange(){
+function afterEquipChange(){if(jobClass==='gunner'){impact=null;a=5;gunFlash=gunReload=gunCount=0;}
  hp=Math.min(hp,hpMax());mana=Math.min(mana,mpMax());
  loads[+swordsman]=[kind,blade,gear[1]];
  classLoads[jobClass]=[kind,blade,gear[1]];
@@ -757,7 +760,7 @@ const poses=ends.map((e,i)=>(e+(ends[i-1]||0))/2)
 const classes=['한손검','단검','둔기'],skins=[names,['은빛 단검','서리 송곳','황금 송곳','홍련 단검'],['철퇴','빙하 철퇴','왕실 철퇴','홍련 철퇴']]
 let kind=0,slow=false
 const beats=[ends,[.053,.122,.168,.24,.288,.35,.438],[.084,.175,.374,.443,.505,.566,.624,.775,.90,1.045]]
-beats.push([.15,.42,.55,.73,.92,1.12],[.12,.27,.385,.51,.69,.86]);beats.push([.06,.14,.24,.36,.50,.64,.78],[.07,.16,.30,.48,.66,.86,1.06],[.14,.34,.52,.70,.90,1.08],[.11,.24,.42,.62,.82,1.0],[.09,.20,.36,.56,.78,.96]);function duration(){return (beats[kind]||beats[0]).at(-1)}
+beats.push([.15,.42,.55,.73,.92,1.12],[.12,.27,.385,.51,.69,.86]);beats.push([.06,.14,.24,.36,.50,.64,.78],[.07,.16,.30,.48,.66,.86,1.06],[.14,.34,.52,.70,.90,1.08],[.11,.24,.42,.62,.82,1.0],[.09,.20,.36,.56,.78,.96]);beats.push([.64],[.96]);function duration(){return (beats[kind]||beats[0]).at(-1)}
 function choose(i){
 kind=i;blade=0;gear[1]=true;freeze=-1;a=3;held=false;walk=0;target=null;auto=false;}
 function special(r){
@@ -936,6 +939,7 @@ function arrowFlight(s){
  const p=clamp(s.t/s.dur,0,1);
  const tx=s.target?.hp>0?s.target.x:s.tx,ty=s.target?.hp>0?s.target.y-46:s.ty;
  const dx=tx-s.x,dy=ty-s.y,angle=Math.atan2(dy,dx);
+ if(s.bullet){g.save();g.translate(s.x+dx*p,s.y+dy*p);g.rotate(angle);g.fillStyle='#ffb135';g.fillRect(-15,-2,16,4);g.fillStyle='#fff7c2';g.fillRect(-10,-1,11,2);g.restore();return}
  arrowInk(s.x+dx*p,s.y+dy*p,angle,s.len||48)
 }
 
@@ -1278,7 +1282,103 @@ function fullThief(){
  g.restore()
 }
 
-function hero(){
+let gunSide=0,gunArt={},gunReload=0,gunFlash=0,gunCount=0,gunShotDir=0;
+const gunMotion=(()=>{
+const frames=[
+[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],
+[0,1,2,2,2,3,3,3,4,5,6,6,7,7,0,0],
+[0,0,4,4,5,5,5,5,5,5,5,5,5,5,5,5],
+[0,0,6,6,6,7,7,7,7,7,7,7,7,7,7,7],
+[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],
+[0,4,4,5,5,4,0,6,6,0,7,7,7,0,0,0]]
+function paint(ctx,art,sex,d,act,j,variant=0){
+let r=Math.min(d,8-d),i=frames[act][j],sheet=(act===1||((act===2||act===3)&&i===0)?'s':act>=4?'p':'a')+sex+r
+ctx.save();ctx.scale(d>4?-1:1,1)
+ctx.fillStyle='#62391928';ctx.beginPath();ctx.ellipse(0,0,act===3&&i===7?63:35,6,0,0,Math.PI*2);ctx.fill()
+let xo=-68.5
+if((act===2||act===3)&&i>=4)xo=-75
+if(act===1&&r===2)xo+=sex?0:[4,3,3,8,5,3,4,3][i]
+if(act===1&&j>=2&&j<8){
+ctx.save();ctx.scale(1,.24);ctx.strokeStyle='#ce8b24';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,54-3*j,54-3*j,0,0,7);ctx.stroke();ctx.restore()
+for(let k=0;k<9;k++){let x=Math.cos(k*2.4+j*.2)*40,y=-((j*6+k*17)%73);ctx.fillStyle='#f7ac21';ctx.fillRect(x,y,2,5);ctx.fillRect(x-2,y+2,6,1)}
+}
+ctx.translate(xo,-143)
+if(act===5&&(r>=1&&r<=3)&&(j===7||j===8))i=7
+ctx.drawImage(art[sheet],i%4*300,(i>>2)*300,300,300,0,0,150,150)
+if(act===5&&[2,8,11].includes(j)){const arr=muzzles[sex][r];for(let [x,y] of (j===2?[arr[0]]:j===8?[arr[1]]:arr.slice(2))){ctx.save();ctx.translate(x,y);ctx.rotate([0,0,-.05,-.35,0][r]);burst(ctx,r,.73);ctx.restore()}}
+if(act===1){
+const [x,y,deg]=rifles[sex][r][i],len=variant?[0,15,23,16,7][r]:0
+ctx.save();ctx.translate(x,y);ctx.rotate(deg*Math.PI/180)
+if(len){ctx.fillStyle='#31252a';ctx.fillRect(-6,-2.4,len+6,4.8);ctx.fillStyle='#2c6172';ctx.fillRect(-6,-1.6,len+5,3.2);ctx.fillStyle='#b3e0e6';ctx.fillRect(-6,-1.5,len+4,.65);ctx.fillStyle='#ffca5f';for(let n of [-5,len-3])ctx.fillRect(n,-2.5,2.5,5)}
+else if(variant){ctx.strokeStyle='#db9726';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.stroke()}
+if(j===7||j===8){ctx.translate(len,0);burst(ctx,r,j===7?1:.5)}
+ctx.restore()
+}
+ctx.restore()
+}
+function burst(c,r,k){c.save();c.scale(k,k);for(let col of ['#f47a12','#ffc423','#fffece']){c.fillStyle=col;c.beginPath();for(let i=0;i<18;i++){let a=i*Math.PI/9,z=i%2?6:12+(i%4)*3;c.lineTo((r&&r!==4?10:0)+Math.cos(a)*z,Math.sin(a)*z*.8)}c.closePath();c.fill();c.scale(.68,.68)}c.restore()}
+const muzzles=[
+[[[32,65],[112,63],[47,69],[90,69]],[[120,70],[100,74],[100,74],[126,73]],[[125,66],[120,79],[120,79],[128,67]],[[123,61],[110,55],[110,55],[126,61]],[[121,67],[11,67],[14,67],[121,67]]],
+[[[29,57],[108,62],[49,62],[91,62]],[[123,58],[94,68],[94,68],[128,64]],[[120,58],[114,67],[114,67],[125,57]],[[123,51],[116,53],[116,53],[132,60]],[[124,56],[8,58],[9,59],[127,58]]]]
+
+const rifles=[[
+[[68,124,90],[69,76,90],[68,67,90],[68,71,90],[78,58,90],[68,72,90],[68,72,90],[68,82,90]],
+[[105,132,38],[119,110,25],[122,99,24],[126,96,23],[121,52,-21],[123,83,7],[122,88,12],[118,113,26]],
+[[127,121,30],[132,79,-1],[137,69,-2],[148,76,-2],[134,49,-16],[133,57,-11],[136,67,-2],[129,90,7]],
+[[124,108,24],[122,57,-25],[126,48,-20],[129,46,-22],[122,35,-32],[123,47,-23],[126,52,-15],[123,61,-21]],
+[[98,91,-10],[94,65,-22],[95,60,-23],[95,61,-24],[96,52,-42],[95,59,-30],[96,61,-20],[94,70,-20]]],[
+[[69,124,90],[69,66,90],[68,57,90],[67,68,90],[84,46,90],[69,65,90],[68,59,90],[66,121,90]],
+[[113,129,40],[121,105,24],[123,89,24],[123,89,19],[117,46,-28],[124,82,11],[124,85,13],[118,124,39]],
+[[124,115,29],[131,72,-1],[134,62,-2],[142,69,-1],[128,44,-20],[130,56,-11],[134,63,-2],[125,106,28]],
+[[125,106,24],[123,57,-25],[127,48,-18],[126,50,-21],[122,36,-37],[123,45,-22],[127,52,-15],[125,61,-21]],
+[[104,82,-18],[102,54,-25],[104,46,-19],[107,54,-15],[108,36,-42],[103,45,-29],[106,48,-20],[105,69,-29]]]];return {paint,burst,muzzles,rifles}})();
+const gunTips=[[[107,65],[131,69],[128,76],[131,54],[133,58]],[[118,65],[137,69],[136,75],[138,57],[137,55]]];
+function gunTip(sex,r){
+ if(kind===11){let [x,y,t]=gunMotion.rifles[sex][r][3],l=blade?[0,15,23,16,7][r]:0;return [x+(!sex&&r===2?8:0)+l*Math.cos(t*pi/180),y+l*Math.sin(t*pi/180)]}
+ return gunSide?gunMotion.muzzles[sex][r][0]:gunTips[sex][r]
+}
+function gunLine(e){
+ const r=Math.min(d,8-d),[x,y]=gunTip(male?0:1,r);gunFlash=.065;
+ if(kind===10&&++gunCount>=8){gunReload=.98;gunCount=0}
+ return {x:X+(x-68.5)*.8*(d>4?-1:1),y:Y+(y-143)*.8,bullet:true}
+}
+function drawGunner(){
+ const sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,down=dead||act==='죽음'||act==='부활'||feign,sit=act==='앉기'||act==='일어나기',pc=pendingCast,quick=pc?.id==='gun-quick',rifle=pc?.id==='gun-focus'||(!quick&&kind===11),atk=!act&&a<duration(),fire=gunFlash>0,stepF=walk?Math.floor(walk*8)%4:0;
+ g.save();g.translate(X,Y);g.scale(.8,.8);
+ if(gear[0]&&!down)capBack(r,[0,sit||act==="줍기"?-70:-103,0,1.03],atlas[r+"a0"]);
+ const cell=(key,i)=>{g.save();g.scale(flip,1);g.fillStyle='#62391928';g.beginPath();g.ellipse(0,0,down?48:34,6,0,0,7);g.fill();g.drawImage(gunArt[key+sex],300*i,300*r,300,300,-68.5,-143,150,150);g.restore()};
+ if(down||sit)cell('b',down?3:2);
+ else if(act==='줍기')cell('b',2);
+ else if(!gear[1]&&!pc)cell('c',0);
+ else if(rifle){
+ let u=pc?elapsed/Math.max(.01,pc.at):a/.36;
+ if(atk||pc||fire)gunMotion.paint(g,gunArt,sex,d,1,fire?7:u<1?Math.floor(u*7):Math.min(15,8+Math.floor((u-1)*5)),blade);
+ else gunMotion.paint(g,gunArt,sex,d,0,stepF)
+ }else if(gunReload>0&&!fire&&!pc)cell(gunReload>.72||gunReload<.19?'c':'b',gunReload>.72||gunReload<.19?3:0);
+ else if(atk||pc||fire){
+ const u=pc?elapsed/Math.max(.01,pc.at):a/.22;
+ if(!fire&&(u<.3||u>2.5))gunMotion.paint(g,gunArt,sex,d,4,0);
+ else{
+ const kick=!fire&&u>1&&u<1.65;
+ g.save();if(kick)g.translate(-flip*3,-2);
+ if(quick)gunMotion.paint(g,gunArt,sex,d,5,10);
+ else if(gunSide)gunMotion.paint(g,gunArt,sex,d,5,1);
+ else cell('c',2);
+ g.scale(flip,1);g.translate(-68.5,-143);
+ for(const [x,y] of quick?gunMotion.muzzles[sex][r].slice(2):[gunTip(sex,r)]){
+ g.save();g.translate(x,y);g.rotate([0,.08,0,-.3,0][r]);
+ if(blade&&!kick){g.fillStyle=['','#df912e','#2e7398','#282232'][blade];g.fillRect(r%4?-11:-3,-3,r%4?14:6,6);g.fillStyle='#fff3aa';g.fillRect(-1,-3,1,6)}
+ if(fire)gunMotion.burst(g,r,.78);g.restore()
+ }g.restore()
+ }
+ }else gunMotion.paint(g,gunArt,sex,d,4,stepF);
+ if(gear[0]&&!down)wear(r,[0,sit||act==="줍기"?-70:-103,0,1.03],atlas[r+"a0"]);
+ g.restore()
+ 
+}
+
+function hero(){if(jobClass==='gunner')return drawGunner();
+
  if(jobClass==="thief"&&thiefSheets)return fullThief();
  if(jobClass==="archer"&&archerSheets)return fullArcher();
  if(jobClass==="mage"&&wizSheets)return fullMage();
@@ -1302,7 +1402,7 @@ function hero(){
  bodyPose()
  }finally{walk=w;g.restore()}
 }
-function bodyPose(){if(jobSheet&&CLASS_ORDER.indexOf(jobClass)>=2)return drawJob();if(swordsman||SWORD_ART.includes(jobClass)){swordHero();return}let r=Math.min(d,8-d),k=a<.145?1:a<.28?2:a<.435?3:0,step=Math.floor(walk*7)%4
+function bodyPose(){if(jobClass==='gunner')return drawGunner();if(jobSheet&&CLASS_ORDER.indexOf(jobClass)>=2)return drawJob();if(swordsman||SWORD_ART.includes(jobClass)){swordHero();return}let r=Math.min(d,8-d),k=a<.145?1:a<.28?2:a<.435?3:0,step=Math.floor(walk*7)%4
 let f=atlas[r+(k?'a'+k:walk?'w'+(r==0||r==4?[0,1,3,2][step]:step):'a0')]
 if(walk&&!k){
 let phase=Math.floor(walk*6.85)%4
@@ -1436,11 +1536,12 @@ const SKILL_RANGE=330,STONE_DMG=30,HEAL_AMOUNT=35,HEAL_CD=20,STONE_CD=3,WARM_TIM
 const AUTO_POTION_AT=.5,POTION_HEAL=40
 // ═══════════ 4차 개발: 직업 · 스킬 트리 · 퀵바 데이터 (2026-12-24) ═══════════
 // 2003 클래식 RO 스킬 육성 구조 참고 · 2차 직업 확장을 위해 (cls, tier, parent)로 분리
-const CLASS_ORDER=['novice','swordsman','mage','archer','thief','merchant','acolyte'];
+const CLASS_ORDER=['novice','swordsman','mage','archer','thief','merchant','acolyte','gunner'];
 const CLASSES={
  novice:{id:'novice',name:'노비스',tier:0,parent:null,jobMax:10,weapons:[0,1,2],shield:true,dualDagger:false,color:'#b04b35',combat:'기본 근접 공격·생존 스킬',keySkills:'응급치료 · 죽은 척하기 · 기본 기능',desc:'초보 직업. 한손검·단검·둔기와 방패를 들 수 있고 노비스 공통 스킬을 익힙니다.'},
  swordsman:{id:'swordsman',name:'검사',tier:1,parent:'novice',jobMax:50,secondJobs:['knight','crusader'],weapons:[0,3,4],shield:true,dualDagger:false,color:'#325fa6',combat:'근접 물리 공격·높은 생존력(방패·인듀어)',keySkills:'배쉬 · 매그넘 브레이크 · 인듀어',desc:'한손검·양손검·창과 방패를 쓰는 1차 직업. 방패를 들면 피해를 막습니다.'},
  mage:{id:'mage',name:'마법사',tier:1,parent:'novice',jobMax:50,secondJobs:['wizard','sage'],weapons:[6],shield:false,dualDagger:false,color:'#6a3fa0',combat:'MATK 기반 원거리 마법·시전시간·범위 공격',keySkills:'파이어 볼트 · 파이어 볼 · 썬더 스톰',desc:'지팡이로 원소 마법을 펼치는 1차 직업. 지팡이 기본공격도 MATK 기반 마법이며 방패를 들 수 없습니다.'},
+ gunner:{id:'gunner',name:'거너',tier:1,parent:'novice',jobMax:50,secondJobs:['rebellion'],weapons:[10,11],shield:false,dualDagger:false,color:'#825637',combat:'쌍권총 교대 사격 · 장총 정밀 사격',keySkills:'총기 숙련 · 퀵 드로우 · 정밀 사격',desc:'두 총기를 교체해 싸우는 원거리 직업. 장총은 상점에서 구매할 수 있습니다.'},
  archer:{id:'archer',name:'궁수',tier:1,parent:'novice',jobMax:50,secondJobs:['hunter','bard'],weapons:[5],shield:false,dualDagger:false,color:'#2f7a4f',combat:'활 원거리 기본공격·화살 투사체·명중(HIT) 중심',keySkills:'더블 스트레이핑 · 애로우 샤워 · 독수리의 눈',desc:'활로 화살을 쏘는 원거리 1차 직업. 기본공격이 투사체 판정이며 방패를 들 수 없습니다.'},
  thief:{id:'thief',name:'도둑',tier:1,parent:'novice',jobMax:50,secondJobs:['assassin','rogue'],weapons:[1],shield:false,dualDagger:true,color:'#474a63',combat:'빠른 공격·회피(FLEE)·이중 공격·독·쌍수 단검',keySkills:'인베넘 · 스틸 · 하이딩',desc:'단검과 회피의 1차 직업. 단검 두 자루를 양손에 들 수 있습니다(쌍수).'},
  merchant:{id:'merchant',name:'상인',tier:1,parent:'novice',jobMax:50,secondJobs:['blacksmith','alchemist'],weapons:[0,2],shield:true,dualDagger:false,color:'#8a5a00',combat:'골드 소모 스킬·무게 보너스·경제 특화',keySkills:'매머나이트 · 오버차지 · 카트 리볼루션',desc:'둔기·한손검과 방패를 쓰는 1차 직업. 무게와 골드를 다룹니다.'},
@@ -1449,9 +1550,9 @@ const CLASSES={
 const SWORD_ART=['swordsman','thief','merchant'];
 function curClass(){return CLASSES[jobClass]||CLASSES.novice}
 function classColorOf(cid){return (CLASSES[cid]||CLASSES.novice).color}
-function setJobClass(id){jobClass=CLASSES[id]?id:'novice';swordsman=jobClass==='swordsman'}
+function setJobClass(id){gunFlash=gunReload=gunCount=0;jobClass=CLASSES[id]?id:'novice';swordsman=jobClass==='swordsman'}
 function jobMax(){const c=curClass();return c.jobMax||(c.tier>=1?50:10)}
-const JOB_STARTER={swordsman:null,mage:'staff0',archer:'bow0',thief:'dagger0',merchant:'mace0',acolyte:'mace0'};
+const JOB_STARTER={gunner:'pistol0',swordsman:null,mage:'staff0',archer:'bow0',thief:'dagger0',merchant:'mace0',acolyte:'mace0'};
 function isTwoHand(it){return !!it&&(it.twoHand||weaponDef(typeKind(it.type)).hand==='two')}
 function isDagger(it){return !!it&&typeKind(it.type)===1}
 // ── 5차: 정식 전직 — 조건 확인·확인 절차·불가능 장비 자동 해제(가방 반환)·직업별 Job/스킬포인트 분리·중복 지급 방지 ──
@@ -1480,7 +1581,7 @@ function formalJobChange(id){
  if(keepW){kind=typeKind(keepW.type);blade=keepW.i;gear[1]=true}else{kind=cc.weapons[0]??0;blade=0;gear[1]=false}
  classLoads[id]=[kind,blade,gear[1]];loads[+swordsman]=[kind,blade,gear[1]];
  const gid=JOB_STARTER[id],granted=gid&&byId(gid)?byId(gid):null;
- if(granted){itemsHeld[gid]=Math.max(1,itemsHeld[gid]|0);delete starterGone[gid]}
+ if(granted){itemsHeld[gid]=Math.max(1,itemsHeld[gid]|0);delete starterGone[gid];if(id==='gunner'){choose(10);classLoads[id]=[10,0,true]}}
  enforceEquipRules();hp=Math.min(hp,hpMax());mana=Math.min(mana,mpMax());syncQuestSkills();
  lastJobChange={class:id,returned:returned.slice(),granted:granted?granted.name:null};
  save();
@@ -1496,8 +1597,8 @@ const PAS_LABEL={hp:'최대 HP',mp:'최대 MP',atk:'ATK',matk:'MATK',def:'DEF',m
 // 스킬 고유 ID(SKILLS key) ↔ 이미지/이펙트 리소스는 분리(레지스트리). 미등록 아이콘은 벡터 글리프로 대체.
 const SKILLS={};
 function sk(o){SKILLS[o.id]=o;return o}
-// ── 2026-12-26: 라그나로크 온라인(Pre-Renewal) 원작 1차 직업 스킬 69종 (기본 + 퀘스트) ──
-// 노비스 3 · 검사 10 · 마법사 14 · 궁수 7 · 도둑 10 · 상인 10 · 복사 15 = 69종
+// ── 2026-12-26: 라그나로크 온라인(Pre-Renewal) 원작 1차 직업 스킬 72종 (기본 + 퀘스트) ──
+// 노비스 3 · 검사 10 · 마법사 14 · 궁수 7 · 도둑 10 · 상인 10 · 복사 15 = 72종
 // 2차 직업 스킬 및 비원작 임의 스킬 제외. 퀘스트 스킬은 quest:true(퀘스트 배지, 포인트 무료).
 function knb(x){return Math.max(1,Math.round(x))}
 // ═══ 노비스 (3종) ═══
@@ -1531,6 +1632,9 @@ sk({id:'lightning-bolt',ro:'MG_LIGHTNINGBOLT',cls:'mage',name:'라이트닝 볼�
 sk({id:'thunder-storm',ro:'MG_THUNDERSTORM',cls:'mage',name:'썬더 스톰',type:'active',kind:'damage',dmgType:'magic',max:10,tier:3,pos:1,base:1,job:4,icon:'icThunderStorm',req:[['lightning-bolt',4]],desc:'벼락을 퍼부어 대상 주변 130 거리의 몬스터를 모두 공격합니다.',mp:lv=>26+2*lv,cd:lv=>Math.max(2.5,8-.4*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,aoe:130,pow:magicP(105,14),onTxt:()=>'대상 주변 130 범위 낙뢰'});
 sk({id:'energy-coat',ro:'MG_ENERGYCOAT',cls:'mage',name:'에너지 코트',type:'active',kind:'buff',quest:true,max:1,tier:4,pos:1,base:1,job:10,icon:'icEnergyCoat',desc:'마력 막을 둘러 남은 MP 비율에 따라 받는 물리 피해를 줄입니다. 타격마다 MP를 3% 소모합니다. (퀘스트 · 무료 습득)',mp:30,cd:60,cast:0,range:0,motion:null,dur:90,buff:lv=>({energyCoat:1}),buffTxt:()=>'남은 MP 비례 물리 피해 감소 (최대 30%) · 타격 시 MP 3% 소모'});
 // ═══ 궁수 (7종: 기본 5 + 퀘스트 2) ═══
+sk({id:'gun-training',ro:'GN_TRAIN',cls:'gunner',name:'총기 숙련',type:'passive',max:10,tier:1,pos:0,base:1,job:1,pas:lv=>({hit:lv*2}),desc:'사격 훈련으로 명중이 증가합니다.'});
+sk({id:'gun-quick',ro:'GN_QUICK',cls:'gunner',name:'퀵 드로우',type:'active',kind:'damage',max:10,tier:1,pos:1,base:1,job:1,desc:'쌍권총으로 두 발을 쏩니다.',mp:lv=>6+lv,cd:2,cast:.24,range:290,motion:'돌던지기',needTarget:true,hits:2,pow:lv=>Math.round(basicDamage(false)*(.75+.08*lv))});
+sk({id:'gun-focus',ro:'GN_FOCUS',cls:'gunner',name:'정밀 사격',type:'active',kind:'damage',max:10,tier:2,pos:0,base:1,job:2,req:[['gun-training',1]],desc:'양손 장총으로 먼 적을 조준합니다.',mp:lv=>9+lv,cd:3,cast:.47,range:395,motion:'돌던지기',needTarget:true,pow:lv=>Math.round(basicDamage(false)*(1.9+.22*lv))});
 sk({id:'owl-eye',ro:'AC_OWL',cls:'archer',name:'올빼미의 눈',type:'passive',max:10,tier:1,pos:0,base:1,job:1,pas:lv=>({dex:lv}),desc:'어둠 속을 꿰뚫어 DEX가 오릅니다.'});
 sk({id:'vulture',ro:'AC_VULTURE',cls:'archer',name:'독수리의 눈',type:'passive',max:10,tier:2,pos:0,base:1,job:2,req:[['owl-eye',3]],pas:lv=>({hit:3*lv,range:5*lv}),desc:'활 사거리와 HIT가 오릅니다. (활 장착 시 사거리 증가)'});
 sk({id:'concentration',ro:'AC_CONCENTRATION',cls:'archer',name:'집중력 향상',type:'active',kind:'buff',max:10,tier:3,pos:0,base:1,job:3,req:[['vulture',1]],desc:'잠시 마음을 집중해 AGI·DEX를 높입니다.',mp:lv=>15+lv,cd:lv=>Math.max(10,40-2*lv),cast:0,range:0,motion:null,dur:lv=>20+2*lv,buff:lv=>({agiAdd:lv,dexAdd:lv,aspdAdd:Math.floor(lv/2)}),buffTxt:lv=>'AGI +'+lv+' · DEX +'+lv+' · 공격 지연 감소 '+Math.floor(lv/2)+'%'});
@@ -2094,6 +2198,7 @@ function useSkill(id){
  return useActiveSkill(s,skillLv(id))
 }
 function useActiveSkill(s,lv){
+ if(s.cls==='gunner'&&gunReload>0&&!sandboxAll)return toast('재장전 중입니다');if(!sandboxAll&&s.cls==='gunner'&&(!gear[1]||kind!==(s.id==='gun-quick'?10:11)))return toast(s.id==='gun-quick'?'쌍권총을 장착하세요':'양손 장총을 장착하세요');
  const id=s.id,cost=skMpCost(s,lv),cdv=skillCds[id]||0;
  if(dead)return toast('쓰러진 상태에서는 사용할 수 없습니다');
  if(feign)return toast('죽은 척하기 중입니다 · 다시 눌러 일어나세요');
@@ -2179,7 +2284,7 @@ function applySkill(s,lv,e){if(s?.id==='cart-revolution')revolutionAt=performanc
 function skillTick(dt){
  if(pendingCast&&act!=='시전'&&act!=='돌던지기')pendingCast=null;
  if(pendingCast&&!pendingCast.done&&elapsed>=pendingCast.at){
-  const pc=pendingCast;pendingCast.done=true;const s=SKILLS[pc.id];
+  const pc=pendingCast;pendingCast.done=true;if(jobClass==='gunner'&&pc.id.startsWith('gun-'))gunFlash=.085;const s=SKILLS[pc.id];
   if(s){
    const e=pc.target;
    if(s.needTarget){
@@ -2325,7 +2430,7 @@ while(lvJob<jobMax()&&expJob>=jobNeed()){expJob-=jobNeed();lvJob++;if(!sandboxAl
 syncQuestSkills();
 if(lvJob>=jobMax())expJob=Math.min(expJob,jobNeed())
 save()}}
-function begin(label){act=label;elapsed=0;walk=0;a=5;impact=null;pendingCast=null;casting=label==='시전'||label==='돌던지기';castT=casting?(times[label]?times[label].at(-1):0):0}
+function begin(label){gunFlash=0;act=label;elapsed=0;walk=0;a=5;impact=null;pendingCast=null;casting=label==='시전'||label==='돌던지기';castT=casting?(times[label]?times[label].at(-1):0):0}
 function castInProgress(){return (act==='시전'||act==='돌던지기')&&((pendingCast&&!pendingCast.done)||(castKind==='basic'&&!!impact))}
 function cancelCast(reason){
  if(!castInProgress())return false;
@@ -2385,6 +2490,7 @@ function wagonStep(dt){
 
 function step(dt){
 if(uiOpen())return
+gunReload=Math.max(0,gunReload-dt);gunFlash=Math.max(0,gunFlash-dt)
 t+=dt;cd=Math.max(0,cd-dt);healCd=Math.max(0,healCd-dt);stoneCd=Math.max(0,stoneCd-dt);potCd=Math.max(0,potCd-dt);if(castT>0)castT=Math.max(0,castT-dt);const cycleActive=((!act&&!casting&&enemy&&a<duration())||(act==='시전'&&castKind==='basic'&&a<duration()));const atkBoost=cycleActive?attackRate():1;a+=dt*atkBoost;const carry=cycleActive?Math.max(0,a-duration()):0;elapsed+=dt;if(act==="시전"&&castKind==="basic")elapsed=a*times[act].at(-1)/duration();if(!dead&&!feign)mana=Math.min(mpMax(),mana+(7+Math.max(0,passiveBonus().mregen||0))*dt*weightRegenFactor())
 fx=fx.filter(f=>(f.life-=dt)>0);skillFx=skillFx.filter(f=>(f.age+=dt)<f.dur);for(const shot of skillShots)if(shot.style==='arrow'&&shot.t<0&&shot.owner===pendingCast&&shot.target)Object.assign(shot,releaseLine(shot.target));
 skillShots=skillShots.filter(s=>(!s.owner||s.owner===pendingCast)&&(s.t+=dt)<s.dur)
@@ -2406,7 +2512,7 @@ let e=impact;impact=null;if(clear(X,Y,e.x,e.y)&&dist(e)<(act?380:gear[1]?basicRa
   else hitMonster(e,magicDamage(),'magic');
  }else{
   const crit=Math.random()*100<derived().CRI.total,ht=attackHitType(),landed=rollHit(playerHitChance(e));
-  if(ht==='projectile'){arrows.push({...releaseLine(e),tx:e.x,ty:e.y-46,t:0,dur:Math.max(.1,Math.min(.3,Math.hypot(e.x-X,(e.y-Y)*1.28)/1500)),target:e,raw:basicDamage(crit),crit,hit:landed})}
+  if(ht==='projectile'){arrows.push({...(jobClass==='gunner'?gunLine(e):releaseLine(e)),tx:e.x,ty:e.y-46,t:0,dur:jobClass==='gunner'?.105:Math.max(.1,Math.min(.3,Math.hypot(e.x-X,(e.y-Y)*1.28)/1500)),target:e,raw:basicDamage(crit),crit,hit:landed})}
   else if(landed)hitMonster(e,basicDamage(crit),'phys',crit);
   else{effect(e.x,e.y-62,'MISS','#cfd8e6');logMsg('공격  ·  '+e.name+'에게 빗나감','#cfd8e6',1)}
   const db=passiveBonus().dbl;if(landed&&db>0&&e.hp>0&&Math.random()*100<db)hitMonster(e,Math.round(basicDamage(false)*.7),'phys');
@@ -2432,7 +2538,8 @@ let obj=enemy||goal
 if(obj){
 let range=enemy?approachRange():(obj.id?39:5)
 if(dist(obj)<=range&&clear(X,Y,obj.x,obj.y)){face(obj.x,obj.y)
-if(enemy){if(attackHitType()==='magic'){begin('시전');castKind='basic';impact=obj;a=carry;elapsed=a*times[act].at(-1)/duration();walk=0}else{a=carry;impact=obj;walk=0}}
+if(enemy&&jobClass==='gunner'&&gear[1]&&gunReload>0){walk=0}
+else if(enemy){if(attackHitType()==='magic'){begin('시전');castKind='basic';impact=obj;a=carry;elapsed=a*times[act].at(-1)/duration();walk=0}else{a=carry;impact=obj;if(jobClass==='gunner'&&gear[1]){gunSide^=1;gunShotDir=d;}walk=0}}
 else{if(obj.id){picking=obj;begin('줍기')}else if(obj.shop){goal=null;shopTab='buy';openMoss('상점')}goal=null}}
 else{let [u,v]=route(X,Y,obj.x,obj.y);dx=u-X;dy=v-Y}}
 if(dx||dy){face(X+dx,Y+dy);let speed=Math.min(obj?1:Infinity,178*buffBonus().moveMul*dt/Math.hypot(dx,dy*1.28))
@@ -3243,7 +3350,7 @@ function renderSkillWindow(body){
  if(sandboxAll){
   const sbt=document.createElement('button');sbt.type='button';sbt.id='skSbToggle';sbt.className='mbtn pri sbtog';sbt.textContent='운영자 모드: ON (전 직업·전 스킬)';sbt.title='누르면 정식 육성 모드로 전환합니다 (저장된 육성 데이터 보존)';
   sbt.onclick=()=>{setSandboxAll(false);refreshSkillWin()};
-  const sbn=document.createElement('span');sbn.className='sbn2';sbn.textContent='69종 MAX · 999 P';
+  const sbn=document.createElement('span');sbn.className='sbn2';sbn.textContent='72종 MAX · 999 P';
   sp.append(sbt,sbn);
  }else{
   sp.innerHTML='잔여 스킬 포인트 <b>'+skillPts+'</b> P  ·  Job Lv. '+lvJob+' / '+jobMax();
@@ -3270,7 +3377,7 @@ function renderSkillWindow(body){
  skbody.append(det);
  wrap.append(skbody);
  const hint=document.createElement('div');hint.className='skhint';
- hint.textContent=sandboxAll?'운영자 모드 ON · 기본 스탯 99 · 69종 최대 레벨 · 액티브는 [퀵바 등록] 후 칸 선택 · 퀵바는 끌어서 자리 이동/해제 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션':'노드를 탭하면 상세 정보 · [스킬 포인트 투자]로 육성 · 액티브는 [퀵바 등록] 후 칸 선택 · 퀵바는 끌어서 자리 이동/해제 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션';
+ hint.textContent=sandboxAll?'운영자 모드 ON · 기본 스탯 99 · 72종 최대 레벨 · 액티브는 [퀵바 등록] 후 칸 선택 · 퀵바는 끌어서 자리 이동/해제 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션':'노드를 탭하면 상세 정보 · [스킬 포인트 투자]로 육성 · 액티브는 [퀵바 등록] 후 칸 선택 · 퀵바는 끌어서 자리 이동/해제 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션';
  wrap.append(hint);
  body.append(wrap);
  const inv=det.querySelector('#skInvest');if(inv)inv.onclick=()=>{if(investSkill(skillSel))refreshSkillWin()};
@@ -3291,7 +3398,7 @@ function mRowUi(body,opt){
 function renderJobTab(){if(!mm.open)return;const b=$('mBody');b.replaceChildren();modalKind='전직';openMoss('전직')}
 // ── 2026-12-25: 상점 구매/판매 탭 · 상인 NPC ───────────────────
 let shopTab='buy',shopSellCat='all'
-const SHOP_BUY_PRICE={bow0:60,staff0:60}
+const SHOP_BUY_PRICE={pistol1:90,pistol2:120,pistol3:150,rifle1:120,pistol0:60,rifle0:60,bow0:60,staff0:60}
 function sellPrice(it){
  if(!it)return 0
  const oc=1+overchargeRate()
@@ -3386,7 +3493,7 @@ function openMoss(mk){
    sbBtn.onclick=()=>{setSandboxAll(!sandboxAll);openMoss('전직')};
    sbBar.append(sbLbl,sbBtn);body.append(sbBar);
    const cond=document.createElement('div');cond.className='jobcond';cond.id='jobCond';
-   if(sandboxAll){cond.innerHTML='<b>운영자 모드 ON</b> · 현재 직업 <b>'+curClass().name+'</b> · <span class="ok">7개 직업 자유 전환 · 기본 스탯 99 · 69종 최대 레벨</span><br><span class="sub">정식 육성 데이터(직업·Job Lv·습득 스킬)는 그대로 보존됩니다. 운영자 모드를 끄면 정식 육성 상태로 돌아갑니다.</span>'}
+   if(sandboxAll){cond.innerHTML='<b>운영자 모드 ON</b> · 현재 직업 <b>'+curClass().name+'</b> · <span class="ok">8개 직업 자유 전환 · 기본 스탯 99 · 72종 최대 레벨</span><br><span class="sub">정식 육성 데이터(직업·Job Lv·습득 스킬)는 그대로 보존됩니다. 운영자 모드를 끄면 정식 육성 상태로 돌아갑니다.</span>'}
    else if(jobChanged){cond.innerHTML='<b>정식 1차 직업</b> · <b>'+curClass().name+'</b> · Job Lv.'+lvJob+' / '+jobMax()+'  ·  <span class="bad">정식 전직 후 자유 직업 변경 불가</span>'}
    else if(jobClass==='novice'){
     const ok=lvJob>=NOVICE_JOB_MAX;
@@ -3427,7 +3534,7 @@ function openMoss(mk){
    }else{
   const pp=potionPrice();mRowUi(body,{title:'포션  ·  보유 ×'+potN,desc:'사용하면 HP 40 회복 (재사용 1.2초).  퀵바의 [포션] 약병 또는 E 키 · 약병의 [자동] 배지로 자동 사용 ON/OFF.'+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(30-pp)+' 골드':''),btn:pp+' 골드 구매',btnPri:wallet>=pp,disabled:wallet<pp,action:()=>{if(wallet<pp)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+POTION_WT>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=pp;potN++;save();logMsg('포션 구입  −'+pp+' 골드  (보유 ×'+potN+')','#ffdf8c',2);openMoss('상점')}});
   note('보유 골드 '+wallet.toLocaleString('ko-KR')+' 골드  ·  몬스터를 처치하면 경험치와 골드를 얻습니다.');
-  [['bow0',60],['staff0',60]].forEach(([wid,basePrice])=>{const price=shopBuyPrice(basePrice);const it=byId(wid);if(!it)return;mRowUi(body,{title:it.name+'  ·  보유 ×'+(itemsHeld[wid]|0),desc:it.desc+'  ·  '+statLine(it).replace(/<[^>]+>/g,''),btn:price+' 골드 구매',btnPri:wallet>=price,disabled:wallet<price,action:()=>{if(wallet<price)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+itemWt(it)>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=price;itemsHeld[wid]=(itemsHeld[wid]|0)+1;save();logMsg(it.name+' 구입  −'+price+' 골드  (보유 ×'+itemsHeld[wid]+')','#ffdf8c',2);openMoss('상점')}})});
+  [['pistol0',60],['rifle0',60],['pistol1',90],['pistol2',120],['pistol3',150],['rifle1',120],['bow0',60],['staff0',60]].forEach(([wid,basePrice])=>{const price=shopBuyPrice(basePrice);const it=byId(wid);if(!it)return;mRowUi(body,{title:it.name+'  ·  보유 ×'+(itemsHeld[wid]|0),desc:it.desc+'  ·  '+statLine(it).replace(/<[^>]+>/g,''),btn:price+' 골드 구매',btnPri:wallet>=price,disabled:wallet<price,action:()=>{if(wallet<price)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+itemWt(it)>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=price;itemsHeld[wid]=(itemsHeld[wid]|0)+1;save();logMsg(it.name+' 구입  −'+price+' 골드  (보유 ×'+itemsHeld[wid]+')','#ffdf8c',2);openMoss('상점')}})});
    }
  }else if(mk==='설정'){
   mRowUi(body,{title:'몬스터 이름 표시',desc:'켜면 모든 몬스터의 이름이 보입니다.',btn:showNames?'켜짐':'꺼짐',btnPri:showNames,action:()=>{showNames=!showNames;save();openMoss('설정')}});
@@ -3823,7 +3930,7 @@ function renderStatWin(body){
  if(okb)okb.onclick=()=>statPendingConfirm();
 }
 let sheets;function blit(q,m,x,y,s=1){if(m.reverse){q.save();q.translate(x+m.width*s,y);q.scale(-1,1);blit(q,{...m,reverse:false},0,0,s);q.restore();return}let [p,u,v,w,h]=m.pos;q.drawImage(sheets[p],u,v,w,h,x+m.l*s,y+m.u*s,w*s,h*s)}
-async function boot(){merchantHair=new Image();merchantHair.src="assets/characters/merchant-hair.png";await merchantHair.decode();wagonArt.src="assets/merchant-carts.png";await wagonArt.decode();let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();thiefSheets=await Promise.all([0,1].map(async i=>{const img=new Image();img.src='assets/characters/thief-'+i+'.webp';await img.decode();return img}));archerSheets=await Promise.all(['m','f'].map(async sex=>{const img=new Image();img.src='assets/characters/archer-'+sex+'.webp';await img.decode();return img}));[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
+async function boot(){await Promise.all(['a','s','p','b','c'].flatMap(prefix=>Array.from({length:prefix<'d'&&prefix!=='a'?2:10},async(_,i)=>{const key=prefix+(prefix==='b'||prefix==='c'?i:Math.floor(i/5)+''+i%5);const im=new Image();im.src='assets/gunner/'+key+'.webp';await im.decode();gunArt[key]=im})));merchantHair=new Image();merchantHair.src="assets/characters/merchant-hair.png";await merchantHair.decode();wagonArt.src="assets/merchant-carts.png";await wagonArt.decode();let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();thiefSheets=await Promise.all([0,1].map(async i=>{const img=new Image();img.src='assets/characters/thief-'+i+'.webp';await img.decode();return img}));archerSheets=await Promise.all(['m','f'].map(async sex=>{const img=new Image();img.src='assets/characters/archer-'+sex+'.webp';await img.decode();return img}));[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
 const im=new Image();im.src='assets/characters/'+name+'.webp';await im.decode();return im
 }));const skillSrc={...SKILL_ICON_SRC,...SKILL_FX_SRC};await Promise.all(Object.keys(skillSrc).map(async k=>{try{let pic=new Image();pic.src=skillSrc[k];await pic.decode();skillImgs[k]=pic}catch(e){console.warn("스킬 에셋 로드 실패",skillSrc[k])}}));variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();$('busy').remove();loop(0)}
 refreshSize();boot().catch(e=>{const b=$('busy');if(b)b.textContent='로드 실패 '+e.message;console.error(e)})
