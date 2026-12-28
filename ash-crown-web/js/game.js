@@ -877,7 +877,7 @@ g.restore()}
 const strideRate={swordsman:6.7,mage:6.45,archer:7.05,thief:7.65,merchant:6.32,acolyte:6.58};
 function easePose(x){x=clamp(x,0,1);return x*x*(3-2*x)}
 let jobSheet=null;
-const wagonArt=new Image();
+let wagonArt=new Image();
 let revolutionAt=-1000;
 function cartLimit(){return sandboxAll||testMode?5:1+[41,66,81,91].filter(n=>lvBase>=n).length}
 function wagonDraw(){
@@ -1028,7 +1028,7 @@ function fullArcher(){
 let alternateArt=null;
 function classArt(){
  const alt=jobClass==='archer'?male:!male&&(jobClass==='mage'||jobClass==='thief'||jobClass==='merchant');
- return alt?alternateArt:poseSheet;
+ return alt&&alternateArt&&alternateArt.naturalWidth?alternateArt:poseSheet;
 }
 // Grip centers in the 160 x 176 source cells, then shaft tilt in degrees.
 const wizGrips=[
@@ -1292,7 +1292,7 @@ const frames=[
 [0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],
 [0,4,4,5,5,4,0,6,6,0,7,7,7,0,0,0]]
 function paint(ctx,art,sex,d,act,j,variant=0){
-let r=Math.min(d,8-d),i=frames[act][j],sheet=(act===1||((act===2||act===3)&&i===0)?'s':act>=4?'p':'a')+sex+r
+let r=Math.min(d,8-d),i=frames[act][j],sheet=(act===1||((act===2||act===3)&&i===0)?'s':act>=4?'p':'a')+sex+r;if(!art[sheet])return
 ctx.save();ctx.scale(d>4?-1:1,1)
 ctx.fillStyle='#62391928';ctx.beginPath();ctx.ellipse(0,0,act===3&&i===7?63:35,6,0,0,Math.PI*2);ctx.fill()
 let xo=-68.5
@@ -1346,7 +1346,7 @@ function drawGunner(){
  const sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,down=dead||act==='죽음'||act==='부활'||feign,sit=act==='앉기'||act==='일어나기',pc=pendingCast,quick=pc?.id==='gun-quick',rifle=pc?.id==='gun-focus'||(!quick&&kind===11),atk=!act&&a<duration(),fire=gunFlash>0,stepF=walk?Math.floor(walk*8)%4:0;
  g.save();g.translate(X,Y);g.scale(.8,.8);
  if(gear[0]&&!down)capBack(r,[0,sit||act==="줍기"?-70:-103,0,1.03],atlas[r+"a0"]);
- const cell=(key,i)=>{g.save();g.scale(flip,1);g.fillStyle='#62391928';g.beginPath();g.ellipse(0,0,down?48:34,6,0,0,7);g.fill();g.drawImage(gunArt[key+sex],300*i,300*r,300,300,-68.5,-143,150,150);g.restore()};
+ const cell=(key,i)=>{const src=gunArt[key+sex];if(!src)return;g.save();g.scale(flip,1);g.fillStyle='#62391928';g.beginPath();g.ellipse(0,0,down?48:34,6,0,0,7);g.fill();g.drawImage(src,300*i,300*r,300,300,-68.5,-143,150,150);g.restore()};
  if(down||sit)cell('b',down?3:2);
  else if(act==='줍기')cell('b',2);
  else if(!gear[1]&&!pc)cell('c',0);
@@ -1377,7 +1377,7 @@ function drawGunner(){
  
 }
 
-function hero(){if(jobClass==='gunner')return drawGunner();
+function hero(){if(jobClass==='gunner'&&gunReady())return drawGunner();
 
  if(jobClass==="thief"&&thiefSheets)return fullThief();
  if(jobClass==="archer"&&archerSheets)return fullArcher();
@@ -1402,7 +1402,7 @@ function hero(){if(jobClass==='gunner')return drawGunner();
  bodyPose()
  }finally{walk=w;g.restore()}
 }
-function bodyPose(){if(jobClass==='gunner')return drawGunner();if(jobSheet&&CLASS_ORDER.indexOf(jobClass)>=2)return drawJob();if(swordsman||SWORD_ART.includes(jobClass)){swordHero();return}let r=Math.min(d,8-d),k=a<.145?1:a<.28?2:a<.435?3:0,step=Math.floor(walk*7)%4
+function bodyPose(){if(jobClass==='gunner'){if(gunReady())return drawGunner();}else if(jobSheet&&CLASS_ORDER.indexOf(jobClass)>=2)return drawJob();if(swordsman||SWORD_ART.includes(jobClass)){swordHero();return}let r=Math.min(d,8-d),k=a<.145?1:a<.28?2:a<.435?3:0,step=Math.floor(walk*7)%4
 let f=atlas[r+(k?'a'+k:walk?'w'+(r==0||r==4?[0,1,3,2][step]:step):'a0')]
 if(walk&&!k){
 let phase=Math.floor(walk*6.85)%4
@@ -2584,9 +2584,9 @@ const k=1/z;g.textAlign='center';g.font='bold '+(size*k).toFixed(1)+'px "Noto Sa
 function prop([i,x,y,w,h,b]){
 let size=b/[.85,.74,.92][i];g.save();ellipse(x-5,y,w*1.09,h*.72,'#38422355')
 if(Math.abs(X-x)<b*.57&&Y<=y&&Y>y-size)g.globalAlpha=.4
-g.drawImage(scenery,i*724,0,724,724,x-size*.5,y-size*[.84,.71,.68][i],size,size);g.restore()}
+if(scenery&&scenery.naturalWidth)g.drawImage(scenery,i*724,0,724,724,x-size*.5,y-size*[.84,.71,.68][i],size,size);g.restore()}
 function drawMonster(m){
-let k=monsterKinds[m.kind],im=monsterPics[m.kind];if(!im)return
+let k=monsterKinds[m.kind],im=monsterPics[m.kind];if(!im||!im.naturalWidth)return
 let dead=m.hp<=0,action=dead?'death':m.atk>0?'attack':'walk',size=MONSTER_SIZE
 let d=dead?0:m.facing,frame=dead?0:action==='attack'?Math.min(3,Math.floor(m.elapsed/150)):m.moving?Math.floor(m.elapsed/160)%4:0
 let ay=dead?k[3]:k[2],sx=dead?0:frame*96,sy=dead?1536:(d+(action==='attack'?8:0))*96,dx=m.x-48*size/96,dy=m.y-ay*size/96
@@ -2714,7 +2714,7 @@ function drawFields(){
 
 function draw(){
 let scale=c.width/W;S=Math.max(W/1672,H/941,Math.min(W/990,H/535)*z);ox=clamp(W*.5-X*S,W-1672*S,0);oy=clamp(H*.56-Y*S,H-941*S,0)
-g.setTransform(scale*S,0,0,scale*S,ox*scale,oy*scale);g.drawImage(bg,0,0)
+g.setTransform(scale*S,0,0,scale*S,ox*scale,oy*scale);if(bg&&bg.complete&&bg.naturalWidth)g.drawImage(bg,0,0);else{g.fillStyle='#20301c';g.fillRect(0,0,1672,941)}
 if(goal) {ellipse(goal.x,goal.y,20,8,'#fff9');ellipse(goal.x,goal.y,14,5,'#789766')}
 namePlates=[];const visible=(x,y,w,h)=>x+w>=-ox/S&&x-w<=(W-ox)/S&&y+90>=-oy/S&&y-h<=(H-oy)/S;let queue=[[Y,()=>{hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,80,120)).map(m=>[m.y,()=>drawMonster(m)]),[MERCHANT.y,()=>drawMerchant()]]
 if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y-1,wagonDraw])}
@@ -3930,7 +3930,115 @@ function renderStatWin(body){
  if(okb)okb.onclick=()=>statPendingConfirm();
 }
 let sheets;function blit(q,m,x,y,s=1){if(m.reverse){q.save();q.translate(x+m.width*s,y);q.scale(-1,1);blit(q,{...m,reverse:false},0,0,s);q.restore();return}let [p,u,v,w,h]=m.pos;q.drawImage(sheets[p],u,v,w,h,x+m.l*s,y+m.u*s,w*s,h*s)}
-async function boot(){await Promise.all(['a','s','p','b','c'].flatMap(prefix=>Array.from({length:prefix<'d'&&prefix!=='a'?2:10},async(_,i)=>{const key=prefix+(prefix==='b'||prefix==='c'?i:Math.floor(i/5)+''+i%5);const im=new Image();im.src='assets/gunner/'+key+'.webp';await im.decode();gunArt[key]=im})));merchantHair=new Image();merchantHair.src="assets/characters/merchant-hair.png";await merchantHair.decode();wagonArt.src="assets/merchant-carts.png";await wagonArt.decode();let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);[bg,scenery,...sheets]=await Promise.all(["assets/bg.webp","assets/scenery.webp","assets/sheet_0.webp","assets/sheet_1.webp","assets/sheet_2.webp","assets/sheet_3.webp","assets/sheet_4.webp","assets/sheet_5.webp","assets/sheet_6.webp","assets/sheet_7.webp","assets/sheet_8.webp","assets/sheet_9.webp","assets/baked.webp"].map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));monsterPics=await Promise.all(monsterKinds.map(k=>"assets/monsters/"+k[0]+".webp").map(async src=>{let pic=new Image();pic.src=src;await pic.decode();return pic}));jobSheet=new Image();jobSheet.src="assets/characters/cart.webp";await jobSheet.decode();poseSheet=new Image();poseSheet.src="assets/characters/classes.webp";await poseSheet.decode();thiefSheets=await Promise.all([0,1].map(async i=>{const img=new Image();img.src='assets/characters/thief-'+i+'.webp';await img.decode();return img}));archerSheets=await Promise.all(['m','f'].map(async sex=>{const img=new Image();img.src='assets/characters/archer-'+sex+'.webp';await img.decode();return img}));[alternateArt,...wizSheets]=await Promise.all(['variants','wiz-m','wiz-f'].map(async name=>{
-const im=new Image();im.src='assets/characters/'+name+'.webp';await im.decode();return im
-}));const skillSrc={...SKILL_ICON_SRC,...SKILL_FX_SRC};await Promise.all(Object.keys(skillSrc).map(async k=>{try{let pic=new Image();pic.src=skillSrc[k];await pic.decode();skillImgs[k]=pic}catch(e){console.warn("스킬 에셋 로드 실패",skillSrc[k])}}));variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();$('busy').remove();loop(0)}
+// ── 2026-12-28: 모바일 부팅 지연 해결 — 필수 에셋만 먼저 병렬 로드해 게임 화면을 바로 열고, 직업 시트·거너 34장·스킬 91장은 백그라운드에서 채운다.
+//    loadImg: onload/onerror + 스톨 타임아웃(setTimeout). 통신 중 청크가 올 때마다 타임아웃을 다시 채워 느린 회선에서도 '진짜 멈춤'만 실패로 처리한다.
+//    decode()는 베스트에포트(최대 2초)로만 기다려 안드로이드 크롬의 decode() 무한 대기·메모리 오류로 boot()가 멈추지 않게 한다.
+const bootMissing=[];
+function loadImgEl(src,timeoutMs=15000){
+ return new Promise(resolve=>{
+  const im=new Image();let settled=false,timer=0;
+  const done=ok=>{
+   if(settled)return;settled=true;clearTimeout(timer);
+   if(ok&&im.complete&&im.naturalWidth>0){
+    Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2000))]).then(()=>resolve(im));
+   }else{
+    bootMissing.push(src);console.warn('[boot] 이미지 로드 실패',src);resolve(null);
+   }
+  };
+  im.onload=()=>done(true);
+  im.onerror=()=>done(false);
+  timer=setTimeout(()=>{try{im.onload=im.onerror=null;im.src=''}catch(e){}console.warn('[boot] 이미지 로드 타임아웃 '+timeoutMs+'ms',src);done(false)},timeoutMs);
+  im.src=src;
+  if(im.complete&&im.naturalWidth>0)done(true);
+ });
+}
+function loadImg(src,timeoutMs=15000){
+ if(typeof fetch!=='function'||location.protocol==='file:')return loadImgEl(src,timeoutMs);
+ return new Promise(resolve=>{
+  const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+  let settled=false,timer=0;
+  const fail=why=>{if(settled)return;settled=true;clearTimeout(timer);bootMissing.push(src);console.warn('[boot] 이미지 로드 실패('+why+')',src);resolve(null)};
+  const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{try{ctrl&&ctrl.abort()}catch(e){}fail('타임아웃 '+timeoutMs+'ms')},timeoutMs)};
+  (async()=>{
+   arm();
+   const res=await fetch(src,{signal:ctrl?ctrl.signal:undefined});
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   const type=res.headers.get('content-type')||'';
+   let blob;
+   if(res.body&&res.body.getReader){
+    const rd=res.body.getReader(),parts=[];
+    for(;;){const r=await rd.read();if(r.done)break;if(r.value&&r.value.length){parts.push(r.value);arm()}}
+    blob=new Blob(parts,{type});
+   }else blob=await res.blob();
+   if(settled)return;
+   const url=URL.createObjectURL(blob),im=new Image();
+   await new Promise((ok,no)=>{arm();im.onload=ok;im.onerror=()=>no(new Error('디코드 오류'));im.src=url});
+   clearTimeout(timer);
+   if(settled)return;
+   if(!(im.complete&&im.naturalWidth>0))throw new Error('빈 이미지');
+   Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2000))]).then(()=>{if(settled)return;settled=true;try{URL.revokeObjectURL(url)}catch(e){}resolve(im)});
+  })().catch(e=>fail(e&&e.name==='AbortError'?'타임아웃':String(e&&e.message||e)));
+ });
+}
+function gunReady(){const s=male?0:1;for(const k of ['a','s','p'])for(let r=0;r<5;r++){const im=gunArt[k+s+r];if(!im||!im.complete||!im.naturalWidth)return false}for(const k of ['b','c']){const im=gunArt[k+s];if(!im||!im.complete||!im.naturalWidth)return false}return true}
+async function boot(){
+ const busyEl=$('busy');
+ const savedJob=(()=>{try{const m=JSON.parse(localStorage.getItem(saveKey));return m&&CLASSES[m.jobClass]?m.jobClass:''}catch(e){return ''}})();
+ // 1차(필수) — 첫 화면에 바로 필요한 28장(저장된 직업이 도둑·궁수·마법사면 그 시트 2장 추가)을 병렬 로드 + 진행률 표시
+ const core=['assets/bg.webp','assets/scenery.webp'];
+ const sheetUrls=Array.from({length:10},(_,i)=>'assets/sheet_'+i+'.webp');
+ const core2=['assets/baked.webp'];
+ const monsterUrls=monsterKinds.map(k=>'assets/monsters/'+k[0]+'.webp');
+ const core3=['assets/characters/cart.webp','assets/characters/classes.webp','assets/characters/merchant-hair.png','assets/merchant-carts.png','assets/characters/variants.webp'];
+ const jobUrls=savedJob==='thief'?['assets/characters/thief-0.webp','assets/characters/thief-1.webp']
+  :savedJob==='archer'?['assets/characters/archer-m.webp','assets/characters/archer-f.webp']
+  :savedJob==='mage'?['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp']:[];
+ const urls=[...core,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
+ const total=urls.length;let doneCount=0;
+ const progress=()=>{if(busyEl)busyEl.textContent='이슬꽃 초원 불러오는 중… '+Math.round(doneCount/total*100)+'% ('+doneCount+'/'+total+')'};
+ progress();
+ const imgs=new Array(urls.length);let nextIdx=0;
+ // 동시 6개(브라우저 HTTP/1.1 호스트당 연결 수) — 대기 중 요청이 연결을 못 받아 스톨 타임아웃에 걸리는 일을 막는다
+ await Promise.all(Array.from({length:Math.min(6,total)},async()=>{while(nextIdx<total){const i=nextIdx++;imgs[i]=await loadImg(urls[i]);doneCount++;progress()}}));
+ const failIdx=imgs.map((im,i)=>im?-1:i).filter(i=>i>=0);
+ if(failIdx.length){
+  console.warn('[boot] 필수 에셋 재시도',failIdx.map(i=>urls[i]));
+  await Promise.all(failIdx.map(async i=>{const im=await loadImg(urls[i]);if(im)imgs[i]=im}));
+ }
+ const bad=urls.filter((u,i)=>!imgs[i]);
+ const fatal=bad.filter(u=>core.includes(u)||core2.includes(u)||sheetUrls.includes(u));
+ if(fatal.length){const msg='에셋 로드 실패: '+fatal.join(', ');if(busyEl)busyEl.textContent=msg;console.error('[boot] '+msg);throw new Error(msg)}
+ if(bad.length)console.warn('[boot] 필수 에셋 일부 누락 — 게임은 계속 진행',bad);
+ const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
+ let p=0;
+ bg=imgs[p++]||null;scenery=imgs[p++]||null;
+ sheets=imgs.slice(p,p+10).map(im=>im||BLANK);p+=10;
+ sheets.push(imgs[p++]||BLANK);
+ monsterPics=imgs.slice(p,p+monsterUrls.length).map(im=>im||null);p+=monsterUrls.length;
+ jobSheet=imgs[p++]||BLANK;poseSheet=imgs[p++]||BLANK;merchantHair=imgs[p++]||BLANK;wagonArt=imgs[p++]||BLANK;alternateArt=imgs[p++]||null;
+ if(savedJob==='thief'){thiefSheets=imgs.slice(p,p+2);if(thiefSheets.some(x=>!x))thiefSheets=undefined;p+=2}
+ else if(savedJob==='archer'){archerSheets=imgs.slice(p,p+2);if(archerSheets.some(x=>!x))archerSheets=undefined;p+=2}
+ else if(savedJob==='mage'){wizSheets=imgs.slice(p,p+2);if(wizSheets.some(x=>!x))wizSheets=undefined;p+=2}
+ let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);
+ variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();
+ if(busyEl)busyEl.remove();
+ loop(0);
+ bootRest(savedJob).catch(e=>console.warn('[boot] 백그라운드 에셋 로드 오류',e));
+}
+async function bootRest(savedJob){
+ const loadGun=async()=>{
+  const keys=[];for(const prefix of ['a','s','p','b','c'])for(let i=0;i<(prefix<'d'&&prefix!=='a'?2:10);i++)keys.push(prefix+(prefix==='b'||prefix==='c'?i:Math.floor(i/5)+''+i%5));
+  for(let i=0;i<keys.length;i+=6)await Promise.all(keys.slice(i,i+6).map(async key=>{const im=await loadImg('assets/gunner/'+key+'.webp');if(im)gunArt[key]=im}));
+ };
+ if(savedJob==='gunner')await loadGun();
+ await Promise.all([
+  (async()=>{if(thiefSheets)return;const a=await Promise.all(['assets/characters/thief-0.webp','assets/characters/thief-1.webp'].map(s=>loadImg(s)));if(!a.some(x=>!x))thiefSheets=a})(),
+  (async()=>{if(archerSheets)return;const a=await Promise.all(['assets/characters/archer-m.webp','assets/characters/archer-f.webp'].map(s=>loadImg(s)));if(!a.some(x=>!x))archerSheets=a})(),
+  (async()=>{if(wizSheets)return;const a=await Promise.all(['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp'].map(s=>loadImg(s)));if(!a.some(x=>!x))wizSheets=a})()
+ ]);
+ if(savedJob!=='gunner')await loadGun();
+ const iconKeys=Object.keys(SKILL_ICON_SRC),fxKeys=Object.keys(SKILL_FX_SRC);
+ for(let i=0;i<iconKeys.length;i+=10)await Promise.all(iconKeys.slice(i,i+10).map(async k=>{const im=await loadImg(SKILL_ICON_SRC[k]);if(im)skillImgs[k]=im}));
+ for(let i=0;i<fxKeys.length;i+=6)await Promise.all(fxKeys.slice(i,i+6).map(async k=>{const im=await loadImg(SKILL_FX_SRC[k]);if(im)skillImgs[k]=im}));
+}
 refreshSize();boot().catch(e=>{const b=$('busy');if(b)b.textContent='로드 실패 '+e.message;console.error(e)})
