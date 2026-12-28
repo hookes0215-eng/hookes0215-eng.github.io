@@ -1292,7 +1292,7 @@ const frames=[
 [0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],
 [0,4,4,5,5,4,0,6,6,0,7,7,7,0,0,0]]
 function paint(ctx,art,sex,d,act,j,variant=0){
-let r=Math.min(d,8-d),i=frames[act][j],sheet=(act===1||((act===2||act===3)&&i===0)?'s':act>=4?'p':'a')+sex+r;if(!art[sheet])return
+let r=Math.min(d,8-d),i=frames[act][j],sheet=(act===1||((act===2||act===3)&&i===0)?'s':act>=4?'p':'a')+sex+r;const sheetImg=art[sheet]||art['p'+sex+r]||art['a'+sex+r];if(!sheetImg)return
 ctx.save();ctx.scale(d>4?-1:1,1)
 ctx.fillStyle='#62391928';ctx.beginPath();ctx.ellipse(0,0,act===3&&i===7?63:35,6,0,0,Math.PI*2);ctx.fill()
 let xo=-68.5
@@ -1304,7 +1304,7 @@ for(let k=0;k<9;k++){let x=Math.cos(k*2.4+j*.2)*40,y=-((j*6+k*17)%73);ctx.fillSt
 }
 ctx.translate(xo,-143)
 if(act===5&&(r>=1&&r<=3)&&(j===7||j===8))i=7
-ctx.drawImage(art[sheet],i%4*300,(i>>2)*300,300,300,0,0,150,150)
+ctx.drawImage(sheetImg,i%4*300,(i>>2)*300,300,300,0,0,150,150)
 if(act===5&&[2,8,11].includes(j)){const arr=muzzles[sex][r];for(let [x,y] of (j===2?[arr[0]]:j===8?[arr[1]]:arr.slice(2))){ctx.save();ctx.translate(x,y);ctx.rotate([0,0,-.05,-.35,0][r]);burst(ctx,r,.73);ctx.restore()}}
 if(act===1){
 const [x,y,deg]=rifles[sex][r][i],len=variant?[0,15,23,16,7][r]:0
@@ -1346,7 +1346,7 @@ function drawGunner(){
  const sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,down=dead||act==='죽음'||act==='부활'||feign,sit=act==='앉기'||act==='일어나기',pc=pendingCast,quick=pc?.id==='gun-quick',rifle=pc?.id==='gun-focus'||(!quick&&kind===11),atk=!act&&a<duration(),fire=gunFlash>0,stepF=walk?Math.floor(walk*8)%4:0;
  g.save();g.translate(X,Y);g.scale(.8,.8);
  if(gear[0]&&!down)capBack(r,[0,sit||act==="줍기"?-70:-103,0,1.03],atlas[r+"a0"]);
- const cell=(key,i)=>{const src=gunArt[key+sex];if(!src)return;g.save();g.scale(flip,1);g.fillStyle='#62391928';g.beginPath();g.ellipse(0,0,down?48:34,6,0,0,7);g.fill();g.drawImage(src,300*i,300*r,300,300,-68.5,-143,150,150);g.restore()};
+ const cell=(key,i)=>{const full=gunArt[key+sex],src=full||gunArt['p'+sex];if(!src)return;const ft=full?0:(i+r)%8,sx=full?i*300:(ft%4)*300,sy=full?r*300:(ft>>2)*300;g.save();g.scale(flip,1);g.fillStyle='#62391928';g.beginPath();g.ellipse(0,0,down?48:34,6,0,0,7);g.fill();g.drawImage(src,sx,sy,300,300,-68.5,-143,150,150);g.restore()};
  if(down||sit)cell('b',down?3:2);
  else if(act==='줍기')cell('b',2);
  else if(!gear[1]&&!pc)cell('c',0);
@@ -3933,6 +3933,7 @@ let sheets;function blit(q,m,x,y,s=1){if(m.reverse){q.save();q.translate(x+m.wid
 // ── 2026-12-28: 모바일 부팅 지연 해결 — 필수 에셋만 먼저 병렬 로드해 게임 화면을 바로 열고, 직업 시트·거너 34장·스킬 91장은 백그라운드에서 채운다.
 //    loadImg: onload/onerror + 스톨 타임아웃(setTimeout). 통신 중 청크가 올 때마다 타임아웃을 다시 채워 느린 회선에서도 '진짜 멈춤'만 실패로 처리한다.
 //    decode()는 베스트에포트(최대 2초)로만 기다려 안드로이드 크롬의 decode() 무한 대기·메모리 오류로 boot()가 멈추지 않게 한다.
+//    거너는 기본(쌍권총 대기·걷기) 시트(p*)가 오면 즉시 정식 렌더를 시작하고, 아직 안 온 시트(a/s/b/c)는 paint/cell 키 가드가 p* 프레임으로 대체한다.
 const bootMissing=[];
 function loadImgEl(src,timeoutMs=15000){
  return new Promise(resolve=>{
@@ -3980,7 +3981,7 @@ function loadImg(src,timeoutMs=15000){
   })().catch(e=>fail(e&&e.name==='AbortError'?'타임아웃':String(e&&e.message||e)));
  });
 }
-function gunReady(){const s=male?0:1;for(const k of ['a','s','p'])for(let r=0;r<5;r++){const im=gunArt[k+s+r];if(!im||!im.complete||!im.naturalWidth)return false}for(const k of ['b','c']){const im=gunArt[k+s];if(!im||!im.complete||!im.naturalWidth)return false}return true}
+function gunReady(){const s=male?0:1;for(let r=0;r<5;r++){const im=gunArt['p'+s+r];if(!im||!im.complete||!im.naturalWidth)return false}return true}
 async function boot(){
  const busyEl=$('busy');
  const savedJob=(()=>{try{const m=JSON.parse(localStorage.getItem(saveKey));return m&&CLASSES[m.jobClass]?m.jobClass:''}catch(e){return ''}})();
@@ -4027,7 +4028,7 @@ async function boot(){
 }
 async function bootRest(savedJob){
  const loadGun=async()=>{
-  const keys=[];for(const prefix of ['a','s','p','b','c'])for(let i=0;i<(prefix<'d'&&prefix!=='a'?2:10);i++)keys.push(prefix+(prefix==='b'||prefix==='c'?i:Math.floor(i/5)+''+i%5));
+  const keys=[];for(const prefix of ['p','a','s','b','c'])for(let i=0;i<(prefix<'d'&&prefix!=='a'?2:10);i++)keys.push(prefix+(prefix==='b'||prefix==='c'?i:Math.floor(i/5)+''+i%5));
   for(let i=0;i<keys.length;i+=6)await Promise.all(keys.slice(i,i+6).map(async key=>{const im=await loadImg('assets/gunner/'+key+'.webp');if(im)gunArt[key]=im}));
  };
  if(savedJob==='gunner')await loadGun();
