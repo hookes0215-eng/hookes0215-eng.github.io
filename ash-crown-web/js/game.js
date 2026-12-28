@@ -1291,125 +1291,81 @@ function fullThief(){
 }
 
 let gunPreview=false,gunSide=0,gunArt={},gunReload=0,gunFlash=0,gunCount=0,gunShotDir=0;
-const gunMotion=(()=>{
-const frames=[
-[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],
-[0,1,2,2,2,3,3,3,4,5,6,6,7,7,0,0],
-[0,0,4,4,5,5,5,5,5,5,5,5,5,5,5,5],
-[0,0,6,6,6,7,7,7,7,7,7,7,7,7,7,7],
-[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],
-[0,4,4,5,5,4,0,6,6,0,7,7,7,0,0,0]]
-function paint(ctx,art,sex,d,act,j,variant=0){
-let r=Math.min(d,8-d),i=frames[act][j],sheet=(act===1||((act===2||act===3)&&i===0)?'s':act>=4?'p':'a')+sex+r;const sheetImg=art[sheet]||art['p'+sex+r]||art['a'+sex+r];if(!sheetImg)return
-ctx.save();ctx.scale(d>4?-1:1,1)
-ctx.fillStyle='#62391928';ctx.beginPath();ctx.ellipse(0,0,act===3&&i===7?63:35,6,0,0,Math.PI*2);ctx.fill()
-let xo=-68.5
-if((act===2||act===3)&&i>=4)xo=-75
-if(act===1&&r===2)xo+=sex?0:[4,3,3,8,5,3,4,3][i]
-if(act===1&&j>=2&&j<8){
-ctx.save();ctx.scale(1,.24);ctx.strokeStyle='#ce8b24';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,54-3*j,54-3*j,0,0,7);ctx.stroke();ctx.restore()
-for(let k=0;k<9;k++){let x=Math.cos(k*2.4+j*.2)*40,y=-((j*6+k*17)%73);ctx.fillStyle='#f7ac21';ctx.fillRect(x,y,2,5);ctx.fillRect(x-2,y+2,6,1)}
-}
-ctx.translate(xo,-143)
-if(act===5&&(r>=1&&r<=3)&&(j===7||j===8))i=7
-ctx.drawImage(sheetImg,i%4*120,(i>>2)*120,120,120,0,0,150,150)
-if(act===5&&[2,8,11].includes(j)){const arr=muzzles[sex][r];for(let [x,y] of (j===2?[arr[0]]:j===8?[arr[1]]:arr.slice(2))){ctx.save();ctx.translate(x,y);ctx.rotate([0,0,-.05,-.35,0][r]);burst(ctx,r,.73);ctx.restore()}}
-if(act===1){
-const [x,y,deg]=rifles[sex][r][i],len=variant?[0,15,23,16,7][r]:0
-ctx.save();ctx.translate(x,y);ctx.rotate(deg*Math.PI/180)
-if(len){ctx.fillStyle='#31252a';ctx.fillRect(-6,-2.4,len+6,4.8);ctx.fillStyle='#2c6172';ctx.fillRect(-6,-1.6,len+5,3.2);ctx.fillStyle='#b3e0e6';ctx.fillRect(-6,-1.5,len+4,.65);ctx.fillStyle='#ffca5f';for(let n of [-5,len-3])ctx.fillRect(n,-2.5,2.5,5)}
-else if(variant){ctx.strokeStyle='#db9726';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.stroke()}
-if(j===7||j===8){ctx.translate(len,0);burst(ctx,r,j===7?1:.5)}
-ctx.restore()
-}
-ctx.restore()
-}
 function burst(c,r,k){c.save();c.scale(k,k);for(let col of ['#f47a12','#ffc423','#fffece']){c.fillStyle=col;c.beginPath();for(let i=0;i<18;i++){let a=i*Math.PI/9,z=i%2?6:12+(i%4)*3;c.lineTo((r&&r!==4?10:0)+Math.cos(a)*z,Math.sin(a)*z*.8)}c.closePath();c.fill();c.scale(.68,.68)}c.restore()}
-const muzzles=[
-[[[32,65],[112,63],[47,69],[90,69]],[[120,70],[100,74],[100,74],[126,73]],[[125,66],[120,79],[120,79],[128,67]],[[123,61],[110,55],[110,55],[126,61]],[[121,67],[11,67],[14,67],[121,67]]],
-[[[29,57],[108,62],[49,62],[91,62]],[[123,58],[94,68],[94,68],[128,64]],[[120,58],[114,67],[114,67],[125,57]],[[123,51],[116,53],[116,53],[132,60]],[[124,56],[8,58],[9,59],[127,58]]]]
-
-const rifles=[[
-[[68,124,90],[69,76,90],[68,67,90],[68,71,90],[78,58,90],[68,72,90],[68,72,90],[68,82,90]],
-[[105,132,38],[119,110,25],[122,99,24],[126,96,23],[121,52,-21],[123,83,7],[122,88,12],[118,113,26]],
-[[127,121,30],[132,79,-1],[137,69,-2],[148,76,-2],[134,49,-16],[133,57,-11],[136,67,-2],[129,90,7]],
-[[124,108,24],[122,57,-25],[126,48,-20],[129,46,-22],[122,35,-32],[123,47,-23],[126,52,-15],[123,61,-21]],
-[[98,91,-10],[94,65,-22],[95,60,-23],[95,61,-24],[96,52,-42],[95,59,-30],[96,61,-20],[94,70,-20]]],[
-[[69,124,90],[69,66,90],[68,57,90],[67,68,90],[84,46,90],[69,65,90],[68,59,90],[66,121,90]],
-[[113,129,40],[121,105,24],[123,89,24],[123,89,19],[117,46,-28],[124,82,11],[124,85,13],[118,124,39]],
-[[124,115,29],[131,72,-1],[134,62,-2],[142,69,-1],[128,44,-20],[130,56,-11],[134,63,-2],[125,106,28]],
-[[125,106,24],[123,57,-25],[127,48,-18],[126,50,-21],[122,36,-37],[123,45,-22],[127,52,-15],[125,61,-21]],
-[[104,82,-18],[102,54,-25],[104,46,-19],[107,54,-15],[108,36,-42],[103,45,-29],[106,48,-20],[105,69,-29]]]];return {paint,burst,muzzles,rifles}})();
-const gunTips=[[[130,69],[132,70],[130,71],[125,69],[134,69]],[[146,65],[147,65],[146,67],[146,63],[147,63]]];
-function gunTip(sex,r){
- if(kind===11){let [x,y,t]=gunMotion.rifles[sex][r][3],l=blade?[0,15,23,16,7][r]:0;return [x+(!sex&&r===2?8:0)+l*Math.cos(t*pi/180),y+l*Math.sin(t*pi/180)]}
- return gunSide?gunMotion.muzzles[sex][r][0]:gunTips[sex][r]
+const gunHeads10={"w0":[[-2,-84],[3,-84],[1,-84],[-1,-84],[-2,-84],[-2,-84],[2,-84],[-2,-84],[-6,-84],[-3,-84],[0,-84],[-3,-84],[-4,-84],[0,-84],[3,-84],[2,-84],[0,-84],[7,-84],[4,-84],[3,-84]],"w1":[[1,-84],[-5,-84],[4,-84],[-2,-84],[-3,-84],[-4,-84],[2,-84],[-5,-84],[-4,-84],[-3,-84],[-4,-84],[-4,-84],[-3,-84],[1,-84],[3,-84],[0,-84],[-2,-84],[0,-84],[-1,-84],[0,-84]],"p0":[[-2,-84],[0,-84],[4,-84],[-3,-84],[-2,-84],[0,-84],[0,-84],[-5,-84],[-6,-84],[-4,-84],[4,-84],[-6,-84],[-4,-84],[1,-84],[1,-84],[0,-84],[-2,-84],[1,-84],[-2,-84],[1,-84]],"p1":[[0,-84],[1,-84],[-3,-84],[1,-84],[0,-84],[0,-84],[0,-84],[-4,-84],[-6,-84],[-6,-84],[0,-84],[-6,-84],[-6,-84],[-4,-84],[-2,-84],[-1,-84],[-3,-84],[-3,-84],[1,-84],[-4,-84]],"r0":[[-2,-84],[1,-84],[-6,-84],[0,-84],[-1,-84],[-2,-84],[3,-84],[1,-84],[-6,-84],[-7,-84],[3,-84],[-7,-84],[-5,-84],[-5,-84],[0,-84],[-5,-84],[-1,-84],[0,-84],[0,-84],[-1,-84]],"r1":[[0,-84],[6,-84],[5,-84],[0,-84],[-3,-84],[-5,-84],[0,-84],[0,-84],[-5,-84],[-5,-84],[-2,-84],[-5,-84],[-7,-84],[-5,-84],[0,-84],[-4,-84],[-4,-84],[-1,-84],[2,-84],[-2,-84]],"a0":[[-3,-84],[-5,-84],[-3,-84],[-4,-84],[-6,-84],[-5,-84],[-6,-84],[-6,-84],[-8,-84],[-8,-84],[0,-84],[0,-84],[0,-84],[0,-84],[-8,-84],[0,-84],[-7,-84],[-8,-84],[-6,-84],[-4,-84]],"a1":[[1,-84],[0,-84],[-1,-84],[-1,-84],[-5,-84],[-6,-84],[-8,-84],[-8,-84],[0,-84],[0,-84],[0,-84],[0,-84],[0,-84],[0,-84],[0,-84],[0,-84],[-1,-84],[-2,-84],[5,-84],[-7,-84]],"s0":[[-5,-84],[-5,-84],[-5,-84],[-3,-84],[-5,-84],[-3,-84],[-6,-84],[-5,-84],[-6,-84],[-4,-84],[-9,-84],[-6,-84],[-8,-84],[-5,-84],[-12,-84],[-6,-84],[1,-84],[14,-84],[-6,-84],[-2,-84]],"s1":[[-1,-84],[-2,-84],[-4,-84],[-2,-84],[-4,-84],[-4,-84],[-1,-84],[-1,-84],[-7,-84],[13,-84],[-4,-84],[-9,-84],[-6,-84],[12,-84],[-3,-84],[-7,-84],[-4,-84],[8,-84],[-1,-84],[-2,-84]],"b0":[[-1,-53],[-5,-52],[-19,-79],[14,-25],[-5,-53],[-1,-52],[-25,-79],[15,-25],[-3,-53],[3,-52],[-31,-79],[29,-25],[-3,-53],[2,-52],[-31,-79],[16,-25],[0,-53],[2,-52],[-24,-79],[16,-25]],"b1":[[0,-53],[1,-52],[11,-79],[18,-25],[-8,-53],[4,-52],[-8,-79],[11,-25],[-4,-53],[4,-52],[-12,-79],[12,-25],[-4,-53],[-1,-52],[-11,-79],[13,-25],[0,-53],[-5,-52],[-2,-79],[15,-25]],"t0":[[-1,-62],[-1,-87],[-1,-80],[-2,-81],[4,-62],[-3,-87],[-2,-80],[-1,-81],[9,-62],[-2,-87],[-2,-80],[-5,-81],[1,-62],[2,-87],[-1,-80],[-5,-81],[-5,-62],[-1,-87],[-2,-80],[-4,-81]],"t1":[[-2,-62],[-4,-87],[0,-80],[-1,-81],[5,-62],[-5,-87],[-4,-80],[-5,-81],[7,-62],[-2,-87],[-4,-80],[-7,-81],[6,-62],[2,-87],[-4,-80],[-7,-81],[-7,-62],[3,-87],[-3,-80],[3,-81]],"f0":[[1,-84],[0,-84],[-1,-84],[0,-84],[-2,-84],[-1,-84],[0,-84],[-1,-84],[1,-84],[1,-84],[0,-84],[1,-84],[1,-84],[1,-84],[-1,-84],[3,-84]]};
+const gunTips10={"s1":[[],[[0,-49]],[],[],[],[[59,-67]],[],[],[],[[54,-71]],[],[],[],[[54,-73]],[],[],[],[[-18,-82]],[],[]],"a1":[[[-52,-65]],[[55,-65]],[[-14,-58],[15,-58]],[],[[53,-68]],[[57,-68]],[[48,-66],[40,-62]],[],[[67,-69]],[[68,-69]],[[65,-66],[55,-70]],[],[[62,-71]],[[65,-71]],[[67,-68],[56,-72]],[],[[-55,-71]],[[60,-71]],[[44,-71],[34,-69]],[]],"a0":[[[-46,-64]],[[50,-64]],[[-15,-60],[15,-60]],[],[[53,-66]],[[59,-66]],[[44,-62],[38,-57]],[],[[48,-65]],[[50,-64]],[[51,-61],[43,-65]],[],[[54,-67]],[[58,-66]],[[48,-67],[28,-68]],[],[[-45,-67]],[[47,-67]],[[46,-66],[34,-65]],[]],"s0":[[],[[53,-68]],[],[],[],[[62,-69]],[],[],[],[[67,-69]],[],[],[],[[63,-70]],[],[],[],[[39,-69]],[],[]]};
+function gunTip10(key,r,j){
+ if(key[0]==="s"&&r%4===0)return j===1?[r===4?[-18,-82]:[0,key==="s0"?-46:-49]]:[]
+ return gunTips10[key]?.[r*4+j]||[[0,-53]]
 }
 function gunLine(e){
- const r=Math.min(d,8-d),[x,y]=gunTip(male?0:1,r);gunFlash=.065;
+ const r=Math.min(d,8-d),rifle=kind===11;
+ const [x,y]=gunTip10((rifle?'s':'a')+(male?0:1),r,rifle?1:gunSide)[0];
+ gunFlash=.065;
  if(kind===10&&++gunCount>=8){gunReload=.98;gunCount=0}
- return {x:X+(x-68.5)*.8*(d>4?-1:1),y:Y+(y-143)*.8,bullet:true}
+ return {x:X+x*(d>4?-1:1),y:Y+y,bullet:true}
 }
-function gunInk(im){
- const canvas=document.createElement('canvas');
- canvas.width=im.width*.4;canvas.height=im.height*.4;
- const q=canvas.getContext('2d');
- q.imageSmoothingQuality='high';
- q.filter='saturate(78%) contrast(117%) brightness(102%)';
- q.drawImage(im,0,0,canvas.width,canvas.height);
- q.filter='none';
- q.globalCompositeOperation='destination-over';
- for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){
-   q.filter='brightness(0.24)';q.globalAlpha=.69;
-   q.drawImage(im,dx,dy,canvas.width,canvas.height)
+function gunFrame10(){
+ const pc=gunPreview?null:pendingCast,pose=gunPreview?'':act;
+ const armed=gear[1]&&(kind===10||kind===11);
+ const base=armed?(kind===11?'r':'p'):'w';
+ const move=walk&&!gunPreview?Math.floor(walk*7)%4:0;
+ const tm=elapsed;
+ if(pose==='죽음'||pose==='부활'||(!gunPreview&&(dead||feign))){
+  const fall=pose==='부활'?.64-tm:tm;
+  return fall<.12?[base,0]:fall<.25?['b',2]:fall<.4?['t',0]:['b',3]
  }
- return canvas
+ if(pose==='앉기'||pose==='일어나기'){
+  const u=pose==='앉기'?tm:.34-tm;
+  return u<.05?[base,0]:u<.19?['t',0]:['b',0]
+ }
+ if(pose==='줍기')return tm<.08||tm>.71?[base,0]:tm<.24||tm>.54?['t',0]:['b',1];
+ if(pose==='피격')return tm<.22?['b',2]:[base,0];
+ const quick=pc?.id==='gun-quick',focus=pc?.id==='gun-focus';
+ if(pose==='시전'||pose==='돌던지기'){
+  if(!quick&&!focus)return tm<.09||tm>times[pose].at(-1)-.1?[base,0]:['t',pc?.target||pose==='돌던지기'?3:1]
+ }
+ if(!gunPreview&&(quick||focus||(!pose&&a<duration())||gunFlash>0)){
+  const rif=focus||(!quick&&base==='r');
+  const phase=pc?tm/Math.max(.04,pc.at):a/(HIT_AT[kind]||.22);
+  if(!armed&&!pc)return phase<.5||phase>1.7?['w',0]:['t',3];
+  if(rif)return ['s',gunFlash>0?1:phase<.58?0:phase<=1?1:phase<1.56?2:phase<2.15?3:0];
+  if(gunFlash>0)return ['a',quick?2:gunSide];
+  if(phase<.32||phase>2.25)return [base,0];
+  if(phase<1.28)return ['a',quick?2:gunSide];
+  if(gunReload<=0)return quick?['a',3]:['a',gunSide]
+ }
+ if(!gunPreview&&!move&&gunReload>0&&base==='p')return ['t',2];
+ return [base,move]
 }
 function drawGunner(){
- const sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,down=!gunPreview&&(dead||act==='죽음'||act==='부활'||feign),sit=act==='앉기'||act==='일어나기',pc=gunPreview?null:pendingCast,quick=pc?.id==='gun-quick',rifle=pc?.id==='gun-focus'||(!quick&&kind===11),atk=!act&&a<duration(),fire=!gunPreview&&gunFlash>0,stepF=walk?Math.floor(walk*8)%4:0;
- g.save();g.translate(X,Y);g.scale(.8,.8);g.imageSmoothingEnabled=false;
- const pickup=act==='줍기'&&elapsed>=.075&&elapsed<.73;
- const low=pickup||(sit&&(act==='앉기'?elapsed>.12:elapsed<.25));
- const fallen=down&&(act==='부활'?elapsed<.23:elapsed>.32);
- const deep=pickup&&elapsed>=.26&&elapsed<.55;
- const hatPose=[pickup?flip*sin(r*pi/4)*(deep?34:20):0,pickup?(deep?-49:-80):low?-70:-103,pickup?flip*sin(r*pi/4)*(deep?.48:.23):0,1.03];
- if(gear[0]&&!down)capBack(r,hatPose,atlas[r+"a0"]);
- const cell=(key,i)=>{const k=key==='loot'?key:key+sex;const full=gunArt[k],src=full||gunArt['p'+sex+r];if(!src)return;const ft=full?0:(i+r)%8,sx=full?i*120:(ft%4)*120,sy=full?r*120:(ft>>2)*120;g.save();g.scale(flip,1);g.fillStyle='#62391928';g.beginPath();g.ellipse(0,0,down?48:34,6,0,0,7);g.fill();g.drawImage(src,sx,sy,120,120,-68.5,-143,150,150);g.restore()};
- if(fallen)cell('b',3);
- else if(pickup){
-   cell('loot',sex*2+Number(deep))
+ const [type,j]=gunFrame10(),sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,key=type+sex;
+ const axial=type==="s"&&r%4===0,source=axial?"f0":key,row=axial?(r===4?2:0)+sex:r;
+ const prone=type==='b'&&j===3;
+ const hat=gear[0]&&!prone?[flip*gunHeads10[source][4*row+j][0],gunHeads10[source][4*row+j][1],0,.78]:null;
+ g.save();g.translate(X,Y);ellipse(0,0,prone?43:28,7,'#35202a50');
+ if(hat)capBack(r,hat,atlas[r+'a0']);
+ g.save();g.scale(flip,1);
+ const swap=type==="a"&&j===0&&(r===4||(sex===1&&r===0));if(swap)g.scale(-1,1);
+ g.drawImage(gunArt[source],j*280,row*240,280,240,-70,-113,140,120);
+ if(swap)g.scale(-1,1);
+ const fire=!gunPreview&&gunFlash>0;
+ if(type==='s'||type==='a'){
+  for(const [x,y] of gunTip10(key,r,j)){
+   g.save();g.translate(x,y);g.rotate([1.57,.35,0,-.47,-1.57][r]);
+   if(!(axial&&r===4)&&blade&&gear[1]&&((kind===10&&type==='a')||(kind===11&&type==='s'))){
+    g.fillStyle=['','#bc8738','#29617d','#32303b'][blade];g.fillRect(-4,-1.6,5,3.2);
+    g.fillStyle='#ffc667';g.fillRect(-1,-1.8,1,3.6)
+   }
+   if(fire)burst(g,r,axial&&r===4?.35:type==='s'?.86:.6);
+   g.restore()
+  }
  }
- else if(down||low){
-   if(gear[1]&&kind===11)gunMotion.paint(g,gunArt,sex,d,2,sit&&!down?6:2);
-   else cell('b',2);
- }
- else if(!gear[1]&&!pc)cell('c',0);
- else if(rifle){
- let u=pc?elapsed/Math.max(.01,pc.at):a/.36;
- if(atk||pc||fire)gunMotion.paint(g,gunArt,sex,d,1,fire?7:u<1?Math.floor(u*7):Math.min(15,8+Math.floor((u-1)*5)),blade);
- else gunMotion.paint(g,gunArt,sex,d,0,stepF)
- }else if(!gunPreview&&gunReload>0&&!fire&&!pc&&!walk)cell(gunReload>.72||gunReload<.19?'c':'b',gunReload>.72||gunReload<.19?3:0);
- else if(atk||pc||fire){
- const u=pc?elapsed/Math.max(.01,pc.at):a/.22;
- if(!fire&&(u<.3||u>2.5))gunMotion.paint(g,gunArt,sex,d,4,0);
- else{
- const kick=!fire&&u>1&&u<1.65;
- g.save();if(kick)g.translate(-flip*3,-2);
- if(quick)gunMotion.paint(g,gunArt,sex,d,5,10);
- else if(gunSide)gunMotion.paint(g,gunArt,sex,d,5,1);
- else cell('c',2);
- g.scale(flip,1);g.translate(-68.5,-143);
- for(const [x,y] of quick?gunMotion.muzzles[sex][r].slice(2):[gunTip(sex,r)]){
- g.save();g.translate(x,y);g.rotate([0,.08,0,-.3,0][r]);
- if(blade&&kind===10){g.fillStyle=['','#df912e','#2e7398','#282232'][blade];g.fillRect(r%4?-11:-3,-3,r%4?14:6,6);g.fillStyle='#fff3aa';g.fillRect(-1,-3,1,6)}
- if(fire)gunMotion.burst(g,r,.78);g.restore()
- }g.restore()
- }
- }else gunMotion.paint(g,gunArt,sex,d,4,stepF);
- if(gear[0]&&!down)wear(r,hatPose,atlas[r+"a0"]);
  g.restore()
- 
+ if(hat)wear(r,hat,atlas[r+'a0']);
+ g.restore()
 }
+
 function hero(){if(jobClass==='gunner'&&gunReady())return drawGunner();
 
  if(jobClass==="thief"&&thiefSheets)return fullThief();
@@ -4014,7 +3970,7 @@ function loadImg(src,timeoutMs=15000){
   })().catch(e=>fail(e&&e.name==='AbortError'?'타임아웃':String(e&&e.message||e)));
  });
 }
-function gunReady(){if(gunArt.loot===undefined)return false;const s=male?0:1;for(let r=0;r<5;r++){const im=gunArt['p'+s+r];if(!im||!(im.naturalWidth||im.width))return false}return true}
+function gunReady(){const s=male?0:1;for(const k of ['w'+s,'p'+s,'r'+s,'a'+s,'s'+s,'b'+s,'t'+s,'f0']){const im=gunArt[k];if(!im||!(im.naturalWidth||im.width))return false}return true}
 async function boot(){
  const busyEl=$('busy');
  const savedJob=(()=>{try{const m=JSON.parse(localStorage.getItem(saveKey));return m&&CLASSES[m.jobClass]?m.jobClass:''}catch(e){return ''}})();
@@ -4061,9 +4017,8 @@ async function boot(){
 }
 async function bootRest(savedJob){
  const loadGun=async()=>{
-  const loot=await loadImg('assets/gunner/loot.webp');gunArt.loot=loot?gunInk(loot):null;
-  const keys=[];for(const prefix of ['p','a','s','b','c'])for(let i=0;i<(prefix<'d'&&prefix!=='a'?2:10);i++)keys.push(prefix+(prefix==='b'||prefix==='c'?i:Math.floor(i/5)+''+i%5));
-  for(let i=0;i<keys.length;i+=6)await Promise.all(keys.slice(i,i+6).map(async key=>{const im=await loadImg('assets/gunner/'+key+'.webp');if(im)gunArt[key]=gunInk(im)}));
+  const keys=['w0','w1','p0','p1','r0','r1','a0','a1','s0','s1','b0','b1','t0','t1','f0'];
+  for(let i=0;i<keys.length;i+=6)await Promise.all(keys.slice(i,i+6).map(async key=>{const im=await loadImg('assets/gunner/g10-'+key+'.webp');if(im)gunArt[key]=im}));
  };
  if(savedJob==='gunner')await loadGun();
  await Promise.all([
