@@ -1215,10 +1215,11 @@ function drawJob(){
  if(frontLeft)fingers(lx,ly)
  }}
  const frontLeft=phase===2||phase===3||r===0||r===4;
- if(gear[0])capBack(r,[acolyteHatX[male?0:1][f][r],acolyteHatY[f],0,.98],atlas[r+'a0']);
+ const hatY=acolyteHatY[f]+(row===3&&!male?10:0); // 2026-12-29: 여 상인(cap4·cap1) 투구 y +10(×0.61=+6.1px) — 남 상인·타 직업 불변
+ if(gear[0])capBack(r,[acolyteHatX[male?0:1][f][r],hatY,0,.98],atlas[r+'a0']);
  if(!near)hand();if(!frontLeft)left();
  sprite();
- if(gear[0])wear(r,[acolyteHatX[male?0:1][f][r],acolyteHatY[f],0,.98],atlas[r+'a0']);
+ if(gear[0])wear(r,[acolyteHatX[male?0:1][f][r],hatY,0,.98],atlas[r+'a0']);
  if(near)hand();if(frontLeft)left();
  g.restore()
 }
@@ -1342,7 +1343,7 @@ function drawGunner(){
  const [type,j]=gunFrame10(),sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,key=type+sex;
  const axial=type==="s"&&r%4===0,source=axial?"f0":key,row=axial?(r===4?2:0)+sex:r;
  const prone=type==='b'&&j===3;
- const hat=gear[0]&&!prone?[flip*gunHeads10[source][4*row+j][0],gunHeads10[source][4*row+j][1],0,.78]:null;
+ const hat=gear[0]&&!prone?[flip*gunHeads10[source][4*row+j][0],gunHeads10[source][4*row+j][1]-3,0,.60]:null; // 2026-12-29: 투구 실효 크기 0.78→0.60·y −3 보정(타 직업 cap4 58~60×24~27px·relTop −3~−6 기준, capBack·wear 동일 hat 공유)
  g.save();g.translate(X,Y);ellipse(0,0,prone?43:28,7,'#35202a50');
  if(hat)capBack(r,hat,atlas[r+'a0']);
  g.save();g.scale(flip,1);
