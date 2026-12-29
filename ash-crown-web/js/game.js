@@ -389,7 +389,7 @@ goal=enemy=null;walk=0;selectBody(!male);save();toast((male?'남성':'여성')+'
 
 
 const items=[{"title":"한손검","group":"sword","type":0,"i":0,"name":"커틀러스","file":"atlas/sword_01.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":1,"name":"플람베르그","file":"atlas/sword_02.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":2,"name":"엑스칼리버","file":"atlas/sword_03.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":3,"name":"발뭉","file":"atlas/sword_04.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":4,"name":"영광의검","file":"atlas/sword_05.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":5,"name":"바스타드소드","file":"atlas/sword_06.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":6,"name":"엣지","file":"atlas/sword_07.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":7,"name":"무라마사","file":"atlas/sword_08.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":0,"name":"망고슈","file":"atlas/dagger_01.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":1,"name":"다마스커스","file":"atlas/dagger_02.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":2,"name":"글라디우스","file":"atlas/dagger_03.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":3,"name":"포이즌나이프","file":"atlas/dagger_04.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":4,"name":"카운터단검","file":"atlas/dagger_05.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":5,"name":"나이프","file":"atlas/dagger_06.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":6,"name":"바제랄드","file":"atlas/dagger_07.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":7,"name":"포춘소드","file":"atlas/dagger_08.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":8,"name":"아수라","file":"atlas/dagger_09.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":9,"name":"스틸레토","file":"atlas/dagger_10.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":0,"name":"묠니르","file":"atlas/mace_01.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":1,"name":"메이스","file":"atlas/mace_02.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":2,"name":"스터너","file":"atlas/mace_03.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":3,"name":"스파이크","file":"atlas/mace_04.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":4,"name":"골든메이스","file":"atlas/mace_05.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":5,"name":"그랜드크로스","file":"atlas/mace_06.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":6,"name":"클럽","file":"atlas/mace_07.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":7,"name":"쿼드릴","file":"atlas/mace_08.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":8,"name":"모닝스타","file":"atlas/mace_09.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":9,"name":"대지파괴자","file":"atlas/mace_10.png","anchor":[128,212],"scale":1.8},{"title":"방패","group":"shield","type":3,"i":0,"name":"가드","file":"atlas/shield_01.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":1,"name":"버클러","file":"atlas/shield_02.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":2,"name":"실드","file":"atlas/shield_03.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":3,"name":"미러실드","file":"atlas/shield_04.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":4,"name":"발키리의실드","file":"atlas/shield_05.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":5,"name":"스톤버클러","file":"atlas/shield_06.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":6,"name":"가시나무실드","file":"atlas/shield_07.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":7,"name":"크로스실드","file":"atlas/shield_08.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":8,"name":"성스러운실드","file":"atlas/shield_09.png","anchor":[128,128],"scale":2.5},{"title":"투구","group":"head","type":4,"i":0,"name":"크라운","file":"atlas/head_01.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":1,"name":"티아라","file":"atlas/head_02.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":2,"name":"황금관","file":"atlas/head_03.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":3,"name":"서클릿","file":"atlas/head_04.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":4,"name":"발키리서클릿","file":"atlas/head_05.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":5,"name":"토끼머리띠","file":"atlas/head_06.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":6,"name":"고양이귀","file":"atlas/head_07.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":7,"name":"리본","file":"atlas/head_08.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":8,"name":"새싹머리끈","file":"atlas/head_09.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":9,"name":"월계관","file":"atlas/head_10.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":10,"name":"화관","file":"atlas/head_11.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":11,"name":"천사링","file":"atlas/head_12.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":12,"name":"발키리헬름","file":"atlas/head_13.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":13,"name":"페더베레모","file":"atlas/head_14.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":14,"name":"천사의날개","file":"atlas/head_15.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":15,"name":"악마의날개","file":"atlas/head_16.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":16,"name":"사과모자","file":"atlas/head_17.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":17,"name":"삿갓","file":"atlas/head_18.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":18,"name":"위저드햇","file":"atlas/head_19.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":19,"name":"실크햇","file":"atlas/head_20.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":20,"name":"산타모자","file":"atlas/head_21.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":21,"name":"꽃머리띠","file":"atlas/head_22.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":22,"name":"판다모자","file":"atlas/head_23.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":23,"name":"장미머리핀","file":"atlas/head_24.png","anchor":[128,140],"scale":1.9}];const c=document.getElementById('c');let g=c.getContext('2d');const pi=Math.PI,{sin,cos}=Math,gear=[false,true,true],btn=[...document.querySelectorAll('footer button')],atlas={}
-let X=836,Y=500,d=1,t=0,a=10,walk=0,auto=false,z=0.72,target,drag,held=false,keys={},last=0,autoPotion=true,casting=false,castT=0
+let X=CITY_SPAWN.x,Y=CITY_SPAWN.y,d=1,t=0,a=10,walk=0,auto=false,z=0.72,target,drag,held=false,keys={},last=0,autoPotion=true,casting=false,castT=0
 const paths=new Map();function shape(path,col,line='#4a2924',width=2){let v=paths.get(path);if(!v){v=new Path2D(path);paths.set(path,v)}g.fillStyle=col;g.fill(v);if(line){g.strokeStyle=line;g.lineWidth=width;g.stroke(v)}}
 function grad(x,w,...colors){let l=g.createLinearGradient(x,0,x+w,0);colors.forEach((v,i)=>l.addColorStop(i/(colors.length-1),v));return l}
 function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
@@ -1569,32 +1569,17 @@ if(gear[2]&&!r)shield(bx+(k?-5:5),by,r)
 g.restore()
 
 }
-const props=[[0,490,445,48,29,211],[1,725,605,73,40,138],[2,1020,393,109,24,204],[0,1190,661,46,30,212],[1,1260,475,66,37,121],[2,470,706,99,24,180],[0,840,271,45,30,190],[1,306,570,68,37,124],[2,1390,300,94,24,172]]
-const bounds=[234,187,1438,801],blocks=props.map(([i,x,y,w,h])=>[x-w,y-h,x+w,y+h])
-// 2026-12-25: 이슬꽃 초원 상인 NPC — 몬스터·나무·HUD와 겹치지 않는 풀밭(울타리 앞), 작은 블록으로 관통 방지
-const MERCHANT={x:1050,y:484,talkR:92,name:'상인',sub:'잡화·장비 상인'}
-blocks.push([MERCHANT.x-24,MERCHANT.y-8,MERCHANT.x+24,MERCHANT.y+14])
-function valid(x,y){return x>=234&&x<=1438&&y>=187&&y<=801&&!blocks.some(([l,u,r,b])=>x>=l&&x<=r&&y>=u&&y<=b)}
-function clear(x,y,X,Y){
-for(let [l,u,r,b] of blocks){
-if(Math.max(x,X)<l||Math.min(x,X)>r||Math.max(y,Y)<u||Math.min(y,Y)>b)continue
-let p=(l-x)/(X-x||1e-9),q=(r-x)/(X-x||1e-9),s=(u-y)/(Y-y||1e-9),v=(b-y)/(Y-y||1e-9)
-if(Math.max(0,Math.min(p,q),Math.min(s,v))<=Math.min(1,Math.max(p,q),Math.max(s,v)))return false}
-return true}
-let nodes=blocks.flatMap(([l,u,r,b])=>[[l-5,u-5],[r+5,u-5],[l-5,b+5],[r+5,b+5]]).filter(p=>valid(...p))
-function links(p){return nodes.map((q,i)=>clear(...p,...q)?[i,Math.hypot(p[0]-q[0],p[1]-q[1])]:null).filter(Boolean)}
-let edges=nodes.map(links)
-function route(x,y,u,v){
-if(clear(x,y,u,v))return [u,v]
-let D=nodes.map(()=>Infinity),first=[],queue=links([x,y])
-for(let [i,n] of queue){D[i]=n;first[i]=i}
-while(queue.length){let [i,n]=queue.pop();if(n>D[i])continue
-for(let [j,cost] of edges[i])if(n+cost<D[j]){D[j]=n+cost;first[j]=first[i];queue.push([j,D[j]])}}
-let best=Infinity,next=[x,y]
-for(let [i,n] of links([u,v]))if(n+D[i]<best){best=n+D[i];next=nodes[first[i]]}
-return next}
+// 2026-12-30: ChatGPT 새 맵(이슬꽃 성곽도시 · 4608×3072) 적용 — 구 초원 장식 9개·충돌 블록은 도시 맵(js/city-map.js)이 대신한다
+const props=[]
+const bounds=[CITY_BX0,CITY_BY0,CITY_BX1,CITY_BY1]
+// 2026-12-30: 상인 NPC — 남문 대로 동쪽(스폰 2304,2912에서 206px). 작은 블록으로 관통 방지
+const MERCHANT={x:2470,y:2790,talkR:92,name:'상인',sub:'잡화·장비 상인'}
+cityAddSolid(MERCHANT.x,MERCHANT.y+2,22,12)
+function valid(x,y){return cityFree(x,y)}
+function clear(x,y,X,Y){return cityLine(x,y,X,Y)}
+function route(x,y,u,v){return cityRoute(x,y,u,v)}
 function move(x,y,u,v){
-u=clamp(u,234,1438);v=clamp(v,187,801)
+u=clamp(u,bounds[0],bounds[2]);v=clamp(v,bounds[1],bounds[3])
 if(clear(x,y,u,v))return [u,v]
 if(clear(x,y,u,y))return [u,y]
 if(clear(x,y,x,v))return [x,v]
@@ -1623,7 +1608,7 @@ function mitigate(raw,m,type){const st=monStat(m);let d=type==='magic'?(st.mdef|
 function hitMonster(m,raw,type,crit){if(!m||m.hp<=0)return 0;const d=mitigate(raw,m,type||'phys');damage(m,d,!!crit);return d}
 const ZOOM_DEFAULT=.72,ZOOM_MIN=.72,ZOOM_MAX=1.6
 const monDir=(dx,dy,last=0)=>(dx||dy)?(Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8:last
-const monsters=[[810,610],[720,300],[690,450],[1010,610],[550,550],[620,710],[900,410],[1130,720],[910,720],[760,720]].map(([x,y],i)=>({x,y,x0:x,y0:y,i,kind:i,name:monsterKinds[i][1],hp:MONSTER_HP,max:MONSTER_HP,wait:0,hit:0,rage:false,delay:1,facing:0,elapsed:0,moving:false,atk:0,dying:0,drop:null,stun:0,slow:0,poison:0,poisonDmg:0,poisonTick:0,blind:0,atkSlow:0,atkSlowPct:0,defDown:0,defDownPct:0,atkUp:0,atkUpMul:1,dot:0,dotDmg:0,dotTick:0}))
+const monsters=[[2304,2550],[1500,2750],[2304,2150],[1780,1540],[2830,1530],[3800,2250],[940,2290],[640,900],[3340,890],[4050,1578]].map(([x,y],i)=>({x,y,x0:x,y0:y,i,kind:i,name:monsterKinds[i][1],hp:MONSTER_HP,max:MONSTER_HP,wait:0,hit:0,rage:false,delay:1,facing:0,elapsed:0,moving:false,atk:0,dying:0,drop:null,stun:0,slow:0,poison:0,poisonDmg:0,poisonTick:0,blind:0,atkSlow:0,atkSlowPct:0,defDown:0,defDownPct:0,atkUp:0,atkUpMul:1,dot:0,dotDmg:0,dotTick:0}))
 const cleanMonsters=JSON.stringify(monsters);
 function toast(s){msg=s;until=t+2.3}
 function hpMax(){const t=statTotals(),gs=gearStats(),sb=passiveBonus();return 100+(lvBase-1)*15+t.VIT*5+gs.hp+sb.hp}
@@ -1757,7 +1742,7 @@ sk({id:'envenom',ro:'TF_POISON',cls:'thief',name:'인베넘',type:'active',kind:
 sk({id:'hide',ro:'TF_HIDING',cls:'thief',name:'하이딩',type:'active',kind:'special',max:10,tier:2,pos:0,base:1,job:3,icon:'icHide',req:[['steal',5]],desc:'그림자에 몸을 숨겨 적의 표적에서 벗어납니다. 다시 사용하면 해제됩니다.',mp:lv=>5+Math.floor(lv/2),cd:lv=>Math.max(5,14-lv),cast:0,range:0,motion:null,spTxt:()=>'토글 · 은신 · 적 표적 해제',special:'hide'});
 sk({id:'detoxify',ro:'TF_DETOXIFY',cls:'thief',name:'해독',type:'active',kind:'special',max:1,tier:2,pos:1,base:1,job:4,icon:'icDetoxify',req:[['envenom',3]],desc:'중독과 상태이상을 해제합니다.',mp:8,cd:5,cast:0,range:0,motion:null,spTxt:()=>'중독·상태이상 해제',exec:(lv)=>{pushSkillFx('detoxify','castFx',X,Y);effect(X,Y-100,'해독','#b8ffd0');toast('해독  ·  중독과 상태이상이 해제되었습니다');logMsg('해독  ·  중독·상태이상 해제','#b8ffb0',1);return true}});
 sk({id:'sand-sprinkle',ro:'TF_SPRINKLESAND',cls:'thief',name:'모래 뿌리기',type:'active',kind:'damage',quest:true,max:1,tier:2,pos:2,base:1,job:3,icon:'icSandSprinkle',desc:'모래를 뿌려 지속 피해를 입히고 확률로 대상을 암흑 상태로 만듭니다. (퀘스트 · 무료 습득)',mp:8,cd:4,cast:0,range:110,motion:null,needTarget:true,pow:lv=>Math.round(basicDamage(false)*.7),onHit:(e,lv)=>{if(e.hp>0){e.blind=Math.max(e.blind||0,5);e.dot=Math.max(e.dot||0,3);e.dotDmg=Math.max(e.dotDmg||0,4);e.dotTick=0}},onTxt:()=>'암흑 5초 (적 명중 −50%) · 지속 피해 4 × 3초'});
-sk({id:'back-sliding',ro:'TF_BACKSLIDING',cls:'thief',name:'백슬라이딩',type:'active',kind:'special',quest:true,max:1,tier:2,pos:3,base:1,job:3,icon:'icBackSliding',desc:'바라보는 반대 방향으로 빠르게 후퇴해 적의 공격을 피합니다. (퀘스트 · 무료 습득)',mp:4,cd:2,cast:0,range:0,motion:null,spTxt:()=>'바라보는 반대 방향으로 후퇴 (약 110)',exec:(lv)=>{const ux=Math.sin(d*Math.PI/4),uy=Math.cos(d*Math.PI/4);const tx=clamp(X-ux*110,234,1438),ty=clamp(Y-uy*110,187,801);const [nx,ny]=move(X,Y,tx,ty);if(nx===X&&ny===Y){toast('뒤쪽이 막혀 후퇴할 수 없습니다');return true}X=nx;Y=ny;goal=null;pushSkillFx('back-sliding','castFx',X,Y);effect(X,Y-70,'후퇴','#cfe0f5');toast('백슬라이딩  ·  빠르게 후퇴');logMsg('백슬라이딩  ·  반대 방향으로 후퇴','#cfe0f5',1);return true}});
+sk({id:'back-sliding',ro:'TF_BACKSLIDING',cls:'thief',name:'백슬라이딩',type:'active',kind:'special',quest:true,max:1,tier:2,pos:3,base:1,job:3,icon:'icBackSliding',desc:'바라보는 반대 방향으로 빠르게 후퇴해 적의 공격을 피합니다. (퀘스트 · 무료 습득)',mp:4,cd:2,cast:0,range:0,motion:null,spTxt:()=>'바라보는 반대 방향으로 후퇴 (약 110)',exec:(lv)=>{const ux=Math.sin(d*Math.PI/4),uy=Math.cos(d*Math.PI/4);const tx=clamp(X-ux*110,bounds[0],bounds[2]),ty=clamp(Y-uy*110,bounds[1],bounds[3]);const [nx,ny]=move(X,Y,tx,ty);if(nx===X&&ny===Y){toast('뒤쪽이 막혀 후퇴할 수 없습니다');return true}X=nx;Y=ny;goal=null;pushSkillFx('back-sliding','castFx',X,Y);effect(X,Y-70,'후퇴','#cfe0f5');toast('백슬라이딩  ·  빠르게 후퇴');logMsg('백슬라이딩  ·  반대 방향으로 후퇴','#cfe0f5',1);return true}});
 sk({id:'pick-stone',ro:'TF_PICKSTONE',cls:'thief',name:'돌 줍기',type:'active',kind:'special',quest:true,max:1,tier:3,pos:0,base:1,job:2,icon:'icPickStone',desc:'땅에서 돌을 주워 가방에 넣습니다. 돌 던지기에 사용합니다. (퀘스트 · 무료 습득)',mp:2,cd:1,cast:0,range:0,motion:null,spTxt:()=>'가방에 돌 아이템 1개 획득',exec:(lv)=>{itemsHeld['stone0']=(itemsHeld['stone0']|0)+1;save();pushSkillFx('pick-stone','castFx',X,Y);effect(X,Y-100,'+1 돌','#fff5a2');toast('돌 줍기  ·  돌 ×'+itemsHeld['stone0']);logMsg('돌 줍기  ·  돌 획득 (보유 ×'+itemsHeld['stone0']+')','#b8ffb0',2);return true}});
 sk({id:'stone-fling',ro:'TF_THROWSTONE',cls:'thief',name:'돌 던지기',type:'active',kind:'damage',quest:true,max:1,tier:3,pos:1,base:1,job:2,icon:'icStoneFling',desc:'주워 온 돌을 던져 원거리 고정 피해를 입히고 확률로 기절 또는 암흑을 겁니다. 돌 1개를 소모합니다. (퀘스트 · 무료 습득)',mp:6,cd:3,cast:.27,range:330,motion:'돌던지기',needTarget:true,pow:lv=>Math.round(stoneDamage()),spTxt:()=>'돌 1개 소모 · 원거리 고정 피해 · 기절/암흑 확률',special:'stone-fling'});
 // ═══ 상인 (10종: 기본 7 + 퀘스트 3) ═══
@@ -1780,7 +1765,7 @@ sk({id:'demon-bane',ro:'AL_DEMONBANE',cls:'acolyte',name:'데몬 베인',type:'p
 sk({id:'teleport',ro:'AL_TELEPORT',cls:'acolyte',name:'텔레포트',type:'active',kind:'special',max:2,tier:2,pos:1,base:1,job:2,icon:'icTeleport',req:[['ruwach',1]],desc:'현재 맵의 무작위 안전한 위치로 즉시 순간이동합니다.',mp:10,cd:5,cast:0,range:0,motion:null,spTxt:()=>'현재 맵의 무작위 안전한 위치로 즉시 순간이동합니다.',exec:(lv)=>teleportMove('random',lv)});
 sk({id:'cure',ro:'AL_CURE',cls:'acolyte',name:'큐어',type:'active',kind:'special',max:1,tier:2,pos:2,base:1,job:3,icon:'icCure',req:[['heal',2]],desc:'침묵·혼란·암흑 같은 상태이상을 해제합니다. (자신 대상)',mp:8,cd:5,cast:0,range:0,motion:null,spTxt:()=>'침묵·혼란·암흑 해제',exec:(lv)=>{pushSkillFx('cure','castFx',X,Y);effect(X,Y-100,'CURE','#b8ffd0');toast('큐어  ·  침묵·혼란·암흑 해제');logMsg('큐어  ·  상태이상 해제','#b8ffb0',1);return true}});
 sk({id:'inc-agi',ro:'AL_INCAGI',cls:'acolyte',name:'민첩성 증가',type:'active',kind:'buff',max:10,tier:2,pos:3,base:1,job:3,icon:'icIncAgi',req:[['heal',3]],desc:'몸놀림을 가볍게 해 잠시 AGI·이동속도·ASPD·FLEE가 오릅니다.',mp:lv=>16+2*lv,cd:lv=>Math.max(8,30-2*lv),cast:0,range:0,motion:null,dur:lv=>30+3*lv,buff:lv=>({agiAdd:Math.ceil(lv/2),aspdAdd:Math.floor(lv/2),fleeAdd:lv,moveMul:1+.015*lv}),buffTxt:lv=>'AGI +'+Math.ceil(lv/2)+' · 공격 지연 감소 '+Math.floor(lv/2)+'%'+' · FLEE +'+lv+' · 이동 +'+Math.round(lv*1.5)+'%'});
-sk({id:'warp-portal',ro:'AL_WARP',cls:'acolyte',name:'워프 포탈',type:'active',kind:'special',max:4,tier:3,pos:0,base:1,job:2,icon:'icWarpPortal',req:[['teleport',2]],desc:'이슬꽃 초원의 원하는 지점에 이동 포탈을 엽니다. 맵을 눌러 목적지를 지정하고, 포탈을 밟으면 그 지점으로 이동합니다. (8초+Lv초 · 8회)',mp:lv=>16+2*lv,cd:5,cast:0,range:0,motion:null,spTxt:lv=>'목적지 지정 이동 포탈 · '+(8+lv)+'초 · 8회 · 밟으면 지정 지점으로 이동',exec:(lv)=>warpCreate(lv,836,500)});
+sk({id:'warp-portal',ro:'AL_WARP',cls:'acolyte',name:'워프 포탈',type:'active',kind:'special',max:4,tier:3,pos:0,base:1,job:2,icon:'icWarpPortal',req:[['teleport',2]],desc:'이슬꽃 성곽도시의 원하는 지점에 이동 포탈을 엽니다. 맵을 눌러 목적지를 지정하고, 포탈을 밟으면 그 지점으로 이동합니다. (8초+Lv초 · 8회)',mp:lv=>16+2*lv,cd:5,cast:0,range:0,motion:null,spTxt:lv=>'목적지 지정 이동 포탈 · '+(8+lv)+'초 · 8회 · 밟으면 지정 지점으로 이동',exec:(lv)=>warpCreate(lv,836,500)});
 sk({id:'dec-agi',ro:'AL_DECAGI',cls:'acolyte',name:'민첩성 감소',type:'active',kind:'special',max:10,tier:3,pos:1,base:1,job:4,icon:'icDecAgi',req:[['inc-agi',1]],desc:'대상의 이동속도와 공격속도를 낮춥니다.',mp:lv=>12+lv,cd:lv=>Math.max(2,5-.2*lv),cast:0,range:300,motion:null,needTarget:true,spTxt:lv=>'이동속도 −50% · 공격속도 −'+Math.round(Math.min(60,15+2*lv))+'% ('+(10+lv)+'초)',exec:(lv,e)=>{if(!e)return false;const dur=10+lv;e.slow=Math.max(e.slow||0,dur);e.atkSlow=Math.max(e.atkSlow||0,dur);e.atkSlowPct=Math.max(e.atkSlowPct||0,Math.min(.6,(15+2*lv)/100));pushSkillFx('dec-agi','hitFx',e.x,e.y-8);toast('민첩성 감소  ·  '+e.name+' 이동·공격속도 저하');logMsg('민첩성 감소  ·  '+e.name+' ('+dur+'초)','#ffe2a0',1);return true}});
 sk({id:'angelus',ro:'AL_ANGELUS',cls:'acolyte',name:'엔젤루스',type:'active',kind:'buff',max:10,tier:3,pos:2,base:1,job:3,icon:'icAngelus',req:[['divine-protection',3]],desc:'천사의 가호로 잠시 방어력을 크게 올립니다.',mp:lv=>20+lv,cd:lv=>Math.max(10,40-2*lv),cast:0,range:0,motion:null,dur:lv=>30+5*lv,buff:lv=>({defAdd:5+3*lv,mdefAdd:2+lv}),buffTxt:lv=>'DEF +'+(5+3*lv)+' · MDEF +'+(2+lv)});
 sk({id:'blessing',ro:'AL_BLESSING',cls:'acolyte',name:'블레싱',type:'active',kind:'buff',max:10,tier:3,pos:3,base:1,job:4,icon:'icBlessing',req:[['divine-protection',5]],desc:'축복으로 잠시 STR·INT·DEX를 높입니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(8,35-2*lv),cast:0,range:0,motion:null,dur:lv=>30+5*lv,buff:lv=>({strAdd:1+Math.floor(lv/2),intAdd:1+Math.floor(lv/2),dexAdd:1+Math.floor(lv/2)}),buffTxt:lv=>'STR +'+(1+Math.floor(lv/2))+' · INT +'+(1+Math.floor(lv/2))+' · DEX +'+(1+Math.floor(lv/2))});
@@ -1893,7 +1878,7 @@ function teleportRandom(){
  return {x:cx,y:cy};
 }
 function teleportMove(mode,lv){
- const p=mode==='spawn'?{x:836,y:500}:teleportRandom();
+ const p=mode==='spawn'?{x:CITY_SPAWN.x,y:CITY_SPAWN.y}:teleportRandom();
  teleportClearState();
  X=p.x;Y=p.y;
  pushSkillFx('teleport','groundFx',X,Y);
@@ -1923,14 +1908,15 @@ function skillModalOpen(kind,title){
  if(!mm.open)mm.showModal();
  return body;
 }
-function warpDestLabel(w){const x=Math.round(w.destX),y=Math.round(w.destY);return (x===836&&y===500)?'입구':'('+x+', '+y+')'}
+function warpDestLabel(w){const x=Math.round(w.destX),y=Math.round(w.destY);return (x===CITY_SPAWN.x&&y===CITY_SPAWN.y)?'입구':'('+x+', '+y+')'}
 function warpNearestSpot(x0,y0){
+ if(!cityGrid)cityGridBuild();
  let best=null,bd=Infinity;
  for(let pass=0;pass<2&&!best;pass++){
   const minD=pass===0?56:0;
-  for(let tx=bounds[0];tx<=bounds[2];tx+=4)for(let ty=bounds[1];ty<=bounds[3];ty+=4){
-   if(!valid(tx,ty))continue;
-   const dd=Math.hypot(tx-x0,ty-y0);
+  for(let gy=0;gy<CITY_GH;gy++)for(let gx=0;gx<CITY_GW;gx++){
+   if(!cityCellOk(gx,gy))continue;
+   const tx=gx*CITY_CELL+8,ty=gy*CITY_CELL+8,dd=Math.hypot(tx-x0,ty-y0);
    if(dd>=minD&&dd<bd){bd=dd;best={x:tx,y:ty}}
   }
  }
@@ -1947,7 +1933,7 @@ function warpCreate(lv,destX,destY){
   }
  }
  if(px===null){const fb=warpNearestSpot(x0,y0);px=fb.x;py=fb.y}
- warpPortal={x:px,y:py,destMap:'dewflower',destMapName:'이슬꽃 초원',destX,destY,t:8+lv,dur:8+lv,lv,uses:8,maxUses:8,shared:true,owner:'self',armDelay:.9};
+ warpPortal={x:px,y:py,destMap:'dewflower',destMapName:'이슬꽃 성곽도시',destX,destY,t:8+lv,dur:8+lv,lv,uses:8,maxUses:8,shared:true,owner:'self',armDelay:.9};
  pushSkillFx('warp-portal','groundFx',px,py);
  effect(px,py-60,'워프 포탈','#bfe9ff');
  const lab=warpDestLabel(warpPortal);
@@ -1971,7 +1957,7 @@ function openWarpModal(lv){
  warpPick=null;
  const wrap=document.createElement('div');wrap.className='wpick';
  const left=document.createElement('div');left.className='wpleft';
- const cw=Math.min(440,Math.round(W*.52)),ch=Math.round(cw*941/1672);
+ const cwid=Math.min(440,Math.round(W*.52)),ch=Math.min(280,Math.round(cwid*CITY_H/CITY_W)),cw=Math.round(ch*CITY_W/CITY_H);
  const cv=document.createElement('canvas');cv.id='warpMap';cv.className='wpmap';cv.width=cw*2;cv.height=ch*2;cv.style.width=cw+'px';cv.style.height=ch+'px';
  left.append(cv);
  const cap=document.createElement('div');cap.className='wpcap';
@@ -1991,17 +1977,17 @@ function openWarpModal(lv){
  foot.append(bOpen,bCancel);right.append(foot);
  wrap.append(left,right);body.append(wrap);
  const draw=()=>{
-  const q=cv.getContext('2d'),sx=cw/1672,sy=ch/941;
+  const q=cv.getContext('2d'),sx=cw/CITY_W,sy=ch/CITY_H;
   q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,cv.width,cv.height);q.scale(2,2);
-  if(bg&&bg.complete&&bg.naturalWidth)q.drawImage(bg,0,0,1672,941,0,0,cw,ch);else{q.fillStyle='#20301c';q.fillRect(0,0,cw,ch)}
+  if(bg&&bg.complete&&bg.naturalWidth)q.drawImage(bg,0,0,cw,ch);else{q.fillStyle='#20301c';q.fillRect(0,0,cw,ch)}
   q.save();q.beginPath();q.rect(0,0,cw,ch);q.rect(bounds[0]*sx,bounds[1]*sy,(bounds[2]-bounds[0])*sx,(bounds[3]-bounds[1])*sy);q.fillStyle='rgba(7,12,22,.52)';q.fill('evenodd');q.restore();
-  q.fillStyle='rgba(70,22,16,.42)';for(const [l,u,r,b] of blocks)q.fillRect(l*sx,u*sy,(r-l)*sx,(b-u)*sy);
+  q.fillStyle='rgba(70,22,16,.42)';for(const [a,b,w,h] of CITY_SOLIDS)q.fillRect((a-w)*sx,(b-h)*sy,w*2*sx,h*2*sy);
   q.strokeStyle='rgba(255,255,255,.14)';q.lineWidth=1;for(let i=1;i<8;i++){q.beginPath();q.moveTo(cw*i/8,0);q.lineTo(cw*i/8,ch);q.moveTo(0,ch*i/5);q.lineTo(cw,ch*i/5);q.stroke()}
   q.strokeStyle='#9fe6ff';q.lineWidth=1.4;q.setLineDash([5,4]);q.strokeRect(bounds[0]*sx,bounds[1]*sy,(bounds[2]-bounds[0])*sx,(bounds[3]-bounds[1])*sy);q.setLineDash([]);
   q.fillStyle='#ff645e';for(const m of monsters)if(m.hp>0){q.beginPath();q.arc(m.x*sx,m.y*sy,2.3,0,7);q.fill()}
   for(const mm0 of warpMemos){const mx=mm0.x*sx,my=mm0.y*sy;q.beginPath();q.moveTo(mx,my-4.5);q.lineTo(mx+4.5,my);q.lineTo(mx,my+4.5);q.lineTo(mx-4.5,my);q.closePath();q.fillStyle='#ffe08a';q.fill();q.strokeStyle='#6d4a12';q.lineWidth=1;q.stroke()}
-  const spx=836*sx,spy=500*sy;q.beginPath();q.arc(spx,spy,5,0,7);q.fillStyle='#7df1a3';q.fill();q.strokeStyle='#12361f';q.lineWidth=1.3;q.stroke();
-  q.font='bold 10px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';q.textAlign='center';q.textBaseline='top';q.lineJoin='round';q.lineWidth=2.6;q.strokeStyle='#0b1a10';q.strokeText('입구',spx,spy+6);q.fillStyle='#c8ffd8';q.fillText('입구',spx,spy+6);
+  const spx=CITY_SPAWN.x*sx,spy=CITY_SPAWN.y*sy;q.beginPath();q.arc(spx,spy,5,0,7);q.fillStyle='#7df1a3';q.fill();q.strokeStyle='#12361f';q.lineWidth=1.3;q.stroke();
+  q.font='bold 10px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';q.textAlign='center';q.textBaseline='top';q.lineJoin='round';q.lineWidth=2.6;q.strokeStyle='#0b1a10';q.strokeText('남문',spx,spy+6);q.fillStyle='#c8ffd8';q.fillText('남문',spx,spy+6);
   q.save();q.translate(X*sx,Y*sy);q.rotate((2-d)*Math.PI/4);q.beginPath();q.moveTo(10,0);q.lineTo(-6.5,6.5);q.lineTo(-4.3,0);q.lineTo(-6.5,-6.5);q.closePath();q.fillStyle='#fff791';q.fill();q.strokeStyle='#192034';q.lineWidth=1.4;q.stroke();q.restore();
   if(warpPick){
    const px=warpPick.x*sx,py=warpPick.y*sy;
@@ -2033,7 +2019,7 @@ function openWarpModal(lv){
    if(del!=null){const d=document.createElement('button');d.type='button';d.id=id+'Del';d.className='wpdel';d.setAttribute('aria-label','메모 삭제');d.textContent='×';d.onclick=()=>{warpMemos.splice(del,1);save();rebuild();sync();draw();toast('워프 메모 삭제')};row.append(d)}
    list.append(row);
   };
-  addRow('warpQuickSpawn','스폰(입구) · (836, 500)',836,500,null);
+  addRow('warpQuickSpawn','스폰(남문) · ('+CITY_SPAWN.x+', '+CITY_SPAWN.y+')',CITY_SPAWN.x,CITY_SPAWN.y,null);
   warpMemos.forEach((m,i)=>addRow('warpMemo'+i,'메모 '+(i+1)+' · ('+Math.round(m.x)+', '+Math.round(m.y)+')',Math.round(m.x),Math.round(m.y),i));
   if(saveBtn){const full=warpMemos.length>=maxMemo;saveBtn.disabled=full;saveBtn.textContent=full?'메모 가득 참 ('+warpMemos.length+'/'+maxMemo+')':'현재 위치 메모 저장 ('+Math.round(X)+', '+Math.round(Y)+')'}
  };
@@ -2044,7 +2030,7 @@ function openWarpModal(lv){
   let lx,ly;
   if(rot){lx=e.clientY-r.top;ly=r.left+ch-e.clientX}else{lx=e.clientX-r.left;ly=e.clientY-r.top}
   lx=clamp(lx,0,cw);ly=clamp(ly,0,ch);
-  choose(lx/cw*1672,ly/ch*941);
+  choose(lx/cw*CITY_W,ly/ch*CITY_H);
  });
  if(saveBtn)saveBtn.onclick=()=>{
   const px=Math.round(X),py=Math.round(Y);
@@ -2194,7 +2180,7 @@ function skillFxPush(img,x,y,s,dur){skillFx.push({img,x,y,s,dur,age:0})}
 function knockback(m,dist){
  if(!m||m.hp<=0)return;
  const dx=m.x-X,dy=m.y-Y,d0=Math.hypot(dx,dy)||1;
- const nx=clamp(m.x+dx/d0*dist,234,1438),ny=clamp(m.y+dy/d0*dist,187,801);
+ const nx=clamp(m.x+dx/d0*dist,bounds[0],bounds[2]),ny=clamp(m.y+dy/d0*dist,bounds[1],bounds[3]);
  if(!valid(nx,ny))return;
  const [ux,uy]=move(m.x,m.y,nx,ny);
  if(ux!==m.x||uy!==m.y){m.x=ux;m.y=uy}
@@ -2503,7 +2489,7 @@ function restore(){
   if(m.eqEx&&typeof m.eqEx==='object'&&Object.keys(m.eqEx).some(k=>!EX_SLOTS.includes(k)&&m.eqEx[k]))purged=true;
   bagSorted=m.bagSorted===true;cartStage=clamp(Math.round(Number(m.cartStage)||1),1,5);
   warpMemos=Array.isArray(m.warpMemos)?m.warpMemos.filter(o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&valid(o.x,o.y)).slice(0,3).map(o=>({x:Math.round(o.x),y:Math.round(o.y)})):[];
-  kills=Math.max(0,Math.round(Number(m.kills)||0));kind=m.kind??0;blade=m.blade??0;cap=clamp(Math.round(Number(m.cap)||0),0,racks[4].length-1);buck=clamp(Math.round(Number(m.buck)||0),0,racks[3].length-1);drops=Array.isArray(m.drops)?m.drops.filter(o=>o&&typeof o==='object'&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&byId(o.id)):[];
+  kills=Math.max(0,Math.round(Number(m.kills)||0));kind=m.kind??0;blade=m.blade??0;cap=clamp(Math.round(Number(m.cap)||0),0,racks[4].length-1);buck=clamp(Math.round(Number(m.buck)||0),0,racks[3].length-1);drops=Array.isArray(m.drops)?m.drops.filter(o=>o&&typeof o==='object'&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&byId(o.id)&&valid(o.x,o.y)):[];
   Object.assign(gear,m.gear||{});
   wallet=Math.max(0,Math.round(Number(m.wallet)||0));potN=Math.max(0,Math.round(Number(m.potN??8)||0));expCur=Math.max(0,Math.round(Number(m.expCur)||0));lvBase=clamp(Math.round(Number(m.lvBase)||1),1,999);lvJob=clamp(Math.round(Number(m.lvJob)||1),1,jobMax());expJob=Math.max(0,Math.round(Number(m.expJob)||0));mana=Number.isFinite(Number(m.mana))?Number(m.mana):100;qRows=clamp(Math.round(Number(m.qRows??1)||1),1,QB_ROWS_MAX);showNames=m.showNames??true;alwaysHp=m.alwaysHp??false;uiMin=m.uiMin??false;autoPotion=m.autoPotion??true;
   baseStats={STR:1,AGI:1,VIT:1,INT:1,DEX:1,LUK:1};
@@ -2533,7 +2519,7 @@ function restore(){
  if(!validWeaponRef(kind,blade)){gear[1]=false;useLoad()}
  enforceEquipRules();if(!allowed(kind))useLoad();checkOwnedGear();mana=clamp(Number.isFinite(mana)?mana:mpMax(),0,mpMax());hp=Math.min(hp,hpMax());if(!hadSave)hp=hpMax();
 chatLog=[];
-logMsg('이슬꽃 초원에 오신 것을 환영합니다.','#9fe6ff',0);
+logMsg('이슬꽃 성곽도시에 오신 것을 환영합니다.','#9fe6ff',0);
 logMsg('몬스터를 터치하면 추적해 공격합니다.','#eef2fa',0);
 logMsg('스킬은 오른쪽 아래 퀵바 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션','#eef2fa',0);
 logMsg(curClass().name+'  ·  '+(gear[1]?weaponItem().name:'맨손'),'#ffdf8c',0);
@@ -2567,7 +2553,7 @@ function cancelCast(reason){
  logMsg('시전 취소'+(reason?' · '+reason:''),'#cfd8e6',1);toast('시전 취소'+(reason?' · '+reason:''));return true
 }
 function command(action){
-if(dead){if(action==='공격'&&elapsed>1.15){hp=hpMax();mana=mpMax();X=836;Y=500;dead=false;feign=false;auto=false;begin('부활');logMsg('부활했습니다.','#9fe6ff',3)}return}
+if(dead){if(action==='공격'&&elapsed>1.15){hp=hpMax();mana=mpMax();X=CITY_SPAWN.x;Y=CITY_SPAWN.y;dead=false;feign=false;auto=false;begin('부활');logMsg('부활했습니다.','#9fe6ff',3)}return}
  if(feign)return toast('죽은 척하기 중입니다 · 다시 눌러 일어나세요')
 if(action==='줍기'){if(!drops.length)return toast('근처에 떨어진 장비가 없습니다');goal=nearest(drops);enemy=null;return}
 if(action==='앉기'){if(act==='앉기'){begin('일어나기');return}if(!act&&a>=duration()){if(auto){auto=false;logMsg('자동 전투 종료','#cfe0f5',1);toast('자동 전투 종료  ·  앉기')}goal=enemy=null;begin('앉기')}return}
@@ -2843,10 +2829,11 @@ function drawFields(){
 }
 
 function draw(){
-let scale=c.width/W;S=Math.max(W/1672,H/941,Math.min(W/990,H/535)*z);ox=clamp(W*.5-X*S,W-1672*S,0);oy=clamp(H*.56-Y*S,H-941*S,0)
-g.setTransform(scale*S,0,0,scale*S,ox*scale,oy*scale);if(bg&&bg.complete&&bg.naturalWidth)g.drawImage(bg,0,0);else{g.fillStyle='#20301c';g.fillRect(0,0,1672,941)}
+let scale=c.width/W;S=Math.max(W/CITY_W,H/CITY_H,Math.min(W/990,H/535)*z);ox=clamp(W*.5-X*S,W-CITY_W*S,0);oy=clamp(H*.56-Y*S,H-CITY_H*S,0)
+g.setTransform(scale*S,0,0,scale*S,ox*scale,oy*scale);if(bg&&bg.complete&&bg.naturalWidth)g.drawImage(bg,0,0,CITY_W,CITY_H);else{g.fillStyle='#20301c';g.fillRect(0,0,CITY_W,CITY_H)}
+const vx0=-ox/S,vy0=-oy/S,vx1=(W-ox)/S,vy1=(H-oy)/S;cityTilesDraw(g,vx0,vy0,vx1,vy1);cityGroundDraw(g,vx0,vy0,vx1,vy1);
 if(goal) {ellipse(goal.x,goal.y,20,8,'#fff9');ellipse(goal.x,goal.y,14,5,'#789766')}
-namePlates=[];const visible=(x,y,w,h)=>x+w>=-ox/S&&x-w<=(W-ox)/S&&y+90>=-oy/S&&y-h<=(H-oy)/S;let queue=[[Y,()=>{hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,80,120)).map(m=>[m.y,()=>drawMonster(m)]),[MERCHANT.y,()=>drawMerchant()]]
+namePlates=[];const visible=(x,y,w,h)=>x+w>=vx0&&x-w<=vx1&&y+90>=vy0&&y-h<=vy1;let queue=[[Y,()=>{hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,80,120)).map(m=>[m.y,()=>drawMonster(m)]),[MERCHANT.y,()=>drawMerchant()],...cityQueue(vx0,vy0,vx1,vy1,X,Y)]
 if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y-1,wagonDraw])}
 if(warpPortal&&warpPortal.t>0)queue.push([warpPortal.y,()=>drawWarpPortal()])
 for(let [,fn] of queue.sort((a,b)=>a[0]-b[0]))fn()
@@ -2947,14 +2934,14 @@ function miniGeom(){const s=UIS,w=Math.round(168*s),h=Math.round(148*s);let x=Ma
 function drawMiniMap(x,y,w,h,s,big){
  g.save();g.beginPath();g.roundRect(x,y,w,h,10*s);g.clip();
  g.fillStyle='#20301c';g.fillRect(x,y,w,h);
- if(bg&&bg.complete&&bg.naturalWidth)g.drawImage(bg,0,0,1672,941,x,y,w,h);
+ if(bg&&bg.complete&&bg.naturalWidth)g.drawImage(bg,x,y,w,h);
  g.fillStyle='#f1eba82e';g.fillRect(x,y,w,h);
  g.strokeStyle='#fffad62b';g.lineWidth=Math.max(1,1*s);
  for(let i=1;i<4;i++){g.beginPath();g.moveTo(x+w*i/4,y);g.lineTo(x+w*i/4,y+h);g.moveTo(x,y+h*i/4);g.lineTo(x+w,y+h*i/4);g.stroke()}
- for(let m of monsters)if(m.hp>0)mOval(x+m.x/1672*w,y+m.y/941*h,2.7*s,2.7*s,'#ff645e','#602636',1);
- for(let o of drops)mOval(x+o.x/1672*w,y+o.y/941*h,2.4*s,2.4*s,'#ffe08a','#7c4a17',1);
- mOval(x+MERCHANT.x/1672*w,y+MERCHANT.y/941*h,3*s,3*s,'#ffb347','#7a4110',1);mOval(x+MERCHANT.x/1672*w,y+MERCHANT.y/941*h,1.2*s,1.2*s,'#fff3c4');
- g.save();g.translate(x+X/1672*w,y+Y/941*h);g.rotate((2-d)*Math.PI/4);g.scale(s,s);
+ for(let m of monsters)if(m.hp>0)mOval(x+m.x/CITY_W*w,y+m.y/CITY_H*h,2.7*s,2.7*s,'#ff645e','#602636',1);
+ for(let o of drops)mOval(x+o.x/CITY_W*w,y+o.y/CITY_H*h,2.4*s,2.4*s,'#ffe08a','#7c4a17',1);
+ mOval(x+MERCHANT.x/CITY_W*w,y+MERCHANT.y/CITY_H*h,3*s,3*s,'#ffb347','#7a4110',1);mOval(x+MERCHANT.x/CITY_W*w,y+MERCHANT.y/CITY_H*h,1.2*s,1.2*s,'#fff3c4');
+ g.save();g.translate(x+X/CITY_W*w,y+Y/CITY_H*h);g.rotate((2-d)*Math.PI/4);g.scale(s,s);
  g.beginPath();g.moveTo(12,0);g.lineTo(-8,8);g.lineTo(-5,0);g.lineTo(-8,-8);g.closePath();g.fillStyle='#fff791';g.fill();g.strokeStyle='#192034';g.lineWidth=1.7;g.stroke();
  g.restore();g.restore();
  mRect(x,y,w,h,10*s,null,'#1f334dd4',2.6*s);
@@ -2966,7 +2953,7 @@ function drawMini(){
  mPane(x,y,w,h);
  mZone(x,y,w,h,'noop');
  mRect(x+2*s,y+2*s,w-4*s,22*s,8*s,'#233a59');
- mT('이슬꽃 초원',x+8*s,y+13*s,Math.max(10,14*s),'#fff','left',800,null,w*.55);
+ mT('이슬꽃 도시',x+8*s,y+13*s,Math.max(10,14*s),'#fff','left',800,null,w*.55);
  mT('토벌 '+Math.min(kills,10)+' / 10',x+w-8*s,y+13*s,Math.max(10,13*s),'#ffe6a6','right',800,null,w*.42);
  drawMiniMap(x+3*s,y+25*s,w-6*s,h-28*s,s,false);
  mZone(x,y,w,h,'ui-지도');
@@ -3779,7 +3766,7 @@ function openMoss(mk){
  if($('jobConfirm')&&$('jobConfirm').open)$('jobConfirm').close();
  if(mk!=='스탯'||!mm||!mm.open||modalKind!=='스탯')statPending=null;
  modalKind=mk;if(mm&&mm.dataset)mm.dataset.kind=mk;
- const titles={'전직':'전직','스킬':'스킬','장비':'장비','스탯':'스탯','가방':'가방','상점':'상점','설정':'환경 설정','동작 보기':'동작 보기','캐릭터':'캐릭터','지도':'이슬꽃 초원 지도'};
+ const titles={'전직':'전직','스킬':'스킬','장비':'장비','스탯':'스탯','가방':'가방','상점':'상점','설정':'환경 설정','동작 보기':'동작 보기','캐릭터':'캐릭터','지도':'이슬꽃 성곽도시 지도'};
  $('mTitle').textContent=titles[mk]||mk;
  if(mk==='장비'||mk==='가방'){if(mm.open)mm.close();return openLocker(mk==='장비'?'eq':'bag')}
  const body=$('mBody');body.replaceChildren();
@@ -3854,15 +3841,15 @@ function openMoss(mk){
   mRowUi(body,{title:'성별 전환',desc:'남성 ↔ 여성 (장비 공유)',btn:'전환',action:()=>{closeMoss();swapBody()}});
   mRowUi(body,{title:'장비 · 가방 열기',desc:'10슬롯 장비를 갈아 입고 가방을 엽니다.',btn:'열기',action:()=>{closeMoss();openLocker('bag')}});
  }else if(mk==='지도'){
-  const cw=Math.min(620,Math.round(Math.min(W*.9,760))),chh=Math.round(cw*941/1672);
+  const cw=Math.min(620,Math.round(Math.min(W*.9,760))),chh=Math.round(cw*CITY_H/CITY_W);
   const cv=document.createElement('canvas');cv.width=cw*2;cv.height=chh*2;cv.style.width=cw+'px';cv.style.height=chh+'px';cv.style.borderRadius='12px';cv.style.display='block';cv.style.border='2px solid #526375';cv.style.background='#20301c';
   const q=cv.getContext('2d');q.scale(2,2);
-  if(bg&&bg.complete&&bg.naturalWidth)q.drawImage(bg,0,0,1672,941,0,0,cw,chh);
+  if(bg&&bg.complete&&bg.naturalWidth)q.drawImage(bg,0,0,cw,chh);
   q.strokeStyle='#fffad64a';q.lineWidth=1;for(let i=1;i<8;i++){q.beginPath();q.moveTo(cw*i/8,0);q.lineTo(cw*i/8,chh);q.moveTo(0,chh*i/5);q.lineTo(cw,chh*i/5);q.stroke()}
-  for(let m of monsters)if(m.hp>0){q.beginPath();q.ellipse(m.x/1672*cw,m.y/941*chh,4,4,0,0,7);q.fillStyle='#ff645e';q.fill();q.strokeStyle='#602636';q.lineWidth=1.2;q.stroke()}
-  for(let o of drops){q.beginPath();q.ellipse(o.x/1672*cw,o.y/941*chh,3.6,3.6,0,0,7);q.fillStyle='#ffe08a';q.fill();q.strokeStyle='#7c4a17';q.lineWidth=1;q.stroke()}
-  q.beginPath();q.ellipse(MERCHANT.x/1672*cw,MERCHANT.y/941*chh,4.2,4.2,0,0,7);q.fillStyle='#ffb347';q.fill();q.strokeStyle='#7a4110';q.lineWidth=1.2;q.stroke();
-  q.save();q.translate(X/1672*cw,Y/941*chh);q.rotate((2-d)*Math.PI/4);q.beginPath();q.moveTo(14,0);q.lineTo(-9,9);q.lineTo(-6,0);q.lineTo(-9,-9);q.closePath();q.fillStyle='#fff791';q.fill();q.strokeStyle='#192034';q.lineWidth=2;q.stroke();q.restore();
+  for(let m of monsters)if(m.hp>0){q.beginPath();q.ellipse(m.x/CITY_W*cw,m.y/CITY_H*chh,4,4,0,0,7);q.fillStyle='#ff645e';q.fill();q.strokeStyle='#602636';q.lineWidth=1.2;q.stroke()}
+  for(let o of drops){q.beginPath();q.ellipse(o.x/CITY_W*cw,o.y/CITY_H*chh,3.6,3.6,0,0,7);q.fillStyle='#ffe08a';q.fill();q.strokeStyle='#7c4a17';q.lineWidth=1;q.stroke()}
+  q.beginPath();q.ellipse(MERCHANT.x/CITY_W*cw,MERCHANT.y/CITY_H*chh,4.2,4.2,0,0,7);q.fillStyle='#ffb347';q.fill();q.strokeStyle='#7a4110';q.lineWidth=1.2;q.stroke();
+  q.save();q.translate(X/CITY_W*cw,Y/CITY_H*chh);q.rotate((2-d)*Math.PI/4);q.beginPath();q.moveTo(14,0);q.lineTo(-9,9);q.lineTo(-6,0);q.lineTo(-9,-9);q.closePath();q.fillStyle='#fff791';q.fill();q.strokeStyle='#192034';q.lineWidth=2;q.stroke();q.restore();
   body.append(cv);
   note('노란 화살표 = 내 위치  ·  빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+'  ·  금색 점 = 떨어진 장비 '+drops.length+'  ·  주황 점 = 상인');
  }
@@ -4296,7 +4283,7 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/bg.webp','assets/scenery.webp'];
+ const core=['assets/city/overview.webp','assets/city/houses.webp','assets/city/props.webp','assets/city/garden.webp','assets/city/new.webp'];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
  const sheetUrls=Array.from({length:10},(_,i)=>'assets/sheet_'+i+'.webp');
@@ -4308,7 +4295,7 @@ async function boot(){
   :savedJob==='mage'?['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp']:[];
  const urls=[...core,...gunUrls,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
  const total=urls.length;let doneCount=0;
- const progress=()=>{if(busyEl)busyEl.textContent='이슬꽃 초원 불러오는 중… '+Math.round(doneCount/total*100)+'% ('+doneCount+'/'+total+')'};
+ const progress=()=>{if(busyEl)busyEl.textContent='이슬꽃 성곽도시 불러오는 중… '+Math.round(doneCount/total*100)+'% ('+doneCount+'/'+total+')'};
  progress();
  const imgs=new Array(urls.length);let nextIdx=0;
  // 동시 6개(브라우저 HTTP/1.1 호스트당 연결 수) — 대기 중 요청이 연결을 못 받아 스톨 타임아웃에 걸리는 일을 막는다
@@ -4324,7 +4311,7 @@ async function boot(){
  if(bad.length)console.warn('[boot] 필수 에셋 일부 누락 — 게임은 계속 진행',bad);
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
- bg=imgs[p++]||null;scenery=imgs[p++]||null;
+ bg=imgs[p++]||null;CITY_ART.houses=imgs[p++]||null;CITY_ART.props=imgs[p++]||null;CITY_ART.garden=imgs[p++]||null;CITY_ART.new=imgs[p++]||null;
  for(let gi=0;gi<gunKeys.length;gi++){const im=imgs[p++];if(im)gunArt[gunKeys[gi]]=im}
  sheets=imgs.slice(p,p+10).map(im=>im||BLANK);p+=10;
  sheets.push(imgs[p++]||BLANK);
@@ -4337,6 +4324,7 @@ async function boot(){
  variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();
  if(busyEl)busyEl.remove();
  loop(0);
+ cityPreloadTiles(X,Y);
  bootRest(savedJob,gunKeys).catch(e=>console.warn('[boot] 백그라운드 에셋 로드 오류',e));
 }
 async function bootRest(savedJob,preloadedGunKeys){
