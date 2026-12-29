@@ -681,12 +681,23 @@ const seatMap={"1-1-0-7-868-1300":[0.5,-28,0.01],"1-1-0-7-386-1058":[3,-27,0.01]
 // 2026-12-28: 발키리 서클릿(cap4) 앞·뒤 2레이어 분리 — 뒷띠(머리 뒤) / 금장·보석·날개(머리 앞)
 // 2026-12-29: 전 24종 투구로 일반화 — 링·관류(구멍 위 뒷테) / 머리띠·날개·꽃띠류(얇은 호) 자동 분리 + 전 종 접촉 그림자(AO)
 let cap4Back=[],cap4Front=[];
-let capLayersBack=[],capLayersFront=[],capLayersCap=-1,capLayerB=-1,capLayerF=-1;
-const CAP_RING=[0,1,2,3,4,11],CAP_ARC=[5,7,8,10,14,15,21,23];
+let capLayersBack=[],capLayersFront=[],capLayersAO=[],capLayersCap=-1,capLayerB=-1,capLayerF=-1,capLayerA=-1;
+const CAP_RING=[0,1,2,3,4,11],CAP_ARC=[5,7,8,10,14,15,21,23],CAP_FULL=[12,13,17,18,19,20,22];
+// 2026-12-29(top3): 최근 CAP_LRU_MAX종만 보관하는 LRU 캐시 — 슬롯당 back/front/AO 3캔버스(2048×256, ~6MiB), 3종 = ~18MiB.
+//   성공(8방향 모두 완료) 후에만 슬롯·현재 cap을 기록하고, 실패하면 기록하지 않아 1.2초 뒤 자동 재시도한다.
+//   AO(접촉 그림자)는 앞 레이어와 분리된 캔버스에 두고, 그릴 때 머리 영역(반지름 CAP_AO_R 월드 px)으로 클립해 배경 위에 비치지 않게 한다.
+const CAP_LRU_MAX=3,CAP_AO_R=20,capLRU=[];
+let capBuildFailCap=-1,capBuildFailAt=0,capBuildCount=0,capBuildLastMs=0;
 function capLayerSheets(){
- if(capLayerB>=0&&sheets[capLayerB]&&sheets[capLayerB].width===2048)return;
  const mk=()=>{const cv=document.createElement('canvas');cv.width=2048;cv.height=256;return cv};
- capLayerB=sheets.length;sheets.push(mk());capLayerF=sheets.length;sheets.push(mk());
+ const sb=sheets.length;sheets.push(mk());const sf=sheets.length;sheets.push(mk());const sa=sheets.length;sheets.push(mk());
+ return {sb,sf,sa};
+}
+function capLRUFind(c){for(let i=0;i<capLRU.length;i++)if(capLRU[i].cap===c)return i;return -1}
+function capLRUActivate(e){
+ capLayersBack=e.back;capLayersFront=e.front;capLayersAO=e.ao;capLayersCap=e.cap;
+ capLayerB=e.sb;capLayerF=e.sf;capLayerA=e.sa;
+ if(e.cap===4){cap4Back=e.back;cap4Front=e.front}
 }
 function capSplitMask(px,W,H,mode){
  const N=W*H,back=new Uint8Array(N);
@@ -716,25 +727,31 @@ function capSplitMask(px,W,H,mode){
   return back}
  return back}
 function buildCapLayers(){
- capLayersBack=[];capLayersFront=[];capLayersCap=cap;
+ const W=256,H=256,t0=performance.now();
+ capBuildCount++;
+ capLayersCap=-1;capLayersBack=[];capLayersFront=[];capLayersAO=[];capLayerB=-1;capLayerF=-1;capLayerA=-1;if(cap===4){cap4Back=[];cap4Front=[]}
+ const it=racks[4][cap];if(!it||!it.img||it.img.length<8){capBuildFailCap=cap;capBuildFailAt=performance.now();return}
+ let slot=null;const ci=capLRUFind(cap);
+ if(ci>=0)slot=capLRU.splice(ci,1)[0];
+ else if(capLRU.length<CAP_LRU_MAX){slot=Object.assign({cap},capLayerSheets());slot.back=[];slot.front=[];slot.ao=[]}
+ else{slot=capLRU.shift();if(slot.cap===4){cap4Back=[];cap4Front=[]}slot.cap=cap}
+ const {sb,sf,sa}=slot;
  try{
-  let it=racks[4][cap];if(!it||!it.img||it.img.length<8)return;
-  capLayerSheets();
-  const W=256,H=256,bk=sheets[capLayerB],fr=sheets[capLayerF];
-  let bx=bk.getContext('2d'),fx=fr.getContext('2d');
-  bx.clearRect(0,0,W*8,H);fx.clearRect(0,0,W*8,H);
+  const bk=sheets[sb],fr=sheets[sf],ac=sheets[sa];
+  const bx=bk.getContext('2d'),fx=fr.getContext('2d'),ax=ac.getContext('2d');
+  bx.clearRect(0,0,W*8,H);fx.clearRect(0,0,W*8,H);ax.clearRect(0,0,W*8,H);
   let src=document.createElement('canvas');src.width=src.height=W;let sc=src.getContext('2d',{willReadFrequently:true});
   let bimg=document.createElement('canvas');bimg.width=bimg.height=W;let bctx=bimg.getContext('2d');
   let fimg=document.createElement('canvas');fimg.width=fimg.height=W;let fctx=fimg.getContext('2d');
   const mode=CAP_RING.includes(cap)?'ring':CAP_ARC.includes(cap)?'arc':'none';
-  const aoA=[12,13,17,18,19,20,22].includes(cap)?0.26:0.22,aoS=6,aoR=3,aoN=2*aoR+1;
+  const aoA=CAP_FULL.includes(cap)?0.26:0.22,aoS=6,aoR=3,aoN=2*aoR+1;
   const fa=new Float32Array(W*H),sh=new Float32Array(W*H),tmp=new Float32Array(W*H);
   for(let d=0;d<8;d++){
    let m=it.img[d];let [p,u,v,w,h]=m.pos;
    sc.clearRect(0,0,W,H);sc.drawImage(sheets[p],u,v,w,h,m.l||0,m.u||0,w,h);
    let px=sc.getImageData(0,0,W,H).data;
    let back=mode==='none'?new Uint8Array(W*H):capSplitMask(px,W,H,mode);
-   let bi=bctx.createImageData(W,H),fi=fctx.createImageData(W,H);
+   let bi=bctx.createImageData(W,H),fi=fctx.createImageData(W,H),ai=ax.createImageData(W,H);
    fa.fill(0);
    for(let i=0;i<W*H;i++){if(!px[i*4+3])continue;let dst=(back[i]?bi:fi).data;dst[i*4]=px[i*4];dst[i*4+1]=px[i*4+1];dst[i*4+2]=px[i*4+2];dst[i*4+3]=px[i*4+3];if(!back[i])fa[i]=px[i*4+3]/255}
    for(let y=0;y<aoS;y++){let row=y*W;for(let x=0;x<W;x++)sh[row+x]=0}
@@ -743,51 +760,54 @@ function buildCapLayers(){
     for(let x=0;x<W;x++){tmp[row+x]=sum/aoN;let xo=x-aoR;if(xo>=0)sum-=sh[row+xo];let xn=x+aoR+1;if(xn<W)sum+=sh[row+xn]}}
    for(let x=0;x<W;x++){let sum=0;for(let y=0;y<=aoR&&y<H;y++)sum+=tmp[y*W+x];
     for(let y=0;y<H;y++){sh[y*W+x]=sum/aoN;let yo=y-aoR;if(yo>=0)sum-=tmp[yo*W+x];let yn=y+aoR+1;if(yn<H)sum+=tmp[yn*W+x]}}
-   const fd=fi.data;
-   for(let i=0;i<W*H;i++){if(fd[i*4+3])continue;let sa=sh[i]*aoA;if(sa<=0.004)continue;let k=4*i;
-    fd[k]=42;fd[k+1]=22;fd[k+2]=38;fd[k+3]=Math.round(Math.min(1,sa)*255)}
+   const fd=fi.data,ad=ai.data;
+   for(let i=0;i<W*H;i++){if(fd[i*4+3])continue;let s0=sh[i]*aoA;if(s0<=0.004)continue;let k=4*i;
+    ad[k]=42;ad[k+1]=22;ad[k+2]=38;ad[k+3]=Math.round(Math.min(1,s0)*255)}
    bctx.putImageData(bi,0,0);fctx.putImageData(fi,0,0);
-   bx.drawImage(bimg,d*W,0);fx.drawImage(fimg,d*W,0);
+   bx.drawImage(bimg,d*W,0);fx.drawImage(fimg,d*W,0);ax.putImageData(ai,d*W,0);
   }
-  capLayersBack=it.img.map((m,d)=>({...m,l:0,u:0,pos:[capLayerB,d*W,0,W,H]}));
-  capLayersFront=it.img.map((m,d)=>({...m,l:0,u:0,pos:[capLayerF,d*W,0,W,H]}));
-  if(cap===4){cap4Back=capLayersBack;cap4Front=capLayersFront}
- }catch(e){capLayersBack=[];capLayersFront=[];if(cap===4){cap4Back=[];cap4Front=[]}}
+  const back=it.img.map((m,d)=>({...m,l:0,u:0,pos:[sb,d*W,0,W,H]}));
+  const front=it.img.map((m,d)=>({...m,l:0,u:0,pos:[sf,d*W,0,W,H]}));
+  const ao=it.img.map((m,d)=>({...m,l:0,u:0,pos:[sa,d*W,0,W,H]}));
+  slot.back=back;slot.front=front;slot.ao=ao;
+  capLRU.push(slot);
+  capLRUActivate(slot);
+  capBuildFailCap=-1;capBuildLastMs=performance.now()-t0;
+ }catch(e){
+  try{sheets[sb].getContext('2d').clearRect(0,0,W*8,H);sheets[sf].getContext('2d').clearRect(0,0,W*8,H);sheets[sa].getContext('2d').clearRect(0,0,W*8,H)}catch(_){}
+  capLayersCap=-1;capLayersBack=[];capLayersFront=[];capLayersAO=[];capLayerB=-1;capLayerF=-1;capLayerA=-1;if(cap===4){cap4Back=[];cap4Front=[]}
+  capBuildFailCap=cap;capBuildFailAt=performance.now();
+ }
 }
-function ensureCapLayers(){if(capLayersCap!==cap)buildCapLayers()}
+function ensureCapLayers(){
+ if(capLayersCap===cap&&capLayersBack.length)return;
+ if(capBuildFailCap===cap&&performance.now()-capBuildFailAt<1200)return;
+ const i=capLRUFind(cap);
+ if(i>=0){const e=capLRU.splice(i,1)[0];capLRU.push(e);capLRUActivate(e);capBuildFailCap=-1;return}
+ buildCapLayers();
+}
 function prepareCrowns(){
 let k=20;
 for(let id=0;id<5;id++){let it=racks[4][id];it.img=it.img.map(m=>bakedFrame(m,k++))}
-capLayersCap=-1;
+capLayersCap=-1;capLayersBack=[];capLayersFront=[];capLayersAO=[];capLayerB=-1;capLayerF=-1;capLayerA=-1;capLRU.length=0;capBuildFailCap=-1;
 }
-function catProfile(r){
-function ear(x,y,scale,turn,inner,far){
-g.save();g.translate(x,y);g.rotate(turn);g.scale(scale,1)
-let fur=g.createLinearGradient(0,-30,0,6);fur.addColorStop(0,'#352432');fur.addColorStop(.8,'#654855');fur.addColorStop(1,'#3d2833')
-function draw(s,c,stroke){let p=new Path2D(s);g.fillStyle=c;g.fill(p);if(stroke){g.strokeStyle=stroke;g.lineWidth=1.8;g.stroke(p)}}
-draw('M-15 5 Q-17 -9 -13 -28 Q-11 -32 -7 -28 Q5 -19 15 -2 Q1 -3 -15 5Z',fur,'#361f28')
-if(inner)draw('M-11 -1 Q-12 -12 -10 -22 L7 -6 Q-5 -5 -11 -1Z','#ed9697','#623847')
-draw('M-13 -24 L-14 -6 L-11 -11Z','#956c70')
-if(!far)draw('M-12 3L-6 -3L-6 0L0 -4L-1 -1L5 -3Q-3 2 -12 3Z','#89616a')
-g.restore()}
-if(r===0||r===4){ear(-18,1,1,0,r===0);ear(18,1,-1,0,r===0)}
-else if(r===2){ear(-3,0,.82,.29,false)}
-else{if(r===3)g.scale(-1,1);ear(14,1,-.7,.02,r===1,true);ear(-15,5,1,.08,r===1)}
-}
+// 2026-12-29(top3): catProfile() 잔여 코드 제거(cap6 고양이귀는 스프라이트 레이어로 통일돼 미사용 — grep 0회 확인)
 function fittedCap(r,x,y,tilt,size,f,dir,fall,layer,free){
 ensureCapLayers();
 let [dx,top]=seatMap[[+male,+(swordsman||SWORD_ART.includes(jobClass)),r,...f.m.pos.slice(0,3)].join('-')]||[0,-34]
 let down=fall||((act==='죽음'||act==='부활')&&Math.abs(tilt)>.6)
+// 2026-12-29(top3): free=1 은 "기울기 클램프만" 건너뛴다 — down(쓰러짐) 분기는 그대로 적용(주석을 실제 동작과 일치시킴).
 let ang=down?tilt:free?tilt:Math.max(-.39,Math.min(.39,tilt*.73))
 let shift=down?0:dx*.78
 let rim=cap===6?13:cap<3?16:16
 g.save();g.translate(x,y);g.scale(size,size)
-if(down){g.rotate(ang);g.translate(0,-19)}
-else{g.translate(shift-ang*(top+rim),top+rim);g.rotate(ang)}
+let hcx=0,hcy=6/size;
+if(down){g.rotate(ang);g.translate(0,-19);const c=Math.cos(-ang),s=Math.sin(-ang),rx=c*hcx-s*hcy,ry=s*hcx+c*hcy;hcx=rx;hcy=ry+19}
+else{const tx=shift-ang*(top+rim),ty=top+rim;g.translate(tx,ty);g.rotate(ang);const c=Math.cos(-ang),s=Math.sin(-ang),dxh=-tx,dyh=6/size-ty;hcx=c*dxh-s*dyh;hcy=s*dxh+c*dyh}
 if((swordsman||SWORD_ART.includes(jobClass))&&!act&&kind===0&&a<duration()&&r===1&&f===swords[male?'80_6':'81_6'])dir=d>4?5:3;
-// 2026-12-29: 고양이귀(cap6)도 벡터 catProfile 대신 8방향 스프라이트 레이어(접촉 그림자 포함)로 통일
 let w=cap<3?.87:.97
 let ly=layer==='b'?capLayersBack:capLayersFront;
+if(layer!=='b'&&capLayersAO[dir]){g.save();g.beginPath();g.arc(hcx,hcy,CAP_AO_R/size,0,7);g.clip();stampAt(racks[4][cap],capLayersAO[dir],0,0,0,w,w,d);g.restore()}
 if(ly[dir])stampAt(racks[4][cap],ly[dir],0,0,0,w,w,d)
 else if(layer!=='b')stamp(4,cap,0,0,0,w,w,dir)
 g.restore()}
@@ -797,12 +817,13 @@ let dir=d,fall=f===atlas['L13'+d]
 if(!male&&[atlas.v002,atlas.v012,atlas.v102,atlas.v112].includes(f))dir=d>4?5:3
 let angle=fall?(d===4?.55:.78):tilt
 ensureCapLayers();
-if(cap<=4)return fittedCap(r,x,y,angle,size,f,dir,fall,layer,free);let full=[12,13,17,18,19,20,22].includes(cap)
+if(cap<=4)return fittedCap(r,x,y,angle,size,f,dir,fall,layer,free);let full=CAP_FULL.includes(cap)
 let dy=full?(cap===17?-7:0):cap===11?-13:cap===16?-12:cap<3?-10:cap<5?-6:-11
 let adj=f.crown||[0,0]
 g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size)
 let hx=[0,-1,-2,-1,0][r]+adj[0],hy=dy+adj[1];
 let ly=layer==='b'?capLayersBack:capLayersFront;
+if(layer!=='b'&&capLayersAO[dir]){g.save();g.beginPath();g.arc(0,6/size,CAP_AO_R/size,0,7);g.clip();stampAt(racks[4][cap],capLayersAO[dir],hx,hy,0,1,1,d);g.restore()}
 if(ly[dir])stampAt(racks[4][cap],ly[dir],hx,hy,0,1,1,d)
 else if(layer!=='b')stamp(4,cap,hx,hy,0,1,1,dir);
 g.restore()}
@@ -1292,8 +1313,10 @@ const pairedHands=[
 
 let thiefSheets;
 const thiefPoints=[[[80,42,54,106,106,106],[82,41,54,99,105,90],[80,42,62,93,104,100],[83,41,56,99,105,90],[81,41,58,99,102,90],[81,38,54,103,110,102],[85,38,78,79,106,96],[86,44,56,103,106,100],[79,38,115,75,54,92],[80,37,117,76,56,93],[81,48],[81,53],[68,49],[79,45],[79,100],[81,42,53,101,105,96],[80,41,54,106,105,106],[79,43,64,108,115,108],[73,43,72,108,123,108],[74,44,37,102,127,80],[77,41,41,89,92,95],[81,41,53,96,108,89],[80,41,70,95,94,99],[81,41,56,99,105,90],[80,41,62,99,104,90],[84,37,63,102,109,102],[81,39,125,76,58,91],[91,46,69,103,106,102],[83,40,130,76,51,90],[84,38,135,76,56,90],[79,49],[88,54],[66,49],[77,46],[68,103],[81,41,47,100,111,96],[81,42,57,105,105,105],[80,42,65,105,113,105],[75,42,73,105,121,105],[74,44,35,97,128,79],[80,42,70,104,102,103],[80,42,57,100,106,88],[80,42,91,96,77,94],[80,41,70,103,104,90],[80,41,89,99,102,93],[84,39,77,102,101,100],[77,39,130,73,57,93],[90,46,78,105,97,105],[84,40,132,77,55,92],[82,38,136,78,59,93],[70,51],[90,58],[68,47],[75,46],[81,115],[80,41,47,101,111,88],[80,42,61,107,96,101],[79,40,72,106,107,100],[73,41,79,106,114,100],[76,43,35,94,131,79],[79,42,103,103,57,101],[81,42,106,89,54,95],[80,42,102,93,61,96],[80,43,102,94,58,97],[78,43,103,94,59,97],[85,37,109,100,54,102],[75,39,133,65,55,95],[91,44,99,104,56,101],[80,38,132,69,55,90],[85,39,139,70,62,91],[73,56],[91,65],[67,51],[81,49],[80,119],[82,39,115,79,46,96],[82,42,103,105,56,103],[79,42,112,105,65,103],[75,42,122,105,75,103],[77,44,30,98,129,77],[80,41,105,102,55,102],[82,42,107,89,53,100],[81,43,101,91,55,97],[79,42,108,102,55,90],[80,43,104,91,57,99],[81,39,113,96,49,96],[77,40,130,64,48,87],[86,45,110,102,60,96],[79,40,127,70,53,90],[80,40,127,70,53,90],[79,56],[81,60],[68,48],[80,47],[80,124],[84,40,111,82,51,99],[82,41,108,105,55,105],[77,41,117,105,64,105],[77,42,130,105,77,105],[78,44,31,98,130,77],[80,40,62,111,46],[85,46,61,115,43],[86,46,50,101,49],[95,49,88,99,16],[99,50,137,89,0],[95,50,127,98,18],[86,46,64,102,34],[80,40,60,111,46],[80,40,53,111,56,105,111,68],[85,46,38,101,125,91,109,121],[86,46,46,110,54,114,76,0],[95,49,57,104,46,108,116,61],[99,50,37,106,117,113,76,-3],[95,50,127,86,-2,44,84,172],[86,46,115,120,63,41,94,152],[80,40,53,110,51,107,110,64]],[[81,39,51,106,109,106],[81,39,50,103,109,93],[80,40,59,98,105,101],[82,39,52,104,108,93],[80,41,60,102,106,95],[80,40,52,101,108,100],[81,40,79,77,107,94],[80,46,56,101,106,98],[76,41,113,74,52,91],[80,40,122,74,61,91],[80,54],[82,63],[68,51],[80,52],[80,107],[83,38,52,101,102,100],[80,39,55,104,105,104],[79,40,63,105,113,105],[73,41,69,106,119,106],[75,41,35,99,125,77],[79,40,47,93,101,102],[79,41,53,105,107,93],[80,43,59,106,106,102],[82,40,57,105,107,93],[80,40,59,104,103,97],[83,41,63,103,109,103],[82,40,126,77,59,92],[87,46,69,103,106,102],[83,42,135,76,56,90],[84,41,143,77,64,91],[72,53],[87,62],[66,49],[78,49],[71,104],[81,38,48,99,112,89],[80,38,58,105,108,103],[79,40,66,106,116,104],[73,40,70,106,120,104],[76,41,35,94,128,76],[80,40,66,104,103,98],[79,40,63,107,106,94],[80,42,83,99,99,99],[80,40,60,104,109,92],[80,41,66,106,107,96],[82,40,76,103,100,101],[75,40,129,74,56,94],[82,44,82,107,101,107],[80,41,136,79,59,94],[78,40,139,79,62,94],[66,54],[90,66],[67,48],[74,48],[80,124],[78,37,49,98,108,82],[80,37,65,106,104,104],[80,37,73,106,112,104],[72,38,76,106,115,104],[79,41,34,90,130,75],[79,40,104,106,56,106],[78,40,111,93,57,101],[80,43,96,94,59,102],[79,40,98,91,61,100],[80,43,100,97,58,101],[79,42,107,103,52,105],[74,42,134,69,56,99],[86,47,102,109,59,106],[77,43,134,72,57,93],[79,42,141,73,64,94],[65,61],[91,69],[65,51],[78,50],[80,125],[81,39,113,79,48,96],[80,38,101,103,59,101],[79,41,110,105,68,103],[71,41,112,105,70,103],[76,41,26,95,125,74],[79,38,108,101,53,103],[81,38,108,91,53,106],[80,38,106,93,59,97],[83,38,104,101,57,91],[80,38,104,93,69,91],[80,42,112,98,48,98],[71,42,131,66,49,89],[81,48,108,104,58,98],[73,45,126,72,52,92],[81,42,132,72,58,92],[79,62],[83,67],[68,49],[79,50],[80,132],[80,41,107,80,48,99],[80,40,107,103,57,103],[79,41,116,103,66,103],[71,41,119,103,69,103],[77,41,26,95,125,74],[80,40,62,111,46],[85,46,61,115,43],[86,46,50,101,49],[95,49,88,100,16],[99,50,137,88,0],[95,50,127,98,18],[86,46,64,102,34],[80,40,60,110,46],[80,40,53,111,56,105,111,68],[85,46,38,101,125,91,109,121],[86,46,46,111,54,114,77,0],[95,49,57,104,46,108,116,61],[99,50,37,106,117,113,76,-3],[95,50,127,85,-2,44,84,172],[86,46,115,119,63,41,94,152],[80,40,53,109,51,107,109,64]]];
+const THIEF_HAT_DY=[-2,-4,-6,-3,-2]; // 2026-12-29(top3): 도둑 풀모자(12,13,18,19,20,22) 눈 가림 보정 — r=0..4, thief 셀 y 단위(×.747=월드 px), 실측 시트 기반
 function fullThief(){
  const r=Math.min(d,8-d),sex=male?0:1,flip=d>4?-1:1;
+ const hdy=CAP_FULL.includes(cap)?THIEF_HAT_DY[r]:0;
  const knife=gear[1]&&kind===1,off=knife&&gear[2]&&offhandId?racks[1].findIndex(o=>idOf(o)===offhandId):-1;
  const dual=off>=0,attacking=!act&&a<duration(),base=20*r;
  let f=0;
@@ -1321,7 +1344,7 @@ function fullThief(){
  const n=base+f,m=thiefPoints[sex][n],sheet=thiefSheets[sex],diag=n>=100;
  const draw=()=>g.drawImage(sheet,n%16*160,Math.floor(n/16)*160,160,160,0,0,160,160);
  g.save();g.translate(X,Y);ellipse(0,0,f===14?42:27,7,'#35202a50');g.scale(flip*.747,.747);g.translate(-80,-149);
- if(gear[0]&&f!==14)capBack(r,[m[0],m[1],0,.8],atlas[r+'a0']);
+ if(gear[0]&&f!==14)capBack(r,[m[0],m[1]+hdy,0,.8],atlas[r+'a0']);
  function hand(left){
    const id=left?off:blade;
    if(!knife||id<0||m.length<5||act)return;
@@ -1337,7 +1360,7 @@ function fullThief(){
    g.save();g.beginPath();g.arc(x,y,6.25,0,2*pi);g.clip();draw();g.restore()
  }
  draw();hand(true);hand(false);
- if(gear[0]&&f!==14)wear(r,[m[0],m[1],0,.8],atlas[r+'a0']);
+ if(gear[0]&&f!==14)wear(r,[m[0],m[1]+hdy,0,.8],atlas[r+'a0']);
  g.restore()
 }
 
@@ -1355,6 +1378,33 @@ s1:{0:[-0.08,0,0],8:[-0.08,0,0],10:[-0.58,-9,2.5],6:[-0.35,0,0],2:[-0.20,0,0],14
 t0:{0:[0.10,0,0],4:[0.25,0,0],8:[0.40,0,0],12:[0.32,0,0],16:[0.08,0,0],10:[0.10,0,0]},
 t1:{0:[0.10,0,0],4:[0.25,0,0],8:[0.40,0,0],12:[0.32,0,0],16:[0.08,0,0],10:[0.10,0,0]}
 };
+// 2026-12-29(top3): f0(정면·후면 장총) 반동 j2 남성 눈 가림 미세 보정 — 실측 시트(남 d0 j2: dy −3→0%)
+gunHatPose.f0={2:[0,0,-3]};
+// 2026-12-29(top3): 풀모자(CAP_FULL) 착용감 보정표 — hi=4*row(방향 r)+j(프레임 열), 값은 월드 px(음수=위로).
+//   여 거너는 머리카락 부피 때문에 풀모자가 낮게 앉아 눈을 가려 성별 전용 보정(p1/w1/r1/s1/b1/t1), 앉기(b_j0)·웅크리기(t_j0)·재장전(t_j2)·시전(t_j1)은 남녀 모두 보정.
+const gunHatStand={0:-2,1:-2,2:-2,3:-2,4:-4,5:-4,6:-3,7:-3,8:-9,9:-8,10:-5,11:-6,12:-4,13:-4,14:-3,15:-3,16:-2,17:-2,18:-2,19:-2};
+const gunHatFit={
+p1:gunHatStand,w1:gunHatStand,r1:gunHatStand,
+b1:{0:-4,4:-4,8:-4,12:-3,16:-2,1:-1,2:-10,6:-10,10:-10,14:-10,18:-2},
+t1:{8:-1,1:-2,5:-2,9:-5,2:-1,6:-1,10:-5},
+s1:{4:-1,5:-1,6:-6,8:-3,9:-3,10:-10,11:-4,12:-1,13:-1,14:-4},
+p0:{8:-1,9:-1,10:-1,11:-1},w0:{8:-1,9:-1,10:-1,11:-1},r0:{8:-1,9:-1,10:-1,11:-1},
+b0:{0:-2,4:-1,8:-2,12:-2,16:-2,2:-2,10:-1},
+t0:{8:-3,5:-1,9:-2,10:-1},
+s0:{2:-3,7:-5,10:-8,14:-8}
+};
+const GUN_KEYS_ALL=['w0','w1','p0','p1','r0','r1','a0','a1','s0','s1','b0','b1','t0','t1','f0'];
+function gunKeysForSex(s){return ['w'+s,'p'+s,'r'+s,'a'+s,'s'+s,'b'+s,'t'+s,'f0']}
+function gunHasImg(k){const im=gunArt[k];return !!(im&&(im.naturalWidth||im.width))}
+function gunRecovery(){for(const k in gunArt)if(gunHasImg(k))return true;return false}
+function gunSheetPick(source,row,j){
+ if(gunHasImg(source))return {img:gunArt[source],sx:j*280,sy:row*240};
+ // 2026-12-29(top3) 안전 복구: 일부 시트가 영영 실패해도 거너 외형을 유지하도록 같은 성별→다른 성별 시트 0열로 대체
+ const sex=source[source.length-1],altSex=sex==='1'?'0':'1',rr=(source==='f0')?Math.min(d,8-d):row,ry=Math.max(0,Math.min(4,rr))*240;
+ const cands=source==='f0'?['p'+sex,'w'+sex,'r'+sex,'a'+sex,'s'+sex,'b'+sex,'t'+sex,'p'+altSex,'w'+altSex]:['p'+sex,'w'+sex,'r'+sex,'a'+sex,'s'+sex,'b'+sex,'t'+sex,'p'+altSex,'w'+altSex];
+ for(const k of cands)if(gunHasImg(k))return {img:gunArt[k],sx:0,sy:ry};
+ return null;
+}
 const gunTips10={"s1":[[],[[0,-49]],[],[],[],[[59,-67]],[],[],[],[[54,-71]],[],[],[],[[54,-73]],[],[],[],[[-18,-82]],[],[]],"a1":[[[-52,-65]],[[55,-65]],[[-14,-58],[15,-58]],[],[[53,-68]],[[57,-68]],[[48,-66],[40,-62]],[],[[67,-69]],[[68,-69]],[[65,-66],[55,-70]],[],[[62,-71]],[[65,-71]],[[67,-68],[56,-72]],[],[[-55,-71]],[[60,-71]],[[44,-71],[34,-69]],[]],"a0":[[[-46,-64]],[[50,-64]],[[-15,-60],[15,-60]],[],[[53,-66]],[[59,-66]],[[44,-62],[38,-57]],[],[[48,-65]],[[50,-64]],[[51,-61],[43,-65]],[],[[54,-67]],[[58,-66]],[[48,-67],[28,-68]],[],[[-45,-67]],[[47,-67]],[[46,-66],[34,-65]],[]],"s0":[[],[[53,-68]],[],[],[],[[62,-69]],[],[],[],[[67,-69]],[],[],[],[[63,-70]],[],[],[],[[39,-69]],[],[]]};
 function gunTip10(key,r,j){
  if(key[0]==="s"&&r%4===0)return j===1?[r===4?[-18,-82]:[0,key==="s0"?-46:-49]]:[]
@@ -1404,12 +1454,12 @@ function drawGunner(){
  const [type,j]=gunFrame10(),sex=male?0:1,r=Math.min(d,8-d),flip=d>4?-1:1,key=type+sex;
  const axial=type==="s"&&r%4===0,source=axial?"f0":key,row=axial?(r===4?2:0)+sex:r;
  const prone=type==='b'&&j===3;
- const hi=4*row+j,hv=gunHeads10[source][hi],hp=gunHatPose[source]&&gunHatPose[source][hi];const hat=gear[0]&&!prone?[flip*(hv[0]+(hp?hp[1]:0)),hv[1]-3+(hp?hp[2]:0),flip*(hp?hp[0]:0),.60,1]:null; // 2026-12-29: 투구 실효 크기 0.78→0.60·y −3 + 동작별 기울기·미세 보정(gunHatPose, 5번째 값 1=자유 회전)
+ const hi=4*row+j,hv=gunHeads10[source][hi],hp=gunHatPose[source]&&gunHatPose[source][hi];const hf=CAP_FULL.includes(cap)&&gunHatFit[source]?gunHatFit[source][hi]||0:0;const hat=gear[0]&&!prone?[flip*(hv[0]+(hp?hp[1]:0)),hv[1]-3+(hp?hp[2]:0)+hf,flip*(hp?hp[0]:0),.60,1]:null; // 2026-12-29: 투구 실효 크기 0.78→0.60·y −3 + 동작별 기울기·미세 보정(gunHatPose, 5번째 값 1=자유 회전) + 2026-12-29(top3) 성별·프레임별 착용감 보정(gunHatFit, 풀모자 0.60 크기 유지)
  g.save();g.translate(X,Y);ellipse(0,0,prone?43:28,7,'#35202a50');
  if(hat)capBack(r,hat,atlas[r+'a0']);
  g.save();g.scale(flip,1);
  const swap=type==="a"&&j===0&&(r===4||(sex===1&&r===0));if(swap)g.scale(-1,1);
- g.drawImage(gunArt[source],j*280,row*240,280,240,-70,-113,140,120);
+ const gi=gunSheetPick(source,row,j);if(gi)g.drawImage(gi.img,gi.sx,gi.sy,280,240,-70,-113,140,120);
  if(swap)g.scale(-1,1);
  const fire=!gunPreview&&gunFlash>0;
  if(type==='s'||type==='a'){
@@ -1428,7 +1478,7 @@ function drawGunner(){
  g.restore()
 }
 
-function hero(){if(jobClass==='gunner'&&gunReady())return drawGunner();
+function hero(){if(jobClass==='gunner'&&(gunReady()||gunRecovery()))return drawGunner();
 
  if(jobClass==="thief"&&thiefSheets)return fullThief();
  if(jobClass==="archer"&&archerSheets)return fullArcher();
@@ -1453,7 +1503,7 @@ function hero(){if(jobClass==='gunner'&&gunReady())return drawGunner();
  bodyPose()
  }finally{walk=w;g.restore()}
 }
-function bodyPose(){if(jobClass==='gunner'){if(gunReady())return drawGunner();}else if(jobSheet&&CLASS_ORDER.indexOf(jobClass)>=2)return drawJob();if(swordsman||SWORD_ART.includes(jobClass)){swordHero();return}let r=Math.min(d,8-d),k=a<.145?1:a<.28?2:a<.435?3:0,step=Math.floor(walk*7)%4
+function bodyPose(){if(jobClass==='gunner'){if(gunReady()||gunRecovery())return drawGunner();}else if(jobSheet&&CLASS_ORDER.indexOf(jobClass)>=2)return drawJob();if(swordsman||SWORD_ART.includes(jobClass)){swordHero();return}let r=Math.min(d,8-d),k=a<.145?1:a<.28?2:a<.435?3:0,step=Math.floor(walk*7)%4
 let f=atlas[r+(k?'a'+k:walk?'w'+(r==0||r==4?[0,1,3,2][step]:step):'a0')]
 if(walk&&!k){
 let phase=Math.floor(walk*6.85)%4
@@ -3986,31 +4036,30 @@ let sheets;function blit(q,m,x,y,s=1){if(m.reverse){q.save();q.translate(x+m.wid
 //    decode()는 베스트에포트(최대 2초)로만 기다려 안드로이드 크롬의 decode() 무한 대기·메모리 오류로 boot()가 멈추지 않게 한다.
 //    거너는 기본(쌍권총 대기·걷기) 시트(p*)가 오면 즉시 정식 렌더를 시작하고, 아직 안 온 시트(a/s/b/c)는 paint/cell 키 가드가 p* 프레임으로 대체한다.
 const bootMissing=[];
-function loadImgEl(src,timeoutMs=15000){
+// 2026-12-29(top3): 이미지 로드 자동 재시도 — HTTP 오류·타임아웃·디코드 오류 시 지수 백오프(220ms→550ms)로 총 3회 시도.
+//   최종 실패만 bootMissing에 기록하고 경고한다.
+function loadImgElOnce(src,timeoutMs){
  return new Promise(resolve=>{
   const im=new Image();let settled=false,timer=0;
   const done=ok=>{
    if(settled)return;settled=true;clearTimeout(timer);
    if(ok&&im.complete&&im.naturalWidth>0){
     Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2000))]).then(()=>resolve(im));
-   }else{
-    bootMissing.push(src);console.warn('[boot] 이미지 로드 실패',src);resolve(null);
-   }
+   }else resolve(null);
   };
   im.onload=()=>done(true);
   im.onerror=()=>done(false);
-  timer=setTimeout(()=>{try{im.onload=im.onerror=null;im.src=''}catch(e){}console.warn('[boot] 이미지 로드 타임아웃 '+timeoutMs+'ms',src);done(false)},timeoutMs);
+  timer=setTimeout(()=>{try{im.onload=im.onerror=null;im.src=''}catch(e){}done(false)},timeoutMs);
   im.src=src;
   if(im.complete&&im.naturalWidth>0)done(true);
  });
 }
-function loadImg(src,timeoutMs=15000){
- if(typeof fetch!=='function'||location.protocol==='file:')return loadImgEl(src,timeoutMs);
+function loadImgFetchOnce(src,timeoutMs){
  return new Promise(resolve=>{
   const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
   let settled=false,timer=0;
-  const fail=why=>{if(settled)return;settled=true;clearTimeout(timer);bootMissing.push(src);console.warn('[boot] 이미지 로드 실패('+why+')',src);resolve(null)};
-  const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{try{ctrl&&ctrl.abort()}catch(e){}fail('타임아웃 '+timeoutMs+'ms')},timeoutMs)};
+  const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve(null)};
+  const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{try{ctrl&&ctrl.abort()}catch(e){}fail()},timeoutMs)};
   (async()=>{
    arm();
    const res=await fetch(src,{signal:ctrl?ctrl.signal:undefined});
@@ -4029,15 +4078,29 @@ function loadImg(src,timeoutMs=15000){
    if(settled)return;
    if(!(im.complete&&im.naturalWidth>0))throw new Error('빈 이미지');
    Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2000))]).then(()=>{if(settled)return;settled=true;try{URL.revokeObjectURL(url)}catch(e){}resolve(im)});
-  })().catch(e=>fail(e&&e.name==='AbortError'?'타임아웃':String(e&&e.message||e)));
+  })().catch(()=>fail());
  });
+}
+async function loadImg(src,timeoutMs=15000){
+ const once=(typeof fetch!=='function'||location.protocol==='file:')?()=>loadImgElOnce(src,timeoutMs):()=>loadImgFetchOnce(src,timeoutMs);
+ for(let a=0;a<3;a++){
+  const im=await once();
+  if(im)return im;
+  if(a<2)await new Promise(r=>setTimeout(r,220*Math.pow(2.5,a)));
+ }
+ bootMissing.push(src);console.warn('[boot] 이미지 로드 실패',src);
+ return null;
 }
 function gunReady(){const s=male?0:1;for(const k of ['w'+s,'p'+s,'r'+s,'a'+s,'s'+s,'b'+s,'t'+s,'f0']){const im=gunArt[k];if(!im||!(im.naturalWidth||im.width))return false}return true}
 async function boot(){
  const busyEl=$('busy');
- const savedJob=(()=>{try{const m=JSON.parse(localStorage.getItem(saveKey));return m&&CLASSES[m.jobClass]?m.jobClass:''}catch(e){return ''}})();
- // 1차(필수) — 첫 화면에 바로 필요한 28장(저장된 직업이 도둑·궁수·마법사면 그 시트 2장 추가)을 병렬 로드 + 진행률 표시
+ const saved=(()=>{try{const m=JSON.parse(localStorage.getItem(saveKey));return m&&CLASSES[m.jobClass]?{job:m.jobClass,male:m.male!==false}:null}catch(e){return null}})();
+ const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
+ // 1차(필수) — 첫 화면에 바로 필요한 28장(저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
+ //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
  const core=['assets/bg.webp','assets/scenery.webp'];
+ const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
+ const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
  const sheetUrls=Array.from({length:10},(_,i)=>'assets/sheet_'+i+'.webp');
  const core2=['assets/baked.webp'];
  const monsterUrls=monsterKinds.map(k=>'assets/monsters/'+k[0]+'.webp');
@@ -4045,7 +4108,7 @@ async function boot(){
  const jobUrls=savedJob==='thief'?['assets/characters/thief-0.webp','assets/characters/thief-1.webp']
   :savedJob==='archer'?['assets/characters/archer-m.webp','assets/characters/archer-f.webp']
   :savedJob==='mage'?['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp']:[];
- const urls=[...core,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
+ const urls=[...core,...gunUrls,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
  const total=urls.length;let doneCount=0;
  const progress=()=>{if(busyEl)busyEl.textContent='이슬꽃 초원 불러오는 중… '+Math.round(doneCount/total*100)+'% ('+doneCount+'/'+total+')'};
  progress();
@@ -4058,12 +4121,13 @@ async function boot(){
   await Promise.all(failIdx.map(async i=>{const im=await loadImg(urls[i]);if(im)imgs[i]=im}));
  }
  const bad=urls.filter((u,i)=>!imgs[i]);
- const fatal=bad.filter(u=>core.includes(u)||core2.includes(u)||sheetUrls.includes(u));
+ const fatal=bad.filter(u=>core.includes(u)||core2.includes(u)||sheetUrls.includes(u)||gunUrls.includes(u));
  if(fatal.length){const msg='에셋 로드 실패: '+fatal.join(', ');if(busyEl)busyEl.textContent=msg;console.error('[boot] '+msg);throw new Error(msg)}
  if(bad.length)console.warn('[boot] 필수 에셋 일부 누락 — 게임은 계속 진행',bad);
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;scenery=imgs[p++]||null;
+ for(let gi=0;gi<gunKeys.length;gi++){const im=imgs[p++];if(im)gunArt[gunKeys[gi]]=im}
  sheets=imgs.slice(p,p+10).map(im=>im||BLANK);p+=10;
  sheets.push(imgs[p++]||BLANK);
  monsterPics=imgs.slice(p,p+monsterUrls.length).map(im=>im||null);p+=monsterUrls.length;
@@ -4075,22 +4139,35 @@ async function boot(){
  variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();
  if(busyEl)busyEl.remove();
  loop(0);
- bootRest(savedJob).catch(e=>console.warn('[boot] 백그라운드 에셋 로드 오류',e));
+ bootRest(savedJob,gunKeys).catch(e=>console.warn('[boot] 백그라운드 에셋 로드 오류',e));
 }
-async function bootRest(savedJob){
+async function bootRest(savedJob,preloadedGunKeys){
+ const pre=new Set(preloadedGunKeys||[]);
+ const gunOk=k=>{const im=gunArt[k];return !!(im&&(im.naturalWidth||im.width))};
  const loadGun=async()=>{
-  const keys=['w0','w1','p0','p1','r0','r1','a0','a1','s0','s1','b0','b1','t0','t1','f0'];
-  for(let i=0;i<keys.length;i+=6)await Promise.all(keys.slice(i,i+6).map(async key=>{const im=await loadImg('assets/gunner/g10-'+key+'.webp');if(im)gunArt[key]=im}));
+  const todo=GUN_KEYS_ALL.filter(k=>!pre.has(k)&&!gunOk(k));
+  for(let i=0;i<todo.length;i+=6)await Promise.all(todo.slice(i,i+6).map(async key=>{const im=await loadImg('assets/gunner/g10-'+key+'.webp');if(im)gunArt[key]=im}));
+  const miss=todo.filter(k=>!gunOk(k));
+  if(miss.length)setTimeout(()=>{Promise.all(miss.map(async key=>{const im=await loadImg('assets/gunner/g10-'+key+'.webp');if(im)gunArt[key]=im}))},1600);
+ };
+ const restoreSheets=async(has,setter,urls)=>{
+  if(has())return;
+  const a=await Promise.all(urls.map(s=>loadImg(s)));
+  if(!a.some(x=>!x)){setter(a);return}
+  setTimeout(async()=>{if(has())return;const b=await Promise.all(urls.map(s=>loadImg(s)));if(!b.some(x=>!x))setter(b)},1600);
  };
  if(savedJob==='gunner')await loadGun();
  await Promise.all([
-  (async()=>{if(thiefSheets)return;const a=await Promise.all(['assets/characters/thief-0.webp','assets/characters/thief-1.webp'].map(s=>loadImg(s)));if(!a.some(x=>!x))thiefSheets=a})(),
-  (async()=>{if(archerSheets)return;const a=await Promise.all(['assets/characters/archer-m.webp','assets/characters/archer-f.webp'].map(s=>loadImg(s)));if(!a.some(x=>!x))archerSheets=a})(),
-  (async()=>{if(wizSheets)return;const a=await Promise.all(['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp'].map(s=>loadImg(s)));if(!a.some(x=>!x))wizSheets=a})()
+  restoreSheets(()=>!!thiefSheets,a=>{thiefSheets=a},['assets/characters/thief-0.webp','assets/characters/thief-1.webp']),
+  restoreSheets(()=>!!archerSheets,a=>{archerSheets=a},['assets/characters/archer-m.webp','assets/characters/archer-f.webp']),
+  restoreSheets(()=>!!wizSheets,a=>{wizSheets=a},['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp'])
  ]);
  if(savedJob!=='gunner')await loadGun();
  const iconKeys=Object.keys(SKILL_ICON_SRC),fxKeys=Object.keys(SKILL_FX_SRC);
- for(let i=0;i<iconKeys.length;i+=10)await Promise.all(iconKeys.slice(i,i+10).map(async k=>{const im=await loadImg(SKILL_ICON_SRC[k]);if(im)skillImgs[k]=im}));
- for(let i=0;i<fxKeys.length;i+=6)await Promise.all(fxKeys.slice(i,i+6).map(async k=>{const im=await loadImg(SKILL_FX_SRC[k]);if(im)skillImgs[k]=im}));
+ const mi=iconKeys.filter(k=>!skillImgs[k]),mf=fxKeys.filter(k=>!skillImgs[k]);
+ for(let i=0;i<mi.length;i+=10)await Promise.all(mi.slice(i,i+10).map(async k=>{const im=await loadImg(SKILL_ICON_SRC[k]);if(im)skillImgs[k]=im}));
+ for(let i=0;i<mf.length;i+=6)await Promise.all(mf.slice(i,i+6).map(async k=>{const im=await loadImg(SKILL_FX_SRC[k]);if(im)skillImgs[k]=im}));
+ const li=iconKeys.filter(k=>!skillImgs[k]),lf=fxKeys.filter(k=>!skillImgs[k]);
+ if(li.length||lf.length)setTimeout(()=>{for(const k of li)if(!skillImgs[k])loadImg(SKILL_ICON_SRC[k]).then(im=>{if(im)skillImgs[k]=im});for(const k of lf)if(!skillImgs[k])loadImg(SKILL_FX_SRC[k]).then(im=>{if(im)skillImgs[k]=im})},2000);
 }
 refreshSize();boot().catch(e=>{const b=$('busy');if(b)b.textContent='로드 실패 '+e.message;console.error(e)})
