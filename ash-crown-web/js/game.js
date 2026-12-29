@@ -2395,7 +2395,7 @@ function applySkill(s,lv,e){if(s?.id==='cart-revolution')revolutionAt=performanc
  }
  if(s.kind==='buff'){
   const dur=Math.round(tv(s.dur,lv));
-  buffs[s.id]={t:dur,dur,stats:s.buff(lv),name:s.name};
+  buffs[s.id]={t:dur,dur,lv,stats:s.buff(lv),name:s.name};
   const HA=skillAsset(s.id);
   if(HA.buffFx)pushSkillFx(s.id,'buffFx',X,Y);else if(HA.castFx)pushSkillFx(s.id,'castFx',X,Y-40);
   if(s.burst){
@@ -3200,11 +3200,176 @@ function drawToast(){
  mRect(tx,ty,tw,th,10*s,'#16233aeb','#cfe0f5b0',1.2);
  mT(txt,W/2,ty+th/2+.5,fs,col,'center',800,null,tw-14);
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+//  버프 · 디버프 HUD (2026-12-29) — 캐릭터 정보 패널 아래 클래식 RO풍 상태 아이콘 줄
+//  데이터: buffs{} (스킬 버프 · 매그넘 화속성 강화 · 오토 버서크)
+//        + 설치형 보호 효과(세이프티 월 · 뉴마) + 캐릭터 디버프(무게 부담 · buffs 항목에 debuff:true)
+//  아이콘 탭 → 이름 · 효과 · 남은 시간 툴팁 (재탭 · 다른 곳 탭으로 닫힘)
+// ═══════════════════════════════════════════════════════════════════════
+let buffTip=null,buffTipRect=null,buffHudLast={cells:[],entries:[],hidden:0};
+const BUFF_HUD_META={
+ 'magnum-fire':{skill:'magnum-break',name:'매그넘 브레이크',icon:'icMagnumBreak',cls:'swordsman',eff:()=>SKILLS['magnum-break'].onTxt()},
+ 'auto-berserk':{skill:'auto-berserk',name:'오토 버서크',icon:'icAutoBerserk',cls:'swordsman',eff:()=>'ATK +20% · 받는 피해 +15% · 프로보크 자동 발동'},
+};
+function buffHudPct(v){return (v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%'}
+function buffHudStatsTxt(st){
+ if(!st)return '';
+ const nm={atkMul:'ATK',moveMul:'이동 속도',defAdd:'DEF',mdefAdd:'MDEF',fleeAdd:'FLEE',agiAdd:'AGI',dexAdd:'DEX',strAdd:'STR',intAdd:'INT',vitAdd:'VIT',lukAdd:'LUK',hitAdd:'HIT'};
+ const out=[];
+ for(const k in st){const v=st[k];if(!v)continue;
+  if(k==='atkMul'||k==='moveMul')out.push(nm[k]+' '+buffHudPct(v));
+  else if(k==='dmgTakenMul')out.push('받는 피해 '+buffHudPct(v));
+  else if(k==='criAdd')out.push('CRI +'+v+'%p');
+  else if(k==='aspdAdd')out.push('공격 지연 감소 '+v+'%');
+  else if(k==='energyCoat')out.push('에너지 코트');
+  else if(k==='detect')out.push('은신 감지');
+  else if(nm[k])out.push(nm[k]+' +'+v);
+  else out.push(k+' '+v);
+ }
+ return out.join(' · ')
+}
+function buffHudEntries(){
+ const out=[],dbs=[];
+ for(const id in buffs){
+  const u=buffs[id];if(!u||!(u.t>0))continue;
+  const meta=BUFF_HUD_META[id],sk=(meta&&meta.skill&&SKILLS[meta.skill])||SKILLS[id];
+  const lv=u.lv||(SKILLS[id]&&SKILLS[id].kind==='buff'?Math.max(1,skillLv(id)):0);
+  const name=u.name||(meta&&meta.name)||(sk&&sk.name)||id;
+  let eff=u.desc||'';
+  if(!eff&&meta&&meta.eff)eff=meta.eff(lv);
+  if(!eff&&sk&&sk.kind==='buff'&&sk.buffTxt)eff=sk.buffTxt(lv);
+  if(!eff)eff=buffHudStatsTxt(u.stats);
+  (u.debuff?dbs:out).push({key:id,pol:u.debuff?'debuff':'buff',name,icon:u.icon||(meta&&meta.icon)||((sk&&sk.icon)||null),cls:(sk&&sk.cls)||(meta&&meta.cls)||jobClass,t:u.t,dur:u.dur||u.t,lv:lv||0,eff});
+ }
+ if(safetyWall&&safetyWall.t>0){const sk=SKILLS['safety-wall'];out.push({key:'__safetyWall',pol:'buff',name:sk.name,icon:sk.icon||null,cls:sk.cls,t:safetyWall.t,dur:safetyWall.dur||safetyWall.t,eff:'근접 물리 공격 '+(safetyWall.charges||0)+'회 흡수'});}
+ if(pneuma&&pneuma.t>0){const sk=SKILLS['pneuma'];out.push({key:'__pneuma',pol:'buff',name:sk.name,icon:sk.icon||null,cls:sk.cls,t:pneuma.t,dur:pneuma.dur||pneuma.t,eff:'원거리 공격 차단 장판'});}
+ const ws=weightState();
+ if(ws.warn){
+  const eff=ws.full?'무게 초과 · HP 회복 정지 · 줍기·장착 불가 ('+ws.cur+' / '+ws.max+')':ws.heavy?'HP 회복 −75% ('+ws.cur+' / '+ws.max+')':'HP 회복 −50% ('+ws.cur+' / '+ws.max+')';
+  dbs.push({key:'__weight',pol:'debuff',name:'무게 부담',icon:null,cls:'merchant',t:null,dur:null,badge:Math.round(ws.pct*100)+'%',eff});
+ }
+ return out.concat(dbs);
+}
+function buffHudTimeText(t){
+ if(t==null)return '';
+ const r=Math.max(0,Math.ceil(t));
+ return r>=60?Math.floor(r/60)+':'+String(r%60).padStart(2,'0'):r+'s';
+}
+function buffHudLayout(entries){
+ const s=UIS,st=statusRect();
+ const x0=6,y0=Math.round(st.y+st.h+4*s);
+ const gap=Math.max(2,Math.round(4*s));
+ const cr=chatRect(),limitY=Math.max(y0+20,cr.y-4*s);
+ const maxRowsFor=sz=>Math.max(1,Math.floor((limitY-y0+gap)/(sz+gap)));
+ const place=sz=>{
+  const perRow=Math.max(1,Math.floor((st.w+gap)/(sz+gap)));
+  const all=[];let col=0,row=0,prev=null;
+  for(const e of entries){
+   if(prev==='buff'&&e.pol==='debuff'&&col>0){row++;col=0}
+   all.push({e,row,col,x:x0+col*(sz+gap),y:y0+row*(sz+gap)});
+   col++;prev=e.pol;if(col>=perRow){col=0;row++}
+  }
+  return {perRow,all,rows:row+(col>0?1:0)};
+ };
+ let size=Math.round(46*s),P=place(size);
+ if(entries.length&&P.rows>maxRowsFor(size)){
+  for(let sz=size-1;sz>=Math.round(34*s);sz--){const Q=place(sz);if(Q.rows<=maxRowsFor(sz)){size=sz;P=Q;break}}
+ }
+ const maxRows=maxRowsFor(size),perRow=P.perRow,all=P.all;
+ let shown=all.filter(c=>c.row<maxRows),hidden=all.length-shown.length;
+ if(hidden>0){const keep=shown.slice(0,Math.max(0,shown.length-1));hidden=all.length-keep.length;shown=keep}
+ return {x0,y0,size,gap,perRow,maxRows,limitY,shown,hidden,all};
+}
+function buffHudWrap(text,maxW){
+ const words=String(text||'').split(' ').filter(Boolean),lines=[];
+ let cur='';
+ for(const w of words){
+  const test=cur?cur+' '+w:w;
+  if(!cur||g.measureText(test).width<=maxW){cur=test}
+  else{lines.push(cur);cur=w}
+  if(cur.length>1&&g.measureText(cur).width>maxW){let part='';for(const ch of cur){if(part&&g.measureText(part+ch).width>maxW){lines.push(part);part=ch}else part+=ch}cur=part}
+ }
+ if(cur)lines.push(cur);
+ return lines;
+}
+function drawBuffCell(x,y,size,e,txt,urgent,sel){
+ const deb=e.pol==='debuff',r=Math.round(size*.24);
+ const ph=urgent?((performance.now()%900)/900):0,alpha=urgent?.62+.38*(.5+.5*Math.sin(ph*Math.PI*2)):1;
+ mRect(x+1.5,y+2.5,size,size,r,'#07101e70');
+ const rim=urgent?'#ff8b4d':deb?'#ff5d6c':'#ffd15c';
+ mRect(x,y,size,size,r,vgrad(y,size,...(deb?['#3a1b33','#221026']:['#133448','#0e2035'])),rim,urgent?2:1.5);
+ g.save();g.beginPath();g.roundRect(x+2,y+2,size-4,size-4,Math.max(0,r-2));g.clip();
+ const im=e.icon?skillImgs[e.icon]:null;
+ if(im&&im.naturalWidth)g.drawImage(im,x+2,y+2,size-4,size-4);
+ else drawSkillArt(g,{name:e.name,cls:e.cls||jobClass,type:'active'},x+size/2,y+size/2,size-2);
+ g.fillStyle='#07101ec4';g.fillRect(x,y+size*.56,size,size*.44);
+ g.restore();
+ mRect(x+1.4,y+1.4,size-2.8,size-2.8,r-1,null,deb?'#c08bff':'#4fd8cc',.9);
+ if(e.t!=null&&e.dur>0){const fr=clamp(e.t/e.dur,0,1);mRect(x+2,y+size-3.5,size-4,2.3,1.1,'#000000a8');if(fr>0)mRect(x+2,y+size-3.5,Math.max(1.5,(size-4)*fr),2.3,1.1,urgent?'#ff9a5c':deb?'#ff7b8b':'#ffd76a')}
+ if(txt){g.save();if(urgent)g.globalAlpha=Math.max(alpha,.72);mT(txt,x+size/2,y+size*(e.t!=null?.775:.79),Math.max(9,Math.round(size*.32)),urgent?'#ffe3c4':deb?'#ffd9de':'#fff7dc','center',850,null,size-2);g.restore()}
+ if(urgent){g.save();g.globalAlpha=alpha;mRect(x-1,y-1,size+2,size+2,r+1,null,'#ff9a4d',1.6);g.restore()}
+ if(sel)mRect(x-2,y-2,size+4,size+4,r+2,'#ffffff1c','#ffffff',2);
+}
+function drawBuffHud(){
+ const entries=buffHudEntries();
+ if(buffTip&&!entries.some(e=>e.key===buffTip))buffTip=null;
+ const L=buffHudLayout(entries);
+ buffTipRect=null;buffHudLast={cells:[],entries,hidden:L.hidden,bottom:L.y0};
+ for(const c of L.shown){
+  const e=c.e,txt=e.t!=null?buffHudTimeText(e.t):(e.badge||''),urgent=e.t!=null&&e.t<=5;
+  drawBuffCell(c.x,c.y,L.size,e,txt,urgent,buffTip===e.key);
+  mZone(c.x,c.y,L.size,L.size,'bufftip:'+e.key);
+  if(buffTip===e.key)buffTipRect={x:c.x,y:c.y,w:L.size,h:L.size};
+  if(c.y+L.size>buffHudLast.bottom)buffHudLast.bottom=c.y+L.size;
+  buffHudLast.cells.push({key:e.key,pol:e.pol,name:e.name,eff:e.eff,lv:e.lv||0,t:e.t==null?null:Math.round(e.t*100)/100,text:txt,urgent,x:c.x,y:c.y,w:L.size,h:L.size,icon:e.icon});
+ }
+ if(L.hidden>0){
+  const idx=L.shown.length,r=Math.floor(idx/L.perRow),cc=idx%L.perRow;
+  const x=L.x0+cc*(L.size+L.gap),y=L.y0+r*(L.size+L.gap);
+  mRect(x,y,L.size,L.size,Math.round(L.size*.24),'#101b30e6','#8fb4e0',1.2);
+  mT('+'+L.hidden,x+L.size/2,y+L.size/2+1,Math.max(9,Math.round(L.size*.32)),'#eef4ff','center',800,null,L.size-2);
+ }
+ return buffHudLast;
+}
+function drawBuffTip(entries){
+ if(!buffTip||!buffTipRect)return;
+ const e=entries.find(x=>x.key===buffTip);if(!e)return;
+ const s=UIS,deb=e.pol==='debuff',pad=Math.round(9*s)+2;
+ const tw=Math.min(Math.round(330*s),W-16),lh=Math.max(10,Math.round(13*s))+4;
+ const titleFs=Math.max(12,Math.round(16*s)),footFs=Math.max(10,Math.round(13*s));
+ g.font='bold '+footFs+'px "Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+ const lines=buffHudWrap(e.eff||'',tw-pad*2-4);
+ const tag=(e.lv?'Lv.'+e.lv+' · ':'')+(deb?'디버프':'버프');
+ const foot=e.t!=null?('남은 시간 '+buffHudTimeText(e.t)+'  ('+Math.ceil(e.t)+'초'+(e.t<=5?' · 곧 종료':'')+')'):'지속 효과 · 시간 제한 없음';
+ const th=pad+titleFs+6+lines.length*lh+(lines.length?4:0)+footFs+pad-2;
+ const tx=clamp(buffTipRect.x,6,Math.max(6,W-tw-6));
+ let ty=(buffHudLast.bottom||buffTipRect.y+buffTipRect.h)+Math.round(5*s);
+ if(ty+th>H-5)ty=Math.max(5,buffTipRect.y-th-Math.round(5*s));
+ mRect(tx+1,ty+2.5,tw,th,10*s,'#050a1490');
+ mRect(tx,ty,tw,th,10*s,'#0f1c33f6',deb?'#ff7b8b':'#ffd15c',1.4);
+ mRect(tx+1.6,ty+1.6,tw-3.2,th-3.2,9*s,null,'#ffffff42',.8);
+ let yy=ty+pad+titleFs/2;
+ mT(e.name,tx+pad,yy,titleFs,deb?'#ffb0ba':'#ffe08a','left',850,null,tw-pad*2-64);
+ const tagFs=Math.max(9,Math.round(11*s));
+ g.font='bold '+tagFs+'px "Noto Sans CJK KR",sans-serif';
+ const tagW=Math.min(tw*.42,g.measureText(tag).width+14);
+ mRect(tx+tw-pad-tagW,yy-tagFs*.5-4,tagW,tagFs+8,(tagFs+8)/2,deb?'#5a1f31':'#4a3a12',deb?'#ff8d9c':'#ffd76a',1);
+ mT(tag,tx+tw-pad-tagW/2,yy+.5,tagFs,deb?'#ffdbe0':'#ffeab0','center',800,null,tagW-2);
+ yy+=titleFs/2+6;
+ g.font='bold '+footFs+'px "Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+ lines.forEach((ln,i)=>mT(ln,tx+pad,yy+lh*.5+i*lh,footFs,'#e9f0fa','left',700,null,tw-pad*2));
+ yy+=lines.length*lh+(lines.length?4:0);
+ mT(foot,tx+pad,yy+footFs/2,footFs,e.t!=null?(e.t<=5?'#ffc3a2':'#fff3c2'):'#ffc3cf','left',800,null,tw-pad*2);
+}
+
 function hud(){
  controls=[];UIS=uiScale();
  drawQuick();drawActionPills();drawChat();drawStatus();drawMini();
+ drawBuffHud();
  if(joy&&ptr){const s=UIS,cx=ptr.x0,cy=ptr.y0;mOval(cx,cy,56*s,56*s,'#192f4640','#ffffff80',1.4);mOval(cx+(joy.dx||0)*36*s,cy+(joy.dy||0)*36*s,24*s,24*s,'#ffffff3a','#ffffffa6',1.2)}
  drawToast();
+ drawBuffTip(buffHudLast.entries);
 }
 // ── 입력 처리 ─────────────────────────────────────────────────
 function zoomStep(dz){z=clamp(Math.round((z+dz)*100)/100,ZOOM_MIN,ZOOM_MAX);toast('화면 '+Math.round(z*100)+'%')}
@@ -3236,7 +3401,10 @@ function toggleAuto(){
  else{logMsg('자동 전투 시작  ·  가까운 몬스터를 추적합니다','#cfe0f5',1);toast('자동 전투 시작  ·  가까운 몬스터를 추적합니다')}
 }
 function press(action){
- if(!action||action==='noop')return;
+ if(!action)return;
+ if(action.startsWith('bufftip:')){const k=action.slice(8);buffTip=(buffTip===k?null:k);return}
+ if(buffTip)buffTip=null;
+ if(action==='noop')return;
  if(action.startsWith('skill-')){const sid=action.slice(6);if(sid===QB_SIT)return command('앉기');if(sid===QB_POTION)return usePotion();return useSkill(sid)}
  if(action.startsWith('chat-')){
   const v=action.slice(5);
@@ -3280,6 +3448,7 @@ function tap(x,y){
  let btn=null;
  for(let i=controls.length-1;i>=0;i--){const o=controls[i];if(o.w!=null){if(x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h){btn=o;break}}else if(Math.hypot(o.x-x,o.y-y)<o.r+3){btn=o;break}}
  if(btn)return press(btn.action);
+ if(buffTip)buffTip=null;
  if(dead)return;
  if(feign)return;
  if(castInProgress())cancelCast('대상 변경');
