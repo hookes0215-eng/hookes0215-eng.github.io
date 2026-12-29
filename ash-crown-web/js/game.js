@@ -149,7 +149,7 @@ function setSandboxAll(on){
   sandboxAll=true;testMode=true;clearModeCombat();if(adminKeep){sandboxRestore(adminKeep);adminKeep=null}pinAdminStats();checkOwnedGear();
   hp=Math.min(hp,hpMax());mana=Math.min(mana,mpMax());
   save();
-  toast('운영자 모드 ON  ·  전 직업·전 스킬 개방');logMsg('운영자 모드 ON  ·  전 직업·전 스킬 (72종) 개방','#ffe9a8',3);
+  toast('운영자 모드 ON  ·  전 직업·전 스킬 개방');logMsg('운영자 모드 ON  ·  전 직업·전 스킬 (77종) 개방','#ffe9a8',3);
  }else{
   adminKeep=sandboxSnapshot();const keep=sandboxKeep;
   sandboxAll=false;testMode=false;sandboxKeep=null;
@@ -514,9 +514,9 @@ function derived(){
  D.MATK={base:Math.floor(t.INT*2+t.DEX*.5),gear:gs.matk,sk:sb.matk};D.MATK.total=D.MATK.base+D.MATK.gear+D.MATK.sk;
  D.DEF={base:Math.floor(t.VIT*.8),gear:gs.def,sk:sb.def+bb.defAdd};D.DEF.total=D.DEF.base+D.DEF.gear+D.DEF.sk;
  D.MDEF={base:Math.floor((t.INT+t.VIT)*.4),gear:gs.mdef,sk:sb.mdef+bb.mdefAdd};D.MDEF.total=D.MDEF.base+D.MDEF.gear+D.MDEF.sk;
- D.HIT={base:75+t.DEX+Math.floor(lvBase*.5),gear:gs.hit,sk:sb.hit};D.HIT.total=D.HIT.base+D.HIT.gear+D.HIT.sk;
+ D.HIT={base:75+t.DEX+Math.floor(lvBase*.5),gear:gs.hit,sk:sb.hit+bb.hitAdd};D.HIT.total=D.HIT.base+D.HIT.gear+D.HIT.sk;
  D.FLEE={base:20+t.AGI+Math.floor(lvBase*.5),gear:gs.flee,sk:sb.flee+bb.fleeAdd};D.FLEE.total=D.FLEE.base+D.FLEE.gear+D.FLEE.sk;
- D.CRI={base:5+Math.floor(t.LUK*.5),gear:gs.cri,sk:sb.cri};D.CRI.total=D.CRI.base+D.CRI.gear+D.CRI.sk;
+ D.CRI={base:5+Math.floor(t.LUK*.5),gear:gs.cri,sk:sb.cri+bb.criAdd};D.CRI.total=D.CRI.base+D.CRI.gear+D.CRI.sk;
  D.ASPD=speedStats(t,gs.aspd,sb.aspd+bb.aspdAdd);
  return D;
 }
@@ -1642,7 +1642,7 @@ const CLASSES={
  novice:{id:'novice',name:'노비스',tier:0,parent:null,jobMax:10,weapons:[0,1,2],shield:true,dualDagger:false,color:'#b04b35',combat:'기본 근접 공격·생존 스킬',keySkills:'응급치료 · 죽은 척하기 · 기본 기능',desc:'초보 직업. 한손검·단검·둔기와 방패를 들 수 있고 노비스 공통 스킬을 익힙니다.'},
  swordsman:{id:'swordsman',name:'검사',tier:1,parent:'novice',jobMax:50,secondJobs:['knight','crusader'],weapons:[0,3,4],shield:true,dualDagger:false,color:'#325fa6',combat:'근접 물리 공격·높은 생존력(방패·인듀어)',keySkills:'배쉬 · 매그넘 브레이크 · 인듀어',desc:'한손검·양손검·창과 방패를 쓰는 1차 직업. 방패를 들면 피해를 막습니다.'},
  mage:{id:'mage',name:'마법사',tier:1,parent:'novice',jobMax:50,secondJobs:['wizard','sage'],weapons:[6],shield:false,dualDagger:false,color:'#6a3fa0',combat:'MATK 기반 원거리 마법·시전시간·범위 공격',keySkills:'파이어 볼트 · 파이어 볼 · 썬더 스톰',desc:'지팡이로 원소 마법을 펼치는 1차 직업. 지팡이 기본공격도 MATK 기반 마법이며 방패를 들 수 없습니다.'},
- gunner:{id:'gunner',name:'거너',tier:1,parent:'novice',jobMax:50,secondJobs:['rebellion'],weapons:[10,11],shield:false,dualDagger:false,color:'#825637',combat:'쌍권총 교대 사격 · 장총 정밀 사격',keySkills:'총기 숙련 · 퀵 드로우 · 정밀 사격',desc:'두 총기를 교체해 싸우는 원거리 직업. 장총은 상점에서 구매할 수 있습니다.'},
+ gunner:{id:'gunner',name:'거너',tier:1,parent:'novice',jobMax:50,secondJobs:['rebellion'],weapons:[10,11],shield:false,dualDagger:false,color:'#825637',combat:'쌍권총 연사 · 장총 관통 사격 · 주변 난사',keySkills:'속사 숙련 · 연속 사격 · 관통 사격 · 데스페라도 · 집중 조준',desc:'두 총기를 교체해 싸우는 원거리 직업. 장총은 상점에서 구매할 수 있습니다.'},
  archer:{id:'archer',name:'궁수',tier:1,parent:'novice',jobMax:50,secondJobs:['hunter','bard'],weapons:[5],shield:false,dualDagger:false,color:'#2f7a4f',combat:'활 원거리 기본공격·화살 투사체·명중(HIT) 중심',keySkills:'더블 스트레이핑 · 애로우 샤워 · 독수리의 눈',desc:'활로 화살을 쏘는 원거리 1차 직업. 기본공격이 투사체 판정이며 방패를 들 수 없습니다.'},
  thief:{id:'thief',name:'도둑',tier:1,parent:'novice',jobMax:50,secondJobs:['assassin','rogue'],weapons:[1],shield:false,dualDagger:true,color:'#474a63',combat:'빠른 공격·회피(FLEE)·이중 공격·독·쌍수 단검',keySkills:'인베넘 · 스틸 · 하이딩',desc:'단검과 회피의 1차 직업. 단검 두 자루를 양손에 들 수 있습니다(쌍수).'},
  merchant:{id:'merchant',name:'상인',tier:1,parent:'novice',jobMax:50,secondJobs:['blacksmith','alchemist'],weapons:[0,2],shield:true,dualDagger:false,color:'#8a5a00',combat:'골드 소모 스킬·무게 보너스·경제 특화',keySkills:'매머나이트 · 오버차지 · 카트 리볼루션',desc:'둔기·한손검과 방패를 쓰는 1차 직업. 무게와 골드를 다룹니다.'},
@@ -1734,8 +1734,14 @@ sk({id:'thunder-storm',ro:'MG_THUNDERSTORM',cls:'mage',name:'썬더 스톰',type
 sk({id:'energy-coat',ro:'MG_ENERGYCOAT',cls:'mage',name:'에너지 코트',type:'active',kind:'buff',quest:true,max:1,tier:4,pos:1,base:1,job:10,icon:'icEnergyCoat',desc:'마력 막을 둘러 남은 MP 비율에 따라 받는 물리 피해를 줄입니다. 타격마다 MP를 3% 소모합니다. (퀘스트 · 무료 습득)',mp:30,cd:60,cast:0,range:0,motion:null,dur:90,buff:lv=>({energyCoat:1}),buffTxt:()=>'남은 MP 비례 물리 피해 감소 (최대 30%) · 타격 시 MP 3% 소모'});
 // ═══ 궁수 (7종: 기본 5 + 퀘스트 2) ═══
 sk({id:'gun-training',ro:'GN_TRAIN',cls:'gunner',name:'총기 숙련',type:'passive',max:10,tier:1,pos:0,base:1,job:1,icon:'icGunTraining',pas:lv=>({hit:lv*2}),desc:'사격 훈련으로 명중이 증가합니다.'});
-sk({id:'gun-quick',ro:'GN_QUICK',cls:'gunner',name:'퀵 드로우',type:'active',kind:'damage',max:10,tier:1,pos:1,base:1,job:1,icon:'icGunQuick',desc:'쌍권총으로 두 발을 쏩니다.',mp:lv=>6+lv,cd:2,cast:.24,range:290,motion:'돌던지기',needTarget:true,hits:2,pow:lv=>Math.round(basicDamage(false)*(.75+.08*lv))});
-sk({id:'gun-focus',ro:'GN_FOCUS',cls:'gunner',name:'정밀 사격',type:'active',kind:'damage',max:10,tier:2,pos:0,base:1,job:2,icon:'icGunFocus',req:[['gun-training',1]],desc:'양손 장총으로 먼 적을 조준합니다.',mp:lv=>9+lv,cd:3,cast:.47,range:395,motion:'돌던지기',needTarget:true,pow:lv=>Math.round(basicDamage(false)*(1.9+.22*lv))});
+sk({id:'gun-quick',ro:'GN_QUICK',cls:'gunner',name:'퀵 드로우',type:'active',kind:'damage',max:10,tier:1,pos:1,base:1,job:1,icon:'icGunQuick',weapon:'pistol',desc:'쌍권총으로 두 발을 쏩니다.',mp:lv=>6+lv,cd:2,cast:.24,range:290,motion:'돌던지기',needTarget:true,hits:2,pow:lv=>Math.round(basicDamage(false)*(.75+.08*lv))});
+sk({id:'gun-focus',ro:'GN_FOCUS',cls:'gunner',name:'정밀 사격',type:'active',kind:'damage',max:10,tier:2,pos:0,base:1,job:2,icon:'icGunFocus',weapon:'rifle',req:[['gun-training',1]],desc:'양손 장총으로 먼 적을 조준합니다.',mp:lv=>9+lv,cd:3,cast:.47,range:395,motion:'돌던지기',needTarget:true,pow:lv=>Math.round(basicDamage(false)*(1.9+.22*lv))});
+// ═══ 거너 신규 5종 (1차 스킬 총 8종: 기존 3 + 속사 숙련·연속 사격·관통 사격·데스페라도·집중 조준) ═══
+sk({id:'gun-rapid',ro:'GN_RAPID',cls:'gunner',name:'속사 숙련',type:'passive',max:10,tier:2,pos:1,base:1,job:5,icon:'icGunRapid',req:[['gun-training',3]],cond:()=>gear[1]&&(kind===10||kind===11),condTxt:'쌍권총·양손 장총을 장착했을 때만 적용',pas:lv=>({aspd:lv}),desc:'총기 조작에 익숙해져 기본 공격 속도가 증가합니다.'});
+sk({id:'gun-burst',ro:'GN_BURST',cls:'gunner',name:'연속 사격',type:'active',kind:'damage',max:10,tier:3,pos:1,base:1,job:10,icon:'icGunBurst',weapon:'pistol',req:[['gun-quick',5]],desc:'양손의 권총을 번갈아 발사하여 한 명의 적에게 5회 집중 사격합니다.',mp:lv=>12+2*lv,cd:5,cast:.15,range:290,motion:'돌던지기',needTarget:true,hits:5,pow:lv=>Math.round(basicDamage(false)*(.45+.065*lv))});
+sk({id:'gun-pierce',ro:'GN_PIERCE',cls:'gunner',name:'관통 사격',type:'active',kind:'damage',max:10,tier:3,pos:0,base:1,job:10,icon:'icGunPierce',weapon:'rifle',req:[['gun-focus',5]],desc:'일직선으로 강력한 탄환을 발사하여 경로상의 적들을 관통합니다.',mp:lv=>14+2*lv,cd:6,cast:.65,range:395,motion:'돌던지기',needTarget:true,line:true,lineWidth:60,maxTargets:5,pow:lv=>Math.round(basicDamage(false)*(1.6+.20*lv)),fxRot:true,onTxt:lv=>'최대 5마리 관통 · 관통 폭 60'});
+sk({id:'gun-desperado',ro:'GN_DESPERADO',cls:'gunner',name:'데스페라도',type:'active',kind:'damage',max:5,tier:4,pos:1,base:1,job:20,icon:'icGunDesperado',weapon:'pistol',req:[['gun-burst',5],['gun-rapid',3]],desc:'몸을 회전시키며 주변의 적들에게 쌍권총을 난사합니다.',mp:lv=>25+4*lv,cd:10,cast:0,range:145,aoe:145,aoeSelf:true,motion:null,needTarget:false,hits:3,maxTargets:8,pow:lv=>Math.round(basicDamage(false)*(.65+.15*lv)),onTxt:lv=>'자신 주변 145 · 최대 8마리 · 대상당 3회'});
+sk({id:'gun-aim',ro:'GN_AIM',cls:'gunner',name:'집중 조준',type:'active',kind:'buff',max:5,tier:3,pos:2,base:1,job:15,icon:'icGunAim',weapon:'firearm',req:[['gun-training',5]],desc:'호흡을 가다듬고 사격에 집중하여 명중률과 치명타 확률을 높입니다.',mp:lv=>10+2*lv,cd:75,cast:.4,range:0,motion:'시전',dur:lv=>30+6*lv,buff:lv=>({hitAdd:4*lv,criAdd:2*lv}),buffTxt:lv=>'HIT +'+(4*lv)+' · CRI +'+(2*lv)+'%p'});
 sk({id:'owl-eye',ro:'AC_OWL',cls:'archer',name:'올빼미의 눈',type:'passive',max:10,tier:1,pos:0,base:1,job:1,icon:'icOwlEye',pas:lv=>({dex:lv}),desc:'어둠 속을 꿰뚫어 DEX가 오릅니다.'});
 sk({id:'vulture',ro:'AC_VULTURE',cls:'archer',name:'독수리의 눈',type:'passive',max:10,tier:2,pos:0,base:1,job:2,icon:'icVulture',req:[['owl-eye',3]],pas:lv=>({hit:3*lv,range:5*lv}),desc:'활 사거리와 HIT가 오릅니다. (활 장착 시 사거리 증가)'});
 sk({id:'concentration',ro:'AC_CONCENTRATION',cls:'archer',name:'집중력 향상',type:'active',kind:'buff',max:10,tier:3,pos:0,base:1,job:3,icon:'icConcentration',req:[['vulture',1]],desc:'잠시 마음을 집중해 AGI·DEX를 높입니다.',mp:lv=>15+lv,cd:lv=>Math.max(10,40-2*lv),cast:0,range:0,motion:null,dur:lv=>20+2*lv,buff:lv=>({agiAdd:lv,dexAdd:lv,aspdAdd:Math.floor(lv/2)}),buffTxt:lv=>'AGI +'+lv+' · DEX +'+lv+' · 공격 지연 감소 '+Math.floor(lv/2)+'%'});
@@ -1784,8 +1790,8 @@ sk({id:'holy-light',ro:'AL_HOLYLIGHT',cls:'acolyte',name:'홀리 라이트',type
 const SKILL_LIST=Object.values(SKILLS);
 // ── 5차: 스킬 에셋 메타데이터(데이터 주도) — 전투 로직과 분리. 아이콘/시전/투사체/타격/장판/버프 이펙트, 프레임 수·재생 속도, 이펙트 위치·크기, 피해 판정 시점.
 //   리소스 교체는 SKILL_ICON_SRC / SKILL_FX_SRC 레지스트리와 SKILL_ASSETS 값만 바꾸면 된다 (전투 코드 무수정).
-const SKILL_ICON_SRC={icFirstAid:'assets/skills/icon-first-aid.webp',icStoneFling:'assets/skills/icon-stone-fling.webp',icPlayDead:'assets/skills/icPlayDead.webp',icBasic:'assets/skills/icBasic.webp',icBash:'assets/skills/icon-bash.webp',icMagnumBreak:'assets/skills/icon-magnum-break.webp',icProvoke:'assets/skills/icon-provoke.webp',icEndure:'assets/skills/icon-endure.webp',icFatalBlow:'assets/skills/icFatalBlow.webp',icAutoBerserk:'assets/skills/icon-auto-berserk.webp',icSwordMastery:'assets/skills/icSwordMastery.webp',icTwohandMastery:'assets/skills/icTwohandMastery.webp',icHpRecovery:'assets/skills/icon-hp-recovery.webp',icMovingRecovery:'assets/skills/icon-moving-recovery.webp',icFireBolt:'assets/skills/icon-fire-bolt.webp',icColdBolt:'assets/skills/icon-cold-bolt.webp',icLightningBolt:'assets/skills/icon-lightning-bolt.webp',icEnergyCoat:'assets/skills/icon-energy-coat.webp',icFireBall:'assets/skills/icon-fire-ball.webp',icFireWall:'assets/skills/icon-fire-wall.webp',icFrostDiver:'assets/skills/icon-frost-diver.webp',icThunderStorm:'assets/skills/icThunderStorm.webp',icNapalmBeat:'assets/skills/icon-napalm-beat.webp',icSoulStrike:'assets/skills/icon-soul-strike.webp',icSight:'assets/skills/icon-sight.webp',icSpRecovery:'assets/skills/icon-sp-recovery.webp',icDivineProtection:'assets/skills/icon-divine-protection.webp',icDemonBane:'assets/skills/icon-demon-bane.webp',icRuwach:'assets/skills/icon-ruwach.webp',icTeleport:'assets/skills/icTeleport.webp',icWarpPortal:'assets/skills/icWarpPortal.webp',icPneuma:'assets/skills/icPneuma.webp',icCure:'assets/skills/icCure.webp',icHeal:'assets/skills/icon-heal.webp',icBlessing:'assets/skills/icon-blessing.webp',icIncAgi:'assets/skills/icon-inc-agi.webp',icAngelus:'assets/skills/icon-angelus.webp',icDecAgi:'assets/skills/icon-dec-agi.webp',icHolyWater:'assets/skills/icon-holy-water.webp',icCrucis:'assets/skills/icon-crucis.webp',icHolyLight:'assets/skills/icon-holy-light.webp',icOwlEye:'assets/skills/icon-owl-eye.webp',icVulture:'assets/skills/icon-vulture.webp',icConcentration:'assets/skills/icon-concentration.webp',icDoubleStrafe:'assets/skills/icon-double-strafe.webp',icArrowShower:'assets/skills/icon-arrow-shower.webp',icMakeArrow:'assets/skills/icon-make-arrow.webp',icChargeArrow:'assets/skills/icon-charge-arrow.webp',icDoubleAttack:'assets/skills/icon-double-attack.webp',icDodge:'assets/skills/icon-dodge.webp',icSteal:'assets/skills/icon-steal.webp',icEnvenom:'assets/skills/icon-envenom.webp',icHide:'assets/skills/icon-hide.webp',icDetoxify:'assets/skills/icon-detoxify.webp',icSandSprinkle:'assets/skills/icon-sand-sprinkle.webp',icBackSliding:'assets/skills/icon-back-sliding.webp',icPickStone:'assets/skills/icon-pick-stone.webp',icGunTraining:'assets/skills/icon-gun-training.webp',icGunQuick:'assets/skills/icon-gun-quick.webp',icGunFocus:'assets/skills/icon-gun-focus.webp'};
-const SKILL_FX_SRC={fxFirstAid:'assets/skills/fx-first-aid.webp',fxStoneFling:'assets/skills/fx-stone-fling.webp',fxPlayDead:'assets/skills/fx-play-dead.webp',fxNvBasic:'assets/skills/fx-nv-basic.webp',fxBash:'assets/skills/fx-bash.webp',fxMagnum:'assets/skills/fx-magnum.webp',fxProvoke:'assets/skills/fx-provoke.webp',fxEndure:'assets/skills/fx-endure.webp',fxFatalBlow:'assets/skills/fx-fatal-blow.webp',fxAutoBerserk:'assets/skills/fx-auto-berserk.webp',fxFireBolt:'assets/skills/fx-fire-bolt.webp',fxColdBolt:'assets/skills/fx-cold-bolt.webp',fxLightningBolt:'assets/skills/fx-lightning-bolt.webp',fxEnergyCoat:'assets/skills/fx-energy-coat.webp',fxFireBall:'assets/skills/fx-fire-ball.webp',fxFireWall:'assets/skills/fx-fire-wall.webp',fxFrostDiver:'assets/skills/fx-frost-diver.webp',fxThunderStorm:'assets/skills/fx-thunder-storm.webp',fxNapalmBeat:'assets/skills/fx-napalm-beat.webp',fxSoulStrike:'assets/skills/fx-soul-strike.webp',fxSight:'assets/skills/fx-sight.webp',fxSoulLow:'assets/skills/fx-soul-low.webp',fxSoulHigh:'assets/skills/fx-soul-high.webp',fxSoulBurst:'assets/skills/fx-soul-burst.webp',fxSoulSingle:'assets/skills/fx-soul-single.webp',fxHeal:'assets/skills/fx-heal.webp',fxBlessing:'assets/skills/fx-blessing.webp',fxIncAgi:'assets/skills/fx-incagi.webp',fxAngelus:'assets/skills/fx-angelus.webp',fxRuwach:'assets/skills/fx-ruwach.webp',fxTeleport:'assets/skills/fx-teleport.webp',fxWarpPortal:'assets/skills/fx-warp-portal.webp',fxPneuma:'assets/skills/fx-pneuma.webp',fxCure:'assets/skills/fx-cure.webp',fxDecAgi:'assets/skills/fx-decagi.webp',fxHolyWater:'assets/skills/fx-holywater.webp',fxCrucis:'assets/skills/fx-crucis.webp',fxHolyLight:'assets/skills/fx-holylight.webp',fxConcentration:'assets/skills/fx-concentration.webp',fxDoubleStrafe:'assets/skills/fx-double-strafe.webp',fxArrowShower:'assets/skills/fx-arrow-shower.webp',fxMakeArrow:'assets/skills/fx-make-arrow.webp',fxChargeArrow:'assets/skills/fx-charge-arrow.webp',fxSteal:'assets/skills/fx-steal.webp',fxEnvenom:'assets/skills/fx-envenom.webp',fxHide:'assets/skills/fx-hide.webp',fxDetoxify:'assets/skills/fx-detoxify.webp',fxSandSprinkle:'assets/skills/fx-sand-sprinkle.webp',fxBackSliding:'assets/skills/fx-back-sliding.webp',fxPickStone:'assets/skills/fx-pick-stone.webp',fxGunQuick:'assets/skills/fx-gun-quick.webp',fxGunFocus:'assets/skills/fx-gun-focus.webp'};
+const SKILL_ICON_SRC={icFirstAid:'assets/skills/icon-first-aid.webp',icStoneFling:'assets/skills/icon-stone-fling.webp',icPlayDead:'assets/skills/icPlayDead.webp',icBasic:'assets/skills/icBasic.webp',icBash:'assets/skills/icon-bash.webp',icMagnumBreak:'assets/skills/icon-magnum-break.webp',icProvoke:'assets/skills/icon-provoke.webp',icEndure:'assets/skills/icon-endure.webp',icFatalBlow:'assets/skills/icFatalBlow.webp',icAutoBerserk:'assets/skills/icon-auto-berserk.webp',icSwordMastery:'assets/skills/icSwordMastery.webp',icTwohandMastery:'assets/skills/icTwohandMastery.webp',icHpRecovery:'assets/skills/icon-hp-recovery.webp',icMovingRecovery:'assets/skills/icon-moving-recovery.webp',icFireBolt:'assets/skills/icon-fire-bolt.webp',icColdBolt:'assets/skills/icon-cold-bolt.webp',icLightningBolt:'assets/skills/icon-lightning-bolt.webp',icEnergyCoat:'assets/skills/icon-energy-coat.webp',icFireBall:'assets/skills/icon-fire-ball.webp',icFireWall:'assets/skills/icon-fire-wall.webp',icFrostDiver:'assets/skills/icon-frost-diver.webp',icThunderStorm:'assets/skills/icThunderStorm.webp',icNapalmBeat:'assets/skills/icon-napalm-beat.webp',icSoulStrike:'assets/skills/icon-soul-strike.webp',icSight:'assets/skills/icon-sight.webp',icSpRecovery:'assets/skills/icon-sp-recovery.webp',icDivineProtection:'assets/skills/icon-divine-protection.webp',icDemonBane:'assets/skills/icon-demon-bane.webp',icRuwach:'assets/skills/icon-ruwach.webp',icTeleport:'assets/skills/icTeleport.webp',icWarpPortal:'assets/skills/icWarpPortal.webp',icPneuma:'assets/skills/icPneuma.webp',icCure:'assets/skills/icCure.webp',icHeal:'assets/skills/icon-heal.webp',icBlessing:'assets/skills/icon-blessing.webp',icIncAgi:'assets/skills/icon-inc-agi.webp',icAngelus:'assets/skills/icon-angelus.webp',icDecAgi:'assets/skills/icon-dec-agi.webp',icHolyWater:'assets/skills/icon-holy-water.webp',icCrucis:'assets/skills/icon-crucis.webp',icHolyLight:'assets/skills/icon-holy-light.webp',icOwlEye:'assets/skills/icon-owl-eye.webp',icVulture:'assets/skills/icon-vulture.webp',icConcentration:'assets/skills/icon-concentration.webp',icDoubleStrafe:'assets/skills/icon-double-strafe.webp',icArrowShower:'assets/skills/icon-arrow-shower.webp',icMakeArrow:'assets/skills/icon-make-arrow.webp',icChargeArrow:'assets/skills/icon-charge-arrow.webp',icDoubleAttack:'assets/skills/icon-double-attack.webp',icDodge:'assets/skills/icon-dodge.webp',icSteal:'assets/skills/icon-steal.webp',icEnvenom:'assets/skills/icon-envenom.webp',icHide:'assets/skills/icon-hide.webp',icDetoxify:'assets/skills/icon-detoxify.webp',icSandSprinkle:'assets/skills/icon-sand-sprinkle.webp',icBackSliding:'assets/skills/icon-back-sliding.webp',icPickStone:'assets/skills/icon-pick-stone.webp',icGunTraining:'assets/skills/icon-gun-training.webp',icGunQuick:'assets/skills/icon-gun-quick.webp',icGunFocus:'assets/skills/icon-gun-focus.webp',icGunRapid:'assets/skills/icon-gun-rapid.webp',icGunBurst:'assets/skills/icon-gun-burst.webp',icGunPierce:'assets/skills/icon-gun-pierce.webp',icGunDesperado:'assets/skills/icon-gun-desperado.webp',icGunAim:'assets/skills/icon-gun-aim.webp'};
+const SKILL_FX_SRC={fxFirstAid:'assets/skills/fx-first-aid.webp',fxStoneFling:'assets/skills/fx-stone-fling.webp',fxPlayDead:'assets/skills/fx-play-dead.webp',fxNvBasic:'assets/skills/fx-nv-basic.webp',fxBash:'assets/skills/fx-bash.webp',fxMagnum:'assets/skills/fx-magnum.webp',fxProvoke:'assets/skills/fx-provoke.webp',fxEndure:'assets/skills/fx-endure.webp',fxFatalBlow:'assets/skills/fx-fatal-blow.webp',fxAutoBerserk:'assets/skills/fx-auto-berserk.webp',fxFireBolt:'assets/skills/fx-fire-bolt.webp',fxColdBolt:'assets/skills/fx-cold-bolt.webp',fxLightningBolt:'assets/skills/fx-lightning-bolt.webp',fxEnergyCoat:'assets/skills/fx-energy-coat.webp',fxFireBall:'assets/skills/fx-fire-ball.webp',fxFireWall:'assets/skills/fx-fire-wall.webp',fxFrostDiver:'assets/skills/fx-frost-diver.webp',fxThunderStorm:'assets/skills/fx-thunder-storm.webp',fxNapalmBeat:'assets/skills/fx-napalm-beat.webp',fxSoulStrike:'assets/skills/fx-soul-strike.webp',fxSight:'assets/skills/fx-sight.webp',fxSoulLow:'assets/skills/fx-soul-low.webp',fxSoulHigh:'assets/skills/fx-soul-high.webp',fxSoulBurst:'assets/skills/fx-soul-burst.webp',fxSoulSingle:'assets/skills/fx-soul-single.webp',fxHeal:'assets/skills/fx-heal.webp',fxBlessing:'assets/skills/fx-blessing.webp',fxIncAgi:'assets/skills/fx-incagi.webp',fxAngelus:'assets/skills/fx-angelus.webp',fxRuwach:'assets/skills/fx-ruwach.webp',fxTeleport:'assets/skills/fx-teleport.webp',fxWarpPortal:'assets/skills/fx-warp-portal.webp',fxPneuma:'assets/skills/fx-pneuma.webp',fxCure:'assets/skills/fx-cure.webp',fxDecAgi:'assets/skills/fx-decagi.webp',fxHolyWater:'assets/skills/fx-holywater.webp',fxCrucis:'assets/skills/fx-crucis.webp',fxHolyLight:'assets/skills/fx-holylight.webp',fxConcentration:'assets/skills/fx-concentration.webp',fxDoubleStrafe:'assets/skills/fx-double-strafe.webp',fxArrowShower:'assets/skills/fx-arrow-shower.webp',fxMakeArrow:'assets/skills/fx-make-arrow.webp',fxChargeArrow:'assets/skills/fx-charge-arrow.webp',fxSteal:'assets/skills/fx-steal.webp',fxEnvenom:'assets/skills/fx-envenom.webp',fxHide:'assets/skills/fx-hide.webp',fxDetoxify:'assets/skills/fx-detoxify.webp',fxSandSprinkle:'assets/skills/fx-sand-sprinkle.webp',fxBackSliding:'assets/skills/fx-back-sliding.webp',fxPickStone:'assets/skills/fx-pick-stone.webp',fxGunQuick:'assets/skills/fx-gun-quick.webp',fxGunFocus:'assets/skills/fx-gun-focus.webp',fxGunBurst:'assets/skills/fx-gun-burst.webp',fxGunPierce:'assets/skills/fx-gun-pierce.webp',fxGunDesperado:'assets/skills/fx-gun-desperado.webp',fxGunAim:'assets/skills/fx-gun-aim.webp'};
 const SKILL_ASSETS={};
 const SKILL_ASSET_DEFAULTS={icon:null,iconSrc:null,castFx:null,projectileFx:null,hitFx:null,groundFx:null,buffFx:null,auxFx:[],frames:8,fps:14,fxOffset:{x:0,y:-46},fxScale:.72,hitTiming:.6};
 (function buildSkillAssets(){
@@ -1846,7 +1852,11 @@ const SKILL_ASSET_DEFAULTS={icon:null,iconSrc:null,castFx:null,projectileFx:null
   'pick-stone':{castFx:'fxPickStone',fxOffset:{x:0,y:-50},fxScale:.40,fps:12},
   'double-attack':{},
   'gun-quick':{hitFx:'fxGunQuick',fxScale:.56,fxOffset:{x:0,y:-46},fps:14},
-  'gun-focus':{hitFx:'fxGunFocus',fxScale:.43,fxOffset:{x:0,y:-46},fps:14}
+  'gun-focus':{hitFx:'fxGunFocus',fxScale:.43,fxOffset:{x:0,y:-46},fps:14},
+  'gun-burst':{hitFx:'fxGunBurst',fxScale:.47,fxOffset:{x:0,y:-46},fps:16},
+  'gun-pierce':{hitFx:'fxGunPierce',fxScale:.465,fxOffset:{x:0,y:-46},fps:24},
+  'gun-desperado':{castFx:'fxGunDesperado',hitFx:null,selfFxOnly:true,fxScale:.92,fxOffset:{x:0,y:-40},fps:14},
+  'gun-aim':{buffFx:'fxGunAim',castFx:null,hitFx:null,fxScale:.38,fxOffset:{x:0,y:-56},fps:12,hitTiming:.6}
  };
  for(const sk of SKILL_LIST){
   const A=Object.assign({},SKILL_ASSET_DEFAULTS,{icon:sk.icon||null,iconSrc:(sk.icon&&SKILL_ICON_SRC[sk.icon])||null,auxFx:[]});
@@ -2080,7 +2090,7 @@ function passiveBonus(){
  return b
 }
 function buffBonus(){
- const b={atkMul:1,defAdd:0,mdefAdd:0,aspdAdd:0,fleeAdd:0,moveMul:1,dmgTakenMul:1,healAdd:0,agiAdd:0,dexAdd:0,strAdd:0,intAdd:0,vitAdd:0,lukAdd:0};
+ const b={atkMul:1,defAdd:0,mdefAdd:0,aspdAdd:0,fleeAdd:0,moveMul:1,dmgTakenMul:1,healAdd:0,agiAdd:0,dexAdd:0,strAdd:0,intAdd:0,vitAdd:0,lukAdd:0,hitAdd:0,criAdd:0};
  for(const k in buffs){const u=buffs[k];if(!u||u.t<=0)continue;for(const s in u.stats){const v=u.stats[s];if(s==='atkMul'||s==='moveMul'||s==='dmgTakenMul')b[s]*=v;else if(s in b)b[s]+=v}}
  return b
 }
@@ -2300,8 +2310,16 @@ function useSkill(id){
  if(s.special==='change-cart')return skillChangeCart();
  return useActiveSkill(s,skillLv(id))
 }
+function gunnerWeaponBlock(s){
+ if(sandboxAll||s.cls!=='gunner'||s.type!=='active')return null;
+ const w=s.weapon||(s.id==='gun-quick'?'pistol':'rifle');
+ if(w==='pistol')return (!gear[1]||kind!==10)?'쌍권총을 장착하세요':(gunReload>0?'재장전 중입니다':null);
+ if(w==='rifle')return (!gear[1]||kind!==11)?'양손 장총을 장착하세요':null;
+ if(w==='firearm')return (!gear[1]||(kind!==10&&kind!==11))?'총기를 장착하세요':null;
+ return null
+}
 function useActiveSkill(s,lv){
- if(s.id==='gun-quick'&&gunReload>0&&!sandboxAll)return toast('재장전 중입니다');if(!sandboxAll&&s.cls==='gunner'&&(!gear[1]||kind!==(s.id==='gun-quick'?10:11)))return toast(s.id==='gun-quick'?'쌍권총을 장착하세요':'양손 장총을 장착하세요');
+ const wb=gunnerWeaponBlock(s);if(wb)return toast(wb);
  const id=s.id,cost=skMpCost(s,lv),cdv=skillCds[id]||0;
  if(dead)return toast('쓰러진 상태에서는 사용할 수 없습니다');
  if(feign)return toast('죽은 척하기 중입니다 · 다시 눌러 일어나세요');
@@ -2341,7 +2359,12 @@ function applySkill(s,lv,e){if(s?.id==='cart-revolution')revolutionAt=performanc
  if(!s)return false;
  if(s.kind==='damage'){
   const R=s.aoe||0;let targets=[];
-  if(R){const c=s.aoeSelf?{x:X,y:Y}:(e||{x:X,y:Y});targets=monsters.filter(m=>m.hp>0&&Math.hypot(m.x-c.x,(m.y-c.y)*1.28)<=R)}
+  if(s.line){ // 직선 관통(거너 관통 사격): 시전자→대상 방향 직선 경로, 관통 폭 s.lineWidth, 최대 s.maxTargets
+   const e0=e||enemy;if(!e0||e0.hp<=0)return false;
+   const dx=e0.x-X,dy=(e0.y-Y)*1.28,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,maxR=tv(s.range,lv)||395,half=(s.lineWidth||60)/2;
+   targets=monsters.filter(m=>{if(m.hp<=0)return false;const px=m.x-X,py=(m.y-Y)*1.28,along=px*ux+py*uy,perp=Math.abs(px*uy-py*ux);return along>=0&&along<=maxR&&perp<=half}).sort((a,b)=>dist(a)-dist(b));
+   if(s.maxTargets)targets=targets.slice(0,s.maxTargets);
+  }else if(R){let list=monsters.filter(m=>m.hp>0&&Math.hypot(m.x-(s.aoeSelf?X:(e||{x:X,y:Y}).x),(m.y-(s.aoeSelf?Y:(e||{x:X,y:Y}).y))*1.28)<=R);if(s.maxTargets&&list.length>s.maxTargets)list=list.slice().sort((a,b)=>Math.hypot(a.x-X,(a.y-Y)*1.28)-Math.hypot(b.x-X,(b.y-Y)*1.28)).slice(0,s.maxTargets);targets=list}
   else if(e&&e.hp>0)targets=[e];
   if(!targets.length)return false;
   const hits=Math.max(1,Math.round(tv(s.hits||1,lv)));
@@ -2349,10 +2372,13 @@ function applySkill(s,lv,e){if(s?.id==='cart-revolution')revolutionAt=performanc
    for(let i=0;i<hits;i++)if(t.hp>0)hitMonster(t,Math.round(s.pow(lv)),s.dmgType||'phys');
    if(s.onHit&&t.hp>0)s.onHit(t,lv);
    const HA=skillAsset(s.id);
-   if(HA.hitFx)pushSkillFx(s.id,'hitFx',t.x,t.y);else skillFxPush('fxBash',t.x,t.y-30,.66,.55);
+   if(HA.hitFx){const fxo=pushSkillFx(s.id,'hitFx',t.x,t.y);if(fxo&&s.fxRot)fxo.rot=Math.atan2(t.y-Y,t.x-X)}
+   else if(!HA.selfFxOnly)skillFxPush('fxBash',t.x,t.y-30,.66,.55);
    if(s.id==='soul-strike'){const a=lv<=3?'fxSoulLow':lv>=8?'fxSoulHigh':'fxSoulBurst';skillFxPush(a,t.x,t.y-30,.78,.6)}
    if(HA.groundFx)skillFxPush(HA.groundFx,t.x,t.y-18,.95,.5);
   }
+  const HA0=skillAsset(s.id);
+  if(HA0.selfFxOnly&&HA0.castFx)pushSkillFx(s.id,'castFx',X,Y);
   if(s.after)s.after(lv);
   return true
  }
@@ -2760,7 +2786,8 @@ function drawSkillFx(){
   let im=skillImgs[f.img||f.key];if(!im||!im.naturalWidth)continue
   const nf=f.frames||8,fr=Math.max(0,Math.min(nf-1,Math.floor(f.age*(f.fps||(nf/f.dur))))),cols=4,sw=im.naturalWidth/cols,sh=im.naturalHeight/2
   const dw=256*f.s,dh=dw*sh/sw
-  g.drawImage(im,(fr%cols)*sw,Math.floor(fr/cols)*sh,sw,sh,f.x-dw/2,f.y-dh/2,dw,dh)
+  if(f.rot){g.save();g.translate(f.x,f.y);g.rotate(f.rot);g.drawImage(im,(fr%cols)*sw,Math.floor(fr/cols)*sh,sw,sh,-dw/2,-dh/2,dw,dh);g.restore()}
+  else g.drawImage(im,(fr%cols)*sw,Math.floor(fr/cols)*sh,sw,sh,f.x-dw/2,f.y-dh/2,dw,dh)
  }
  if(stoneShot){
   let s=stoneShot,p=Math.max(0,Math.min(1,s.t/s.dur));
@@ -3453,7 +3480,7 @@ function renderSkillWindow(body){
  if(sandboxAll){
   const sbt=document.createElement('button');sbt.type='button';sbt.id='skSbToggle';sbt.className='mbtn pri sbtog';sbt.textContent='운영자 모드: ON (전 직업·전 스킬)';sbt.title='누르면 정식 육성 모드로 전환합니다 (저장된 육성 데이터 보존)';
   sbt.onclick=()=>{setSandboxAll(false);refreshSkillWin()};
-  const sbn=document.createElement('span');sbn.className='sbn2';sbn.textContent='72종 MAX · 999 P';
+  const sbn=document.createElement('span');sbn.className='sbn2';sbn.textContent='77종 MAX · 999 P';
   sp.append(sbt,sbn);
  }else{
   sp.innerHTML='잔여 스킬 포인트 <b>'+skillPts+'</b> P  ·  Job Lv. '+lvJob+' / '+jobMax();
@@ -3480,7 +3507,7 @@ function renderSkillWindow(body){
  skbody.append(det);
  wrap.append(skbody);
  const hint=document.createElement('div');hint.className='skhint';
- hint.textContent=sandboxAll?'운영자 모드 ON · 기본 스탯 99 · 72종 최대 레벨 · 액티브는 [퀵바 등록] 후 칸 선택 · 퀵바는 끌어서 자리 이동/해제 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션':'노드를 탭하면 상세 정보 · [스킬 포인트 투자]로 육성 · 액티브는 [퀵바 등록] 후 칸 선택 · 퀵바는 끌어서 자리 이동/해제 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션';
+ hint.textContent=sandboxAll?'운영자 모드 ON · 기본 스탯 99 · 77종 최대 레벨 · 액티브는 [퀵바 등록] 후 칸 선택 · 퀵바는 끌어서 자리 이동/해제 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션':'노드를 탭하면 상세 정보 · [스킬 포인트 투자]로 육성 · 액티브는 [퀵바 등록] 후 칸 선택 · 퀵바는 끌어서 자리 이동/해제 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션';
  wrap.append(hint);
  body.append(wrap);
  const inv=det.querySelector('#skInvest');if(inv)inv.onclick=()=>{if(investSkill(skillSel))refreshSkillWin()};
@@ -3596,7 +3623,7 @@ function openMoss(mk){
    sbBtn.onclick=()=>{setSandboxAll(!sandboxAll);openMoss('전직')};
    sbBar.append(sbLbl,sbBtn);body.append(sbBar);
    const cond=document.createElement('div');cond.className='jobcond';cond.id='jobCond';
-   if(sandboxAll){cond.innerHTML='<b>운영자 모드 ON</b> · 현재 직업 <b>'+curClass().name+'</b> · <span class="ok">8개 직업 자유 전환 · 기본 스탯 99 · 72종 최대 레벨</span><br><span class="sub">정식 육성 데이터(직업·Job Lv·습득 스킬)는 그대로 보존됩니다. 운영자 모드를 끄면 정식 육성 상태로 돌아갑니다.</span>'}
+   if(sandboxAll){cond.innerHTML='<b>운영자 모드 ON</b> · 현재 직업 <b>'+curClass().name+'</b> · <span class="ok">8개 직업 자유 전환 · 기본 스탯 99 · 77종 최대 레벨</span><br><span class="sub">정식 육성 데이터(직업·Job Lv·습득 스킬)는 그대로 보존됩니다. 운영자 모드를 끄면 정식 육성 상태로 돌아갑니다.</span>'}
    else if(jobChanged){cond.innerHTML='<b>정식 1차 직업</b> · <b>'+curClass().name+'</b> · Job Lv.'+lvJob+' / '+jobMax()+'  ·  <span class="bad">정식 전직 후 자유 직업 변경 불가</span>'}
    else if(jobClass==='novice'){
     const ok=lvJob>=NOVICE_JOB_MAX;
