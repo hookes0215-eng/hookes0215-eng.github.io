@@ -1647,9 +1647,33 @@ const MONSTER_STATS=[
 const monStat=m=>MONSTER_STATS[(m&&m.kind)||0]||MONSTER_STATS[0];
 function mitigate(raw,m,type){const st=monStat(m);let d=type==='magic'?(st.mdef||0):(st.def||0);if(m&&m.defDown>0&&type!=='magic')d*=1-(m.defDownPct||0);return Math.max(1,Math.round(raw*100/(100+Math.max(0,d))))}
 function hitMonster(m,raw,type,crit){if(!m||m.hp<=0)return 0;const d=mitigate(raw,m,type||'phys');damage(m,d,!!crit);return d}
+// ── 2026-12-31: 몬스터 머리 위 상태이상 배지 · 지속시간 추적 ──
+const MON_STATUS_KEYS=['stun','slow','poison','blind','atkSlow','defDown','atkUp','dot','stoneCurse','freeze'];
+function monSetStatus(m,key,dur){if(!m||m.hp<=0)return;dur=Math.max(0,Number(dur)||0);m[key]=Math.max(m[key]||0,dur);m.sdur=m.sdur||{};m.sdur[key]=Math.max(m.sdur[key]||0,dur)}
+function clearMonsterStatus(m){if(!m)return;for(const k of MON_STATUS_KEYS)m[k]=0;m.atkSlowPct=0;m.defDownPct=0;m.atkUpMul=1;m.poisonDmg=0;m.dotDmg=0;m.sdur={}}
+function monStatusList(m){
+ if(!m||m.hp<=0)return [];
+ const out=[],D=m.sdur||{};
+ const add=(key,name,color,t,max,glyph)=>{if(t>0)out.push({key,name,color,t:+t.toFixed(2),max:+(max||t).toFixed(2),glyph})};
+ add('stoneCurse','석화','#d6cfc2',m.stoneCurse||0,D.stoneCurse||m.stoneCurse||0,'stone');
+ if(!(m.stoneCurse>0))add('freeze','빙결','#a8ecff',m.freeze||0,D.freeze||m.freeze||0,'freeze');
+ if(!(m.stoneCurse>0)&&!(m.freeze>0))add('stun','기절','#ffe08a',m.stun||0,D.stun||m.stun||0,'stun');
+ add('poison','중독','#8cf06a',m.poison||0,D.poison||m.poison||0,'poison');
+ if(!(m.stoneCurse>0))add('dot','지속 피해','#ff9f7c',m.dot||0,D.dot||m.dot||0,'dot');
+ add('blind','암흑','#bda6ff',m.blind||0,D.blind||m.blind||0,'eye');
+ if((m.slow>0)||(m.atkSlow>0)){const sk=(m.atkSlow>m.slow)?'atkSlow':'slow',tt=Math.max(m.slow||0,m.atkSlow||0);add('slow','둔화','#8ec5ff',tt,D[sk]||tt,'slow');}
+ add('defDown','방어 감소','#ffb37a',m.defDown||0,D.defDown||m.defDown||0,'def');
+ add('atkUp','공격 강화','#ff7a7a',m.atkUp||0,D.atkUp||m.atkUp||0,'atk');
+ return out;
+}
+function tintColorForStatus(list){
+ const order=['stoneCurse','freeze','stun','poison','dot','blind','slow','defDown','atkUp'];
+ for(const k of order){const f=list.find(s=>s.key===k);if(f)return f.color}
+ return null;
+}
 const ZOOM_DEFAULT=.72,ZOOM_MIN=.72,ZOOM_MAX=1.6
 const monDir=(dx,dy,last=0)=>(dx||dy)?(Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8:last
-const monsters=[[7368,6816],[6468,6804],[6876,6324],[7068,6372],[6612,6552],[7668,6816],[6120,6852],[8420,6420],[6912,5364],[6876,4740]].map(([x,y])=>cityRelocate(x,y)).map(([x,y],i)=>({x,y,x0:x,y0:y,i,kind:i,name:monsterKinds[i][1],hp:MONSTER_HP,max:MONSTER_HP,wait:0,hit:0,rage:false,delay:1,facing:0,elapsed:0,moving:false,atk:0,dying:0,drop:null,stun:0,slow:0,poison:0,poisonDmg:0,poisonTick:0,blind:0,atkSlow:0,atkSlowPct:0,defDown:0,defDownPct:0,atkUp:0,atkUpMul:1,dot:0,dotDmg:0,dotTick:0}))
+const monsters=[[7368,6816],[6468,6804],[6876,6324],[7068,6372],[6612,6552],[7668,6816],[6120,6852],[8420,6420],[6912,5364],[6876,4740]].map(([x,y])=>cityRelocate(x,y)).map(([x,y],i)=>({x,y,x0:x,y0:y,i,kind:i,name:monsterKinds[i][1],hp:MONSTER_HP,max:MONSTER_HP,wait:0,hit:0,rage:false,delay:1,facing:0,elapsed:0,moving:false,atk:0,dying:0,drop:null,stun:0,slow:0,poison:0,poisonDmg:0,poisonTick:0,blind:0,atkSlow:0,atkSlowPct:0,defDown:0,defDownPct:0,atkUp:0,atkUpMul:1,dot:0,dotDmg:0,dotTick:0,stoneCurse:0,freeze:0,sdur:{}}))
 const cleanMonsters=JSON.stringify(monsters);
 function toast(s){msg=s;until=t+2.3}
 function hpMax(){const t=statTotals(),gs=gearStats(),sb=passiveBonus();return 100+(lvBase-1)*15+t.VIT*5+gs.hp+sb.hp}
@@ -1735,8 +1759,8 @@ sk({id:'play-dead',ro:'NV_TRICKDEAD',cls:'novice',name:'죽은 척하기',type:'
 // ═══ 검사 (10종: 기본 7 + 퀘스트 3) ═══
 sk({id:'sword-mastery',ro:'SM_SWORD',cls:'swordsman',name:'검술 숙련',type:'passive',max:10,tier:1,pos:0,base:1,job:1,icon:'icSwordMastery',cond:()=>gear[1]&&(kind===0||kind===1),condTxt:'한손검·단검을 주무기로 들었을 때만 적용',pas:lv=>({atk:4*lv}),desc:'한손검·단검을 다루는 기본기. 장착 중 ATK가 오릅니다.'});
 sk({id:'hp-recovery',ro:'SM_RECOVERY',cls:'swordsman',name:'HP 회복력 향상',type:'passive',max:10,tier:1,pos:1,base:1,job:1,icon:'icHpRecovery',pas:lv=>({hp:25*lv,regen:lv}),desc:'단련으로 최대 HP와 자연 회복량이 오릅니다.'});
-sk({id:'bash',ro:'SM_BASH',cls:'swordsman',name:'배쉬',type:'active',kind:'damage',max:10,tier:1,pos:2,base:1,job:1,icon:'icBash',desc:'검으로 강하게 내려쳐 큰 피해를 입힙니다. Lv.6 이상 + 급소치기 습득 시 기절 확률이 붙습니다.',mp:lv=>8+lv,cd:lv=>Math.max(2.5,7-.3*lv),cast:0,range:110,motion:null,needTarget:true,pow:lv=>Math.round(basicDamage(false)*(1.2+.09*lv)),onHit:(e,lv)=>{if(lv>=6&&skillLv('fatal-blow')>0&&e.hp>0&&Math.random()*100<20+(lv-6)*4){e.stun=Math.max(e.stun||0,1.2);pushSkillFx('fatal-blow','hitFx',e.x,e.y-8);logMsg('급소치기 연계 · '+e.name+' 기절','#ffe2a0',1)}},onTxt:lv=>(lv>=6&&skillLv('fatal-blow')>0)?'기절 확률 '+(20+(lv-6)*4)+'%':'Lv.6 이상 + 급소치기 습득 시 기절 확률'});
-sk({id:'provoke',ro:'SM_PROVOKE',cls:'swordsman',name:'프로보크',type:'active',kind:'special',max:10,tier:1,pos:3,base:1,job:2,icon:'icProvoke',desc:'주변 몬스터를 도발해 자신을 향해 달려들게 하고 DEF를 낮춥니다.',mp:lv=>8+lv,cd:lv=>Math.max(6,18-1.2*lv),cast:0,range:160,aoe:160,areaNeed:true,motion:null,spTxt:lv=>'반경 160 · 적 DEF −'+Math.round(Math.min(50,15+3*lv))+'% · 공격력 +'+Math.round(10+2*lv)+'% ('+(8+lv)+'초)',exec:(lv)=>{let n=0;const dur=8+lv,defPct=Math.min(.5,(15+3*lv)/100),atkMul=1+(10+2*lv)/100;for(const m of monsters){if(m.hp>0&&dist(m)<=160){m.rage=true;m.delay=Math.min(m.delay,.2);m.atk=0;m.defDown=Math.max(m.defDown||0,dur);m.defDownPct=Math.max(m.defDownPct||0,defPct);m.atkUp=Math.max(m.atkUp||0,dur);m.atkUpMul=Math.max(m.atkUpMul||1,atkMul);n++}}if(!n)return false;pushSkillFx('provoke','castFx',X,Y-40);toast('프로보크  ·  '+n+'마리 도발');logMsg('프로보크  ·  '+n+'마리 도발 · DEF −'+Math.round(defPct*100)+'%','#ffe2a0',1);return true}});
+sk({id:'bash',ro:'SM_BASH',cls:'swordsman',name:'배쉬',type:'active',kind:'damage',max:10,tier:1,pos:2,base:1,job:1,icon:'icBash',desc:'검으로 강하게 내려쳐 큰 피해를 입힙니다. Lv.6 이상 + 급소치기 습득 시 기절 확률이 붙습니다.',mp:lv=>8+lv,cd:lv=>Math.max(2.5,7-.3*lv),cast:0,range:110,motion:null,needTarget:true,pow:lv=>Math.round(basicDamage(false)*(1.2+.09*lv)),onHit:(e,lv)=>{if(lv>=6&&skillLv('fatal-blow')>0&&e.hp>0&&Math.random()*100<20+(lv-6)*4){monSetStatus(e,'stun',1.2);pushSkillFx('fatal-blow','hitFx',e.x,e.y-8);logMsg('급소치기 연계 · '+e.name+' 기절','#ffe2a0',1)}},onTxt:lv=>(lv>=6&&skillLv('fatal-blow')>0)?'기절 확률 '+(20+(lv-6)*4)+'%':'Lv.6 이상 + 급소치기 습득 시 기절 확률'});
+sk({id:'provoke',ro:'SM_PROVOKE',cls:'swordsman',name:'프로보크',type:'active',kind:'special',max:10,tier:1,pos:3,base:1,job:2,icon:'icProvoke',desc:'주변 몬스터를 도발해 자신을 향해 달려들게 하고 DEF를 낮춥니다.',mp:lv=>8+lv,cd:lv=>Math.max(6,18-1.2*lv),cast:0,range:160,aoe:160,areaNeed:true,motion:null,spTxt:lv=>'반경 160 · 적 DEF −'+Math.round(Math.min(50,15+3*lv))+'% · 공격력 +'+Math.round(10+2*lv)+'% ('+(8+lv)+'초)',exec:(lv)=>{let n=0;const dur=8+lv,defPct=Math.min(.5,(15+3*lv)/100),atkMul=1+(10+2*lv)/100;for(const m of monsters){if(m.hp>0&&dist(m)<=160){m.rage=true;m.delay=Math.min(m.delay,.2);m.atk=0;monSetStatus(m,'defDown',dur);m.defDownPct=Math.max(m.defDownPct||0,defPct);monSetStatus(m,'atkUp',dur);m.atkUpMul=Math.max(m.atkUpMul||1,atkMul);n++}}if(!n)return false;pushSkillFx('provoke','castFx',X,Y-40);toast('프로보크  ·  '+n+'마리 도발');logMsg('프로보크  ·  '+n+'마리 도발 · DEF −'+Math.round(defPct*100)+'%','#ffe2a0',1);return true}});
 sk({id:'magnum-break',ro:'SM_MAGNUM',cls:'swordsman',name:'매그넘 브레이크',type:'active',kind:'damage',max:10,tier:2,pos:2,base:1,job:3,icon:'icMagnumBreak',req:[['bash',5]],desc:'폭발하는 검기로 주변 120 거리의 몬스터를 모두 공격하고 10초간 화속성 강화를 얻습니다.',mp:lv=>12+2*lv,cd:lv=>Math.max(3.5,9-.4*lv),cast:0,range:120,aoe:120,aoeSelf:true,motion:null,pow:lv=>Math.round(basicDamage(false)*(1.4+.1*lv)),after:lv=>{buffs['magnum-fire']={t:10,dur:10,stats:{atkMul:1.2},name:'매그넘 브레이크'};logMsg('매그넘 브레이크  ·  10초간 화속성 강화 (+20%)','#ffd08a',1)},onTxt:()=>'10초간 공격력 +20% (화속성)'});
 sk({id:'endure',ro:'SM_ENDURE',cls:'swordsman',name:'인듀어',type:'active',kind:'buff',max:10,tier:2,pos:1,base:1,job:3,icon:'icEndure',req:[['provoke',5]],desc:'몸을 단단히 해 잠시 경직을 막고 받는 피해·마법 피해를 줄입니다.',mp:lv=>12+lv,cd:lv=>Math.max(8,30-1.5*lv),cast:0,range:0,motion:null,dur:lv=>10+lv,buff:lv=>({dmgTakenMul:Math.max(.55,1-.04*lv),mdefAdd:3+lv}),buffTxt:lv=>'경직 방지 · 받는 피해 −'+Math.round((1-Math.max(.55,1-.04*lv))*100)+'% · MDEF +'+(3+lv)});
 sk({id:'twohand-mastery',ro:'SM_TWOHAND',cls:'swordsman',name:'양손검 숙련',type:'passive',max:10,tier:2,pos:0,base:1,job:5,icon:'icTwohandMastery',req:[['sword-mastery',1]],cond:()=>gear[1]&&(kind===3||kind===4),condTxt:'양손검·창을 들었을 때만 적용',pas:lv=>({atk:4*lv}),desc:'양손검과 창을 다루는 숙련. 장착 중 ATK가 오릅니다.'});
@@ -1749,9 +1773,9 @@ sk({id:'sight',ro:'MG_SIGHT',cls:'mage',name:'사이트',type:'active',kind:'buf
 sk({id:'napalm-beat',ro:'MG_NAPALMBEAT',cls:'mage',name:'네이팜 비트',type:'active',kind:'damage',dmgType:'magic',max:10,tier:2,pos:3,base:1,job:2,icon:'icNapalmBeat',desc:'염속성 마법 구체를 쏘아 대상과 주변 80 거리의 몬스터를 함께 공격합니다.',mp:lv=>14+lv,cd:lv=>Math.max(.7,1.6-.07*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,aoe:80,pow:magicP(50,8),onTxt:()=>'대상 주변 80 범위 분산 피해'});
 sk({id:'soul-strike',ro:'MG_SOULSTRIKE',cls:'mage',name:'소울 스트라이크',type:'active',kind:'damage',dmgType:'magic',max:10,tier:3,pos:2,base:1,job:4,icon:'icSoulStrike',req:[['napalm-beat',4]],desc:'영혼 화살을 1~5히트 연타로 날립니다. 레벨이 오를수록 히트 수가 늘어납니다.',mp:lv=>16+Math.round(1.6*lv),cd:lv=>Math.max(.8,2-.08*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,hits:lv=>Math.min(5,Math.max(1,Math.ceil(lv/2))),pow:magicP(78,11),onTxt:lv=>'히트 '+Math.min(5,Math.max(1,Math.ceil(lv/2)))+'회'});
 sk({id:'safety-wall',ro:'MG_SAFETYWALL',cls:'mage',name:'세이프티 월',type:'active',kind:'special',max:10,tier:3,pos:3,base:1,job:5,icon:'icSafetyWall',req:[['napalm-beat',7],['soul-strike',5]],desc:'자신 앞에 마력 방어막을 세워 근접 물리 공격을 정해진 횟수만큼 막아냅니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(8,30-2*lv),cast:0,range:0,motion:null,spTxt:lv=>'근접 물리 피해 '+(lv+1)+'회 흡수 · '+(10+lv)+'초',exec:(lv)=>{safetyWall={charges:lv+1,t:10+lv,dur:10+lv};pushSkillFx('safety-wall','castFx',X,Y-40);toast('세이프티 월  ·  근접 공격 '+(lv+1)+'회 흡수');logMsg('세이프티 월  ·  설치 ('+(lv+1)+'회 흡수 · '+(10+lv)+'초)','#9fe6ff',1);return true}});
-sk({id:'cold-bolt',ro:'MG_COLDBOLT',cls:'mage',name:'콜드 볼트',type:'active',kind:'damage',dmgType:'magic',max:10,tier:1,pos:2,base:1,job:1,icon:'icColdBolt',desc:'얼음 화살을 연속으로 쏘아 대상을 공격하고 이동속도를 낮춥니다.',mp:lv=>12+lv,cd:lv=>Math.max(.9,2.2-.1*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,hits:lv=>Math.min(5,1+Math.floor(lv/2)),pow:magicP(66,9),onHit:(e,lv)=>{e.slow=Math.max(e.slow||0,2+.25*lv)},onTxt:lv=>'이동속도 −60% ('+(2+.25*lv).toFixed(1)+'초)'});
-sk({id:'frost-diver',ro:'MG_FROSTDIVER',cls:'mage',name:'프로스트 다이버',type:'active',kind:'damage',dmgType:'magic',max:10,tier:2,pos:0,base:1,job:4,icon:'icFrostDiver',req:[['cold-bolt',5]],desc:'얼음 가시를 쏘아 큰 마법 피해를 입히고 확률로 대상을 빙결(행동 정지)시킵니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(2,6-.3*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,pow:magicP(110,14),onHit:(e,lv)=>{e.slow=Math.max(e.slow||0,3);if(e.hp>0&&Math.random()*100<25+3*lv){e.stun=Math.max(e.stun||0,2+.2*lv);effect(e.x,e.y-70,'빙결','#9fe6ff')}},onTxt:lv=>'빙결 확률 '+(25+3*lv)+'% · 이동속도 −60%'});
-sk({id:'stone-curse',ro:'MG_STONECURSE',cls:'mage',name:'스톤 커스',type:'active',kind:'damage',dmgType:'magic',max:10,tier:3,pos:3,base:1,job:4,icon:'icStoneCurse',desc:'대상을 석화시켜 행동을 멈추게 하고 지속 피해를 입힙니다.',mp:lv=>15+lv,cd:lv=>Math.max(1.5,4-.2*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,pow:magicP(30,4),onHit:(e,lv)=>{if(e.hp>0){e.stun=Math.max(e.stun||0,2+.3*lv);e.dot=Math.max(e.dot||0,6+lv);e.dotDmg=Math.max(e.dotDmg||0,6+lv);e.dotTick=0}},onTxt:lv=>'석화 '+(2+.3*lv).toFixed(1)+'초 · 지속 피해 '+(6+lv)+' × '+(6+lv)+'초'});
+sk({id:'cold-bolt',ro:'MG_COLDBOLT',cls:'mage',name:'콜드 볼트',type:'active',kind:'damage',dmgType:'magic',max:10,tier:1,pos:2,base:1,job:1,icon:'icColdBolt',desc:'얼음 화살을 연속으로 쏘아 대상을 공격하고 이동속도를 낮춥니다.',mp:lv=>12+lv,cd:lv=>Math.max(.9,2.2-.1*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,hits:lv=>Math.min(5,1+Math.floor(lv/2)),pow:magicP(66,9),onHit:(e,lv)=>{monSetStatus(e,'slow',2+.25*lv)},onTxt:lv=>'이동속도 −60% ('+(2+.25*lv).toFixed(1)+'초)'});
+sk({id:'frost-diver',ro:'MG_FROSTDIVER',cls:'mage',name:'프로스트 다이버',type:'active',kind:'damage',dmgType:'magic',max:10,tier:2,pos:0,base:1,job:4,icon:'icFrostDiver',req:[['cold-bolt',5]],desc:'얼음 가시를 쏘아 큰 마법 피해를 입히고 확률로 대상을 빙결(행동 정지)시킵니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(2,6-.3*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,pow:magicP(110,14),onHit:(e,lv)=>{monSetStatus(e,'slow',3);if(e.hp>0&&Math.random()*100<25+3*lv){const fr=2+.2*lv;monSetStatus(e,'stun',fr);monSetStatus(e,'freeze',fr);effect(e.x,e.y-70,'빙결','#9fe6ff')}},onTxt:lv=>'빙결 확률 '+(25+3*lv)+'% · 이동속도 −60%'});
+sk({id:'stone-curse',ro:'MG_STONECURSE',cls:'mage',name:'스톤 커스',type:'active',kind:'damage',dmgType:'magic',max:10,tier:3,pos:3,base:1,job:4,icon:'icStoneCurse',desc:'대상을 석화시켜 행동을 멈추게 하고 지속 피해를 입힙니다.',mp:lv=>15+lv,cd:lv=>Math.max(1.5,4-.2*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,pow:magicP(30,4),onHit:(e,lv)=>{if(e.hp>0){const st=2+.3*lv;monSetStatus(e,'stun',st);monSetStatus(e,'stoneCurse',st);monSetStatus(e,'dot',6+lv);e.dotDmg=Math.max(e.dotDmg||0,6+lv);e.dotTick=0}},onTxt:lv=>'석화 '+(2+.3*lv).toFixed(1)+'초 · 지속 피해 '+(6+lv)+' × '+(6+lv)+'초'});
 sk({id:'fire-bolt',ro:'MG_FIREBOLT',cls:'mage',name:'파이어 볼트',type:'active',kind:'damage',dmgType:'magic',max:10,tier:1,pos:3,base:1,job:1,icon:'icFireBolt',desc:'불꽃 화살을 쏘아 대상에게 화속성 마법 피해를 입힙니다.',mp:lv=>12+lv,cd:lv=>Math.max(.8,1.8-.08*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,pow:magicP(72,10)});
 sk({id:'fire-ball',ro:'MG_FIREBALL',cls:'mage',name:'파이어 볼',type:'active',kind:'damage',dmgType:'magic',max:10,tier:2,pos:1,base:1,job:3,icon:'icFireBall',req:[['fire-bolt',4]],desc:'큰 불덩이를 던져 대상과 주변 90 거리의 몬스터를 함께 공격합니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(2,5-.25*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,aoe:90,pow:magicP(95,13),onTxt:()=>'대상 주변 90 광역 화염'});
 sk({id:'fire-wall',ro:'MG_FIREWALL',cls:'mage',name:'파이어 월',type:'active',kind:'special',max:10,tier:3,pos:0,base:1,job:5,icon:'icFireWall',req:[['fire-ball',5],['sight',1]],desc:'바라보는 전방에 화염 장벽을 세워 접근하는 적에게 다단 화염 피해와 넉백을 줍니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(4,14-.6*lv),cast:0,range:0,motion:null,spTxt:lv=>'전방 화염 장벽 · '+(6+lv)+'초 · 접촉 시 피해 + 넉백',exec:(lv)=>{const [fx,ffy]=[Math.sin(d*Math.PI/4),Math.cos(d*Math.PI/4)];let wx=X+fx*70,wy=Y+ffy*70;if(!valid(wx,wy)){wx=X;wy=Y}fireWalls.push({x:wx,y:wy,r:70,t:6+lv,dur:6+lv,tick:0,budget:lv+5,dmg:Math.round(20+derived().MATK.total*1.1+lv*4)});pushSkillFx('fire-wall','groundFx',wx,wy);toast('파이어 월  ·  화염 장벽 설치');logMsg('파이어 월  ·  전방 화염 장벽 ('+(6+lv)+'초)','#ffb35c',1);return true}});
@@ -1774,15 +1798,15 @@ sk({id:'concentration',ro:'AC_CONCENTRATION',cls:'archer',name:'집중력 향상
 sk({id:'double-strafe',ro:'AC_DOUBLE',cls:'archer',name:'더블 스트레이핑',type:'active',kind:'damage',max:10,tier:1,pos:1,base:1,job:1,icon:'icDoubleStrafe',desc:'화살 두 발을 빠르게 쏘아 2회 피해를 입힙니다.',mp:lv=>10+lv,cd:lv=>Math.max(.6,2.6-.2*lv),cast:.27,range:300,motion:'돌던지기',needTarget:true,hits:2,pow:lv=>Math.round(basicDamage(false)*(.55+.03*lv))});
 sk({id:'arrow-shower',ro:'AC_SHOWER',cls:'archer',name:'애로우 샤워',type:'active',kind:'damage',max:10,tier:2,pos:1,base:1,job:3,icon:'icArrowShower',req:[['double-strafe',5]],desc:'화살 세례를 퍼부어 대상 주변 130 거리의 몬스터를 모두 공격합니다.',mp:lv=>18+2*lv,cd:lv=>Math.max(2,7-.4*lv),cast:.27,range:300,motion:'돌던지기',needTarget:true,aoe:130,pow:lv=>Math.round(basicDamage(false)*(.8+.04*lv)),onTxt:()=>'대상 주변 130 범위 화살 세례'});
 sk({id:'make-arrow',ro:'AC_MAKINGARROW',cls:'archer',name:'화살 만들기',type:'active',kind:'buff',quest:true,max:1,tier:1,pos:2,base:1,job:3,icon:'icMakeArrow',desc:'재료·골드 소모 없이 화살을 만들어 60초간 원거리 공격력을 높입니다. (퀘스트 · 무료 습득)',mp:10,cd:30,cast:0,range:0,motion:null,dur:60,buff:lv=>({atkMul:1.1}),buffTxt:()=>'화살 제작 · 원거리 공격 +10% (60초)'});
-sk({id:'charge-arrow',ro:'AC_CHARGEARROW',cls:'archer',name:'차지 애로우',type:'active',kind:'damage',quest:true,max:1,tier:2,pos:2,base:1,job:5,icon:'icChargeArrow',desc:'강하게 당긴 화살로 대상을 뒤로 밀쳐내고 잠시 기절시킵니다. (퀘스트 · 무료 습득)',mp:12,cd:5,cast:.27,range:300,motion:'돌던지기',needTarget:true,pow:lv=>Math.round(basicDamage(false)*1.6),onHit:(e,lv)=>{knockback(e,70);if(e.hp>0)e.stun=Math.max(e.stun||0,.6)},onTxt:()=>'넉백 70 · 0.6초 기절'});
+sk({id:'charge-arrow',ro:'AC_CHARGEARROW',cls:'archer',name:'차지 애로우',type:'active',kind:'damage',quest:true,max:1,tier:2,pos:2,base:1,job:5,icon:'icChargeArrow',desc:'강하게 당긴 화살로 대상을 뒤로 밀쳐내고 잠시 기절시킵니다. (퀘스트 · 무료 습득)',mp:12,cd:5,cast:.27,range:300,motion:'돌던지기',needTarget:true,pow:lv=>Math.round(basicDamage(false)*1.6),onHit:(e,lv)=>{knockback(e,70);if(e.hp>0)monSetStatus(e,'stun',.6)},onTxt:()=>'넉백 70 · 0.6초 기절'});
 // ═══ 도둑 (10종: 기본 6 + 퀘스트 4) ═══
 sk({id:'double-attack',ro:'TF_DOUBLE',cls:'thief',name:'더블 어택',type:'passive',max:10,tier:1,pos:0,base:1,job:1,icon:'icDoubleAttack',cond:()=>gear[1]&&kind===1,condTxt:'단검을 주무기로 들었을 때만 적용',pas:lv=>({dbl:5*lv}),desc:'단검 기본 공격 시 확률로 한 번 더 타격합니다.'});
 sk({id:'dodge',ro:'TF_MISS',cls:'thief',name:'회피율 증가',type:'passive',max:10,tier:1,pos:1,base:1,job:1,icon:'icDodge',pas:lv=>({flee:3*lv}),desc:'몸놀림을 가볍게 해 FLEE가 오릅니다.'});
 sk({id:'steal',ro:'TF_STEAL',cls:'thief',name:'스틸',type:'active',kind:'special',max:10,tier:1,pos:2,base:1,job:2,icon:'icSteal',desc:'대상의 주머니를 뒤져 골드를 훔칩니다.',mp:lv=>8+Math.floor(lv/2),cd:lv=>Math.max(2,8-.5*lv),cast:0,range:100,motion:null,needTarget:true,spTxt:lv=>'성공 확률 '+(40+5*lv)+'% · 성공 시 '+(12+lv*6)+'+ 골드',exec:(lv,e)=>{if(!e)return false;pushSkillFx('steal','castFx',e.x,e.y);if(Math.random()*100<40+5*lv){const g=12+lv*6+(e.kind||0)*3;wallet+=g;effect(e.x,e.y-70,'+'+g+'G','#ffe08a');toast('스틸 성공  ·  +'+g+' 골드');logMsg('스틸  ·  '+e.name+'에게 '+g+' 골드','#ffe2a0',1);save();return true}effect(e.x,e.y-70,'실패','#ffb4a8');toast('스틸 실패 · 빈손입니다');logMsg('스틸 실패','#cfe0f5',1);return false}});
-sk({id:'envenom',ro:'TF_POISON',cls:'thief',name:'인베넘',type:'active',kind:'damage',max:10,tier:1,pos:3,base:1,job:2,icon:'icEnvenom',desc:'독을 발라 공격하고, 대상을 일정 시간 독 피해로 괴롭힙니다.',mp:lv=>8+lv,cd:lv=>Math.max(1.5,4-.15*lv),cast:0,range:110,motion:null,needTarget:true,pow:lv=>Math.round(basicDamage(false)*(.8+.06*lv)),onHit:(e,lv)=>{e.poison=Math.max(e.poison||0,6+lv);e.poisonDmg=Math.max(e.poisonDmg||0,4+2*lv);e.poisonTick=0},onTxt:lv=>'독 '+(4+2*lv)+' 피해 × '+(6+lv)+'초'});
+sk({id:'envenom',ro:'TF_POISON',cls:'thief',name:'인베넘',type:'active',kind:'damage',max:10,tier:1,pos:3,base:1,job:2,icon:'icEnvenom',desc:'독을 발라 공격하고, 대상을 일정 시간 독 피해로 괴롭힙니다.',mp:lv=>8+lv,cd:lv=>Math.max(1.5,4-.15*lv),cast:0,range:110,motion:null,needTarget:true,pow:lv=>Math.round(basicDamage(false)*(.8+.06*lv)),onHit:(e,lv)=>{monSetStatus(e,'poison',6+lv);e.poisonDmg=Math.max(e.poisonDmg||0,4+2*lv);e.poisonTick=0},onTxt:lv=>'독 '+(4+2*lv)+' 피해 × '+(6+lv)+'초'});
 sk({id:'hide',ro:'TF_HIDING',cls:'thief',name:'하이딩',type:'active',kind:'special',max:10,tier:2,pos:0,base:1,job:3,icon:'icHide',req:[['steal',5]],desc:'그림자에 몸을 숨겨 적의 표적에서 벗어납니다. 다시 사용하면 해제됩니다.',mp:lv=>5+Math.floor(lv/2),cd:lv=>Math.max(5,14-lv),cast:0,range:0,motion:null,spTxt:()=>'토글 · 은신 · 적 표적 해제',special:'hide'});
-sk({id:'detoxify',ro:'TF_DETOXIFY',cls:'thief',name:'해독',type:'active',kind:'special',max:1,tier:2,pos:1,base:1,job:4,icon:'icDetoxify',req:[['envenom',3]],desc:'중독과 상태이상을 해제합니다.',mp:8,cd:5,cast:0,range:0,motion:null,spTxt:()=>'중독·상태이상 해제',exec:(lv)=>{pushSkillFx('detoxify','castFx',X,Y);effect(X,Y-100,'해독','#b8ffd0');toast('해독  ·  중독과 상태이상이 해제되었습니다');logMsg('해독  ·  중독·상태이상 해제','#b8ffb0',1);return true}});
-sk({id:'sand-sprinkle',ro:'TF_SPRINKLESAND',cls:'thief',name:'모래 뿌리기',type:'active',kind:'damage',quest:true,max:1,tier:2,pos:2,base:1,job:3,icon:'icSandSprinkle',desc:'모래를 뿌려 지속 피해를 입히고 확률로 대상을 암흑 상태로 만듭니다. (퀘스트 · 무료 습득)',mp:8,cd:4,cast:0,range:110,motion:null,needTarget:true,pow:lv=>Math.round(basicDamage(false)*.7),onHit:(e,lv)=>{if(e.hp>0){e.blind=Math.max(e.blind||0,5);e.dot=Math.max(e.dot||0,3);e.dotDmg=Math.max(e.dotDmg||0,4);e.dotTick=0}},onTxt:()=>'암흑 5초 (적 명중 −50%) · 지속 피해 4 × 3초'});
+sk({id:'detoxify',ro:'TF_DETOXIFY',cls:'thief',name:'해독',type:'active',kind:'special',max:1,tier:2,pos:1,base:1,job:4,icon:'icDetoxify',req:[['envenom',3]],desc:'중독과 상태이상을 해제합니다.',mp:8,cd:5,cast:0,range:0,motion:null,spTxt:()=>'중독·상태이상 해제',exec:(lv)=>{pushSkillFx('detoxify','castFx',X,Y);const n=clearPlayerDebuffs();effect(X,Y-100,'해독','#b8ffd0');if(n){toast('해독  ·  상태이상 '+n+'개 해제');logMsg('해독  ·  상태이상 '+n+'개 해제 (중독·둔화·출혈)','#b8ffb0',1)}else{toast('해독  ·  해제할 상태이상이 없습니다');logMsg('해독  ·  해제할 상태이상 없음','#b8ffb0',1)}return true}});
+sk({id:'sand-sprinkle',ro:'TF_SPRINKLESAND',cls:'thief',name:'모래 뿌리기',type:'active',kind:'damage',quest:true,max:1,tier:2,pos:2,base:1,job:3,icon:'icSandSprinkle',desc:'모래를 뿌려 지속 피해를 입히고 확률로 대상을 암흑 상태로 만듭니다. (퀘스트 · 무료 습득)',mp:8,cd:4,cast:0,range:110,motion:null,needTarget:true,pow:lv=>Math.round(basicDamage(false)*.7),onHit:(e,lv)=>{if(e.hp>0){monSetStatus(e,'blind',5);monSetStatus(e,'dot',3);e.dotDmg=Math.max(e.dotDmg||0,4);e.dotTick=0}},onTxt:()=>'암흑 5초 (적 명중 −50%) · 지속 피해 4 × 3초'});
 sk({id:'back-sliding',ro:'TF_BACKSLIDING',cls:'thief',name:'백슬라이딩',type:'active',kind:'special',quest:true,max:1,tier:2,pos:3,base:1,job:3,icon:'icBackSliding',desc:'바라보는 반대 방향으로 빠르게 후퇴해 적의 공격을 피합니다. (퀘스트 · 무료 습득)',mp:4,cd:2,cast:0,range:0,motion:null,spTxt:()=>'바라보는 반대 방향으로 후퇴 (약 110)',exec:(lv)=>{const ux=Math.sin(d*Math.PI/4),uy=Math.cos(d*Math.PI/4);const tx=clamp(X-ux*110,bounds[0],bounds[2]),ty=clamp(Y-uy*110,bounds[1],bounds[3]);const [nx,ny]=move(X,Y,tx,ty);if(nx===X&&ny===Y){toast('뒤쪽이 막혀 후퇴할 수 없습니다');return true}X=nx;Y=ny;goal=null;pushSkillFx('back-sliding','castFx',X,Y);effect(X,Y-70,'후퇴','#cfe0f5');toast('백슬라이딩  ·  빠르게 후퇴');logMsg('백슬라이딩  ·  반대 방향으로 후퇴','#cfe0f5',1);return true}});
 sk({id:'pick-stone',ro:'TF_PICKSTONE',cls:'thief',name:'돌 줍기',type:'active',kind:'special',quest:true,max:1,tier:3,pos:0,base:1,job:2,icon:'icPickStone',desc:'땅에서 돌을 주워 가방에 넣습니다. 돌 던지기에 사용합니다. (퀘스트 · 무료 습득)',mp:2,cd:1,cast:0,range:0,motion:null,spTxt:()=>'가방에 돌 아이템 1개 획득',exec:(lv)=>{itemsHeld['stone0']=(itemsHeld['stone0']|0)+1;save();pushSkillFx('pick-stone','castFx',X,Y);effect(X,Y-100,'+1 돌','#fff5a2');toast('돌 줍기  ·  돌 ×'+itemsHeld['stone0']);logMsg('돌 줍기  ·  돌 획득 (보유 ×'+itemsHeld['stone0']+')','#b8ffb0',2);return true}});
 sk({id:'stone-fling',ro:'TF_THROWSTONE',cls:'thief',name:'돌 던지기',type:'active',kind:'damage',quest:true,max:1,tier:3,pos:1,base:1,job:2,icon:'icStoneFling',desc:'주워 온 돌을 던져 원거리 고정 피해를 입히고 확률로 기절 또는 암흑을 겁니다. 돌 1개를 소모합니다. (퀘스트 · 무료 습득)',mp:6,cd:3,cast:.27,range:330,motion:'돌던지기',needTarget:true,pow:lv=>Math.round(stoneDamage()),spTxt:()=>'돌 1개 소모 · 원거리 고정 피해 · 기절/암흑 확률',special:'stone-fling'});
@@ -1804,14 +1828,14 @@ sk({id:'heal',ro:'AL_HEAL',cls:'acolyte',name:'힐',type:'active',kind:'heal',ma
 sk({id:'holy-water',ro:'AL_HOLYWATER',cls:'acolyte',name:'아쿠아 베네딕타',type:'active',kind:'special',max:1,tier:1,pos:3,base:1,job:2,icon:'icHolyWater',desc:'성수를 만들어 가방에 넣습니다.',mp:10,cd:3,cast:0,range:0,motion:null,spTxt:()=>'가방에 성수 아이템 1개 생성',exec:(lv)=>{pushSkillFx('holy-water','castFx',X,Y);itemsHeld['holywater0']=(itemsHeld['holywater0']|0)+1;save();effect(X,Y-100,'+1 성수','#b8ffd0');toast('아쿠아 베네딕타  ·  성수 ×'+itemsHeld['holywater0']);logMsg('아쿠아 베네딕타  ·  성수 생성 (보유 ×'+itemsHeld['holywater0']+')','#b8ffb0',2);return true}});
 sk({id:'demon-bane',ro:'AL_DEMONBANE',cls:'acolyte',name:'데몬 베인',type:'passive',max:10,tier:2,pos:0,base:1,job:2,icon:'icDemonBane',req:[['divine-protection',3]],pas:lv=>({atk:2*lv,matk:2*lv}),desc:'언데드·악마에게 강해지고 일반 몬스터에게도 소량의 ATK·MATK 보너스를 얻습니다.'});
 sk({id:'teleport',ro:'AL_TELEPORT',cls:'acolyte',name:'텔레포트',type:'active',kind:'special',max:2,tier:2,pos:1,base:1,job:2,icon:'icTeleport',req:[['ruwach',1]],desc:'현재 맵의 무작위 안전한 위치로 즉시 순간이동합니다.',mp:10,cd:5,cast:0,range:0,motion:null,spTxt:()=>'현재 맵의 무작위 안전한 위치로 즉시 순간이동합니다.',exec:(lv)=>teleportMove('random',lv)});
-sk({id:'cure',ro:'AL_CURE',cls:'acolyte',name:'큐어',type:'active',kind:'special',max:1,tier:2,pos:2,base:1,job:3,icon:'icCure',req:[['heal',2]],desc:'침묵·혼란·암흑 같은 상태이상을 해제합니다. (자신 대상)',mp:8,cd:5,cast:0,range:0,motion:null,spTxt:()=>'침묵·혼란·암흑 해제',exec:(lv)=>{pushSkillFx('cure','castFx',X,Y);effect(X,Y-100,'CURE','#b8ffd0');toast('큐어  ·  침묵·혼란·암흑 해제');logMsg('큐어  ·  상태이상 해제','#b8ffb0',1);return true}});
+sk({id:'cure',ro:'AL_CURE',cls:'acolyte',name:'큐어',type:'active',kind:'special',max:1,tier:2,pos:2,base:1,job:3,icon:'icCure',req:[['heal',2]],desc:'침묵·혼란·암흑 같은 상태이상을 해제합니다. (자신 대상)',mp:8,cd:5,cast:0,range:0,motion:null,spTxt:()=>'침묵·혼란·암흑 해제',exec:(lv)=>{pushSkillFx('cure','castFx',X,Y);const n=clearPlayerDebuffs();effect(X,Y-100,'CURE','#b8ffd0');if(n){toast('큐어  ·  상태이상 '+n+'개 해제');logMsg('큐어  ·  상태이상 '+n+'개 해제 (중독·둔화·출혈)','#b8ffb0',1)}else{toast('큐어  ·  해제할 상태이상이 없습니다');logMsg('큐어  ·  해제할 상태이상 없음','#b8ffb0',1)}return true}});
 sk({id:'inc-agi',ro:'AL_INCAGI',cls:'acolyte',name:'민첩성 증가',type:'active',kind:'buff',max:10,tier:2,pos:3,base:1,job:3,icon:'icIncAgi',req:[['heal',3]],desc:'몸놀림을 가볍게 해 잠시 AGI·이동속도·ASPD·FLEE가 오릅니다.',mp:lv=>16+2*lv,cd:lv=>Math.max(8,30-2*lv),cast:0,range:0,motion:null,dur:lv=>30+3*lv,buff:lv=>({agiAdd:Math.ceil(lv/2),aspdAdd:Math.floor(lv/2),fleeAdd:lv,moveMul:1+.015*lv}),buffTxt:lv=>'AGI +'+Math.ceil(lv/2)+' · 공격 지연 감소 '+Math.floor(lv/2)+'%'+' · FLEE +'+lv+' · 이동 +'+Math.round(lv*1.5)+'%'});
 sk({id:'warp-portal',ro:'AL_WARP',cls:'acolyte',name:'워프 포탈',type:'active',kind:'special',max:4,tier:3,pos:0,base:1,job:2,icon:'icWarpPortal',req:[['teleport',2]],desc:'이슬꽃 성곽도시의 원하는 지점에 이동 포탈을 엽니다. 맵을 눌러 목적지를 지정하고, 포탈을 밟으면 그 지점으로 이동합니다. (8초+Lv초 · 8회)',mp:lv=>16+2*lv,cd:5,cast:0,range:0,motion:null,spTxt:lv=>'목적지 지정 이동 포탈 · '+(8+lv)+'초 · 8회 · 밟으면 지정 지점으로 이동',exec:(lv)=>warpCreate(lv,836,500)});
-sk({id:'dec-agi',ro:'AL_DECAGI',cls:'acolyte',name:'민첩성 감소',type:'active',kind:'special',max:10,tier:3,pos:1,base:1,job:4,icon:'icDecAgi',req:[['inc-agi',1]],desc:'대상의 이동속도와 공격속도를 낮춥니다.',mp:lv=>12+lv,cd:lv=>Math.max(2,5-.2*lv),cast:0,range:300,motion:null,needTarget:true,spTxt:lv=>'이동속도 −50% · 공격속도 −'+Math.round(Math.min(60,15+2*lv))+'% ('+(10+lv)+'초)',exec:(lv,e)=>{if(!e)return false;const dur=10+lv;e.slow=Math.max(e.slow||0,dur);e.atkSlow=Math.max(e.atkSlow||0,dur);e.atkSlowPct=Math.max(e.atkSlowPct||0,Math.min(.6,(15+2*lv)/100));pushSkillFx('dec-agi','hitFx',e.x,e.y-8);toast('민첩성 감소  ·  '+e.name+' 이동·공격속도 저하');logMsg('민첩성 감소  ·  '+e.name+' ('+dur+'초)','#ffe2a0',1);return true}});
+sk({id:'dec-agi',ro:'AL_DECAGI',cls:'acolyte',name:'민첩성 감소',type:'active',kind:'special',max:10,tier:3,pos:1,base:1,job:4,icon:'icDecAgi',req:[['inc-agi',1]],desc:'대상의 이동속도와 공격속도를 낮춥니다.',mp:lv=>12+lv,cd:lv=>Math.max(2,5-.2*lv),cast:0,range:300,motion:null,needTarget:true,spTxt:lv=>'이동속도 −50% · 공격속도 −'+Math.round(Math.min(60,15+2*lv))+'% ('+(10+lv)+'초)',exec:(lv,e)=>{if(!e)return false;const dur=10+lv;monSetStatus(e,'slow',dur);monSetStatus(e,'atkSlow',dur);e.atkSlowPct=Math.max(e.atkSlowPct||0,Math.min(.6,(15+2*lv)/100));pushSkillFx('dec-agi','hitFx',e.x,e.y-8);toast('민첩성 감소  ·  '+e.name+' 이동·공격속도 저하');logMsg('민첩성 감소  ·  '+e.name+' ('+dur+'초)','#ffe2a0',1);return true}});
 sk({id:'angelus',ro:'AL_ANGELUS',cls:'acolyte',name:'엔젤루스',type:'active',kind:'buff',max:10,tier:3,pos:2,base:1,job:3,icon:'icAngelus',req:[['divine-protection',3]],desc:'천사의 가호로 잠시 방어력을 크게 올립니다.',mp:lv=>20+lv,cd:lv=>Math.max(10,40-2*lv),cast:0,range:0,motion:null,dur:lv=>30+5*lv,buff:lv=>({defAdd:5+3*lv,mdefAdd:2+lv}),buffTxt:lv=>'DEF +'+(5+3*lv)+' · MDEF +'+(2+lv)});
 sk({id:'blessing',ro:'AL_BLESSING',cls:'acolyte',name:'블레싱',type:'active',kind:'buff',max:10,tier:3,pos:3,base:1,job:4,icon:'icBlessing',req:[['divine-protection',5]],desc:'축복으로 잠시 STR·INT·DEX를 높입니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(8,35-2*lv),cast:0,range:0,motion:null,dur:lv=>30+5*lv,buff:lv=>({strAdd:1+Math.floor(lv/2),intAdd:1+Math.floor(lv/2),dexAdd:1+Math.floor(lv/2)}),buffTxt:lv=>'STR +'+(1+Math.floor(lv/2))+' · INT +'+(1+Math.floor(lv/2))+' · DEX +'+(1+Math.floor(lv/2))});
 sk({id:'pneuma',ro:'AL_PNEUMA',cls:'acolyte',name:'뉴마',type:'active',kind:'special',max:1,tier:4,pos:0,base:1,job:5,icon:'icPneuma',req:[['warp-portal',4]],desc:'자신의 자리에 원거리 공격을 막는 방어 장판을 만듭니다.',mp:14,cd:8,cast:0,range:0,motion:null,spTxt:()=>'원거리 공격 차단 장판 · 5초',exec:(lv)=>{pneuma={x:X,y:Y,r:60,t:5,dur:5};pushSkillFx('pneuma','groundFx',X,Y);effect(X,Y-70,'뉴마','#bfe9ff');toast('뉴마  ·  원거리 공격 방어 장판 (5초)');logMsg('뉴마  ·  방어 장판 설치 (5초)','#bfe9ff',1);return true}});
-sk({id:'crucis',ro:'AL_CRUCIS',cls:'acolyte',name:'시그넘 크루시스',type:'active',kind:'special',max:10,tier:4,pos:1,base:1,job:4,icon:'icCrucis',req:[['demon-bane',3]],areaNeed:true,desc:'주변 150 거리의 적에게 십자가 표식을 새겨 DEF를 낮춥니다.',mp:lv=>15+lv,cd:lv=>Math.max(5,20-1.5*lv),cast:0,range:150,aoe:150,motion:null,spTxt:lv=>'반경 150 · 적 DEF −'+Math.round(20+2*lv)+'% ('+(10+lv)+'초)',exec:(lv,e)=>{let n=0;const dur=10+lv,pct=Math.min(.5,(20+2*lv)/100);for(const m of monsters){if(m.hp>0&&Math.hypot(m.x-X,(m.y-Y)*1.28)<=150){m.defDown=Math.max(m.defDown||0,dur);m.defDownPct=Math.max(m.defDownPct||0,pct);n++}}if(!n)return false;pushSkillFx('crucis','castFx',X,Y-40);toast('시그넘 크루시스  ·  '+n+'마리 DEF −'+Math.round(pct*100)+'%');logMsg('시그넘 크루시스  ·  '+n+'마리 DEF 감소 ('+dur+'초)','#ffe2a0',1);return true}});
+sk({id:'crucis',ro:'AL_CRUCIS',cls:'acolyte',name:'시그넘 크루시스',type:'active',kind:'special',max:10,tier:4,pos:1,base:1,job:4,icon:'icCrucis',req:[['demon-bane',3]],areaNeed:true,desc:'주변 150 거리의 적에게 십자가 표식을 새겨 DEF를 낮춥니다.',mp:lv=>15+lv,cd:lv=>Math.max(5,20-1.5*lv),cast:0,range:150,aoe:150,motion:null,spTxt:lv=>'반경 150 · 적 DEF −'+Math.round(20+2*lv)+'% ('+(10+lv)+'초)',exec:(lv,e)=>{let n=0;const dur=10+lv,pct=Math.min(.5,(20+2*lv)/100);for(const m of monsters){if(m.hp>0&&Math.hypot(m.x-X,(m.y-Y)*1.28)<=150){monSetStatus(m,'defDown',dur);m.defDownPct=Math.max(m.defDownPct||0,pct);n++}}if(!n)return false;pushSkillFx('crucis','castFx',X,Y-40);toast('시그넘 크루시스  ·  '+n+'마리 DEF −'+Math.round(pct*100)+'%');logMsg('시그넘 크루시스  ·  '+n+'마리 DEF 감소 ('+dur+'초)','#ffe2a0',1);return true}});
 sk({id:'holy-light',ro:'AL_HOLYLIGHT',cls:'acolyte',name:'홀리 라이트',type:'active',kind:'damage',dmgType:'magic',quest:true,max:1,tier:4,pos:2,base:1,job:5,icon:'icHolyLight',desc:'성스러운 빛을 쏘아 성속성 마법 피해를 입힙니다. (퀘스트 · 무료 습득)',mp:14,cd:2.5,cast:'dyn',range:300,motion:'시전',needTarget:true,pow:magicP(80,0),onTxt:()=>'성속성 마법 피해'});
 const SKILL_LIST=Object.values(SKILLS);
 // ── 5차: 스킬 에셋 메타데이터(데이터 주도) — 전투 로직과 분리. 아이콘/시전/투사체/타격/장판/버프 이펙트, 프레임 수·재생 속도, 이펙트 위치·크기, 피해 판정 시점.
@@ -2450,7 +2474,11 @@ function skillTick(dt){
   }
  }
  for(const id in skillCds)if(skillCds[id]>0)skillCds[id]=Math.max(0,skillCds[id]-dt);
- for(const id in buffs){const u=buffs[id];if(!u)continue;u.t-=dt;if(u.t<=0){delete buffs[id];if(u.name)logMsg(u.name+' 효과 종료','#cfe0f5',1)}}
+ for(const id in buffs){
+  const u=buffs[id];if(!u)continue;u.t-=dt;
+  if(u.debuff&&u.dot>0&&u.t>0){u.dotTick-=dt;if(u.dotTick<=0){u.dotTick+=1;const dd=PLAYER_DEBUFFS[id.slice(7)],dmg=Math.max(1,Math.round(hpMax()*(dd?dd.dot:u.dot)));hp=Math.max(0,hp-dmg);effect(X,Y-100,'−'+dmg,dd?dd.color:'#ffb4a8');logMsg(u.name+'  ·  HP −'+dmg,'#ffb4a8',1);if(!hp)downPlayer()}}
+  if(u.t<=0){delete buffs[id];if(u.name)logMsg(u.name+' 효과 종료','#cfe0f5',1)}
+ }
 }
 // ── 2026-12-26: 필드형 스킬(장판·포탈·화염벽) · 자연 HP 회복 · 오토 버서크 ──
 function skillWorldTick(dt){
@@ -2576,11 +2604,17 @@ if(purged)try{save()}catch(e){}
 function roll(random=Math.random){return items[Math.floor(random()*items.length)]}
 function face(x,y){d=(Math.round(Math.atan2(x-X,y-Y)*4/pi)+8)%8}
 function effect(x,y,s,col){fx.push({x,y,s,col,life:.72})}
+function downPlayer(){
+ arrows=[];dead=true;feign=false;stoneShot=null;stoneTarget=null;goal=enemy=picking=null;auto=false;begin('죽음');
+ clearPlayerDebuffs();
+ logMsg('쓰러졌습니다 · 부활 버튼으로 일어나세요','#ffb4a8',3);
+ for(let e of monsters){e.rage=false;e.atk=0}
+}
 function damage(m,n,crit){
 if(!m||m.hp<=0)return
 m.rage=true;m.hit=.16;m.hp-=n;effect(m.x,m.y-62,n,crit?'#ffd23f':'#ffef93')
 if(m.hp<=0){
-m.wait=MONSTER_RESPAWN;m.dying=DEATH_TIME;m.atk=0;m.rage=false;m.moving=false;kills++;m.drop=idOf(roll());if(enemy===m)enemy=null
+m.wait=MONSTER_RESPAWN;m.dying=DEATH_TIME;m.atk=0;m.rage=false;m.moving=false;clearMonsterStatus(m);kills++;m.drop=idOf(roll());if(enemy===m)enemy=null
 let gainG=12+m.kind*2+lvBase*2,gainX=18+m.kind*2;wallet+=gainG;expCur+=gainX;expJob+=10+m.kind
 logMsg(m.name+' 처치  ·  경험치 +'+gainX+'  ·  '+gainG+' 골드','#ffe2a0',1)
 while(expCur>=expNeed()){expCur-=expNeed();lvBase++;const sp=statGainForLevel(lvBase);if(!sandboxAll)statPts+=sp;hp=hpMax();mana=mpMax();logMsg('Base Lv. '+lvBase+' 달성!  '+(sandboxAll?'스탯 최대 유지':'스탯 포인트 +'+sp)+'  ·  최대 HP +15','#9fe6ff',3);toast('Base Lv. '+lvBase+'  ·  '+(sandboxAll?'스탯 최대 유지':'스탯 포인트 +'+sp))}
@@ -2681,7 +2715,7 @@ let o=picking;picking=null
 if(drops.includes(o)){const it=byId(o.id);if(!it){drops.splice(drops.indexOf(o),1)}else{const add=itemWt(it);if(!demoGear&&bagWeight()+add>maxWeight()){toast('무게 초과 · '+it.name+'을(를) 주울 수 없습니다 ('+bagWeight()+' / '+maxWeight()+')');logMsg('무게 초과로 '+it.name+'을(를) 줍지 못했습니다','#ffb4a8',2)}else{drops.splice(drops.indexOf(o),1);itemsHeld[o.id]=(itemsHeld[o.id]||0)+1;save();logMsg(it.name+' 획득  × '+itemsHeld[o.id],'#b8ffb0',2);toast(it.name+' 획득  × '+itemsHeld[o.id]);effect(X,Y-100,'+1','#baffdb')}}}}
 if(act==='돌던지기'&&!stoneShot&&stoneTarget&&elapsed>=STONE_RELEASE){let e=stoneTarget;stoneTarget=null;stoneShot={x:X,y:Y-58,tx:e.x,ty:e.y-46,flip:e.x<X,t:0,dur:Math.max(.2,Math.min(.5,dist(e)/850)),target:e}}
 if(stoneShot){let s=stoneShot;s.t+=dt;if(s.target&&s.target.hp>0){s.tx=s.target.x;s.ty=s.target.y-46}
-if(s.t>=s.dur){stoneShot=null;skillFxPush('fxStoneFling',s.tx,s.ty-28,.86,.6);if(s.target&&s.target.hp>0){hitMonster(s.target,Math.round(stoneDamage()),'phys');if(s.target.hp>0){if(Math.random()<.25){s.target.stun=Math.max(s.target.stun||0,.8);effect(s.target.x,s.target.y-70,'기절','#ffe08a')}else if(Math.random()<.25){s.target.blind=Math.max(s.target.blind||0,4);effect(s.target.x,s.target.y-70,'암흑','#b39ddb')}}}}}
+if(s.t>=s.dur){stoneShot=null;skillFxPush('fxStoneFling',s.tx,s.ty-28,.86,.6);if(s.target&&s.target.hp>0){hitMonster(s.target,Math.round(stoneDamage()),'phys');if(s.target.hp>0){if(Math.random()<.25){monSetStatus(s.target,'stun',.8);effect(s.target.x,s.target.y-70,'기절','#ffe08a')}else if(Math.random()<.25){monSetStatus(s.target,'blind',4);effect(s.target.x,s.target.y-70,'암흑','#b39ddb')}}}}}
 const staffCycle=act==='시전'&&castKind==='basic';
 if(act&&act!=='앉기'&&!(feign&&act==='죽음')&&(staffCycle?a>=duration():elapsed>=times[act].at(-1))){const wasCast=casting;act='';casting=false;castT=0;pendingCast=null;castKind='';if(wasCast&&enemy&&enemy.hp>0)face(enemy.x,enemy.y)}
 let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+(joy?.dx||0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+(joy?.dy||0)
@@ -2708,9 +2742,9 @@ for(let m of monsters){
 m.elapsed+=dt*1000
 if(m.hp<=0){
 if(m.dying>0){m.dying-=dt;if(m.dying<=0&&m.drop){const dit=byId(m.drop);if(dit){if(drops.length>=MAX_DROPS)drops.shift();drops.push({x:m.x,y:m.y,id:m.drop});logMsg(dit.name+' 드롭','#ffdf8c',2);toast(dit.name+' 드롭  ·  눌러서 줍기')}m.drop=null}}
-if((m.wait-=dt)<=0)Object.assign(m,{x:m.x0,y:m.y0,hp:MONSTER_HP,rage:false,delay:1,atk:0,dying:0,elapsed:0,moving:false,hit:0,drop:null,stun:0,slow:0,poison:0,poisonDmg:0,poisonTick:0,blind:0,atkSlow:0,atkSlowPct:0,defDown:0,defDownPct:0,atkUp:0,atkUpMul:1,dot:0,dotDmg:0,dotTick:0})
+if((m.wait-=dt)<=0){Object.assign(m,{x:m.x0,y:m.y0,hp:MONSTER_HP,rage:false,delay:1,atk:0,dying:0,elapsed:0,moving:false,hit:0,drop:null,stun:0,slow:0,poison:0,poisonDmg:0,poisonTick:0,blind:0,atkSlow:0,atkSlowPct:0,defDown:0,defDownPct:0,atkUp:0,atkUpMul:1,dot:0,dotDmg:0,dotTick:0,stoneCurse:0,freeze:0,sdur:{}});clearMonsterStatus(m)}
 continue}
-m.hit-=dt;if(m.atk>0)m.atk-=dt;if(m.slow>0)m.slow-=dt;if(m.blind>0)m.blind-=dt;if(m.atkSlow>0)m.atkSlow-=dt;if(m.defDown>0)m.defDown-=dt;if(m.atkUp>0)m.atkUp-=dt;if(m.poison>0){m.poison-=dt;m.poisonTick-=dt;if(m.poisonTick<=0){m.poisonTick=1;damage(m,m.poisonDmg||1);if(m.hp<=0)continue}}if(m.dot>0){m.dot-=dt;m.dotTick-=dt;if(m.dotTick<=0){m.dotTick=1;damage(m,m.dotDmg||1);if(m.hp<=0)continue}}if(m.stun>0){m.stun-=dt;m.atk=0;m.moving=false;continue}
+m.hit-=dt;if(m.atk>0)m.atk-=dt;if(m.slow>0)m.slow-=dt;if(m.blind>0)m.blind-=dt;if(m.atkSlow>0)m.atkSlow-=dt;if(m.defDown>0)m.defDown-=dt;if(m.atkUp>0)m.atkUp-=dt;if(m.stoneCurse>0)m.stoneCurse-=dt;if(m.freeze>0)m.freeze-=dt;if(m.poison>0){m.poison-=dt;m.poisonTick-=dt;if(m.poisonTick<=0){m.poisonTick=1;damage(m,m.poisonDmg||1);if(m.hp<=0)continue}}if(m.dot>0){m.dot-=dt;m.dotTick-=dt;if(m.dotTick<=0){m.dotTick=1;damage(m,m.dotDmg||1);if(m.hp<=0)continue}}if(m.stun>0){m.stun-=dt;m.atk=0;m.moving=false;continue}
 let r=dist(m)
 if(r>430&&m.rage){m.rage=false;m.atk=0}
 if(!feign&&m.rage&&m.atk<=0&&r<78&&clear(m.x,m.y,X,Y)){
@@ -2721,7 +2755,8 @@ else{const ms=monStat(m),magic=ms.atkType==='magic';
 if(!magic&&safetyWall&&safetyWall.t>0&&safetyWall.charges>0){safetyWall.charges--;effect(X,Y-100,'세이프티 월','#9fe6ff');logMsg('세이프티 월  ·  '+m.name+'의 근접 공격 흡수 (남은 '+safetyWall.charges+'회)','#9fe6ff',1);if(safetyWall.charges<=0){safetyWall=null;logMsg('세이프티 월  ·  방어막 소진','#cfe0f5',1)}}
 else if(magic&&pneuma&&pneuma.t>0&&Math.hypot(X-pneuma.x,(Y-pneuma.y)*1.28)<=pneuma.r){effect(X,Y-100,'뉴마','#bfe9ff');logMsg('뉴마  ·  '+m.name+'의 원거리 공격 차단','#bfe9ff',1)}
 else{const dmg=magic?takenMagicDamage(m):takenDamage(m);hp=Math.max(0,hp-dmg);logMsg(m.name+(magic?'의 마법 공격':'의 공격')+'  ·  HP −'+dmg,'#ffb4a8',1);effect(X,Y-100,'−'+dmg,'#ff967c')
-if(!hp){arrows=[];dead=true;feign=false;stoneShot=null;stoneTarget=null;goal=enemy=picking=null;auto=false;begin('죽음');logMsg('쓰러졌습니다 · 부활 버튼으로 일어나세요','#ffb4a8',3);for(let e of monsters){e.rage=false;e.atk=0};return}
+if(!hp){downPlayer();return}
+monsterTryDebuff(m);
 if(a>=duration()&&(!act||act==='앉기')&&!(buffs.endure&&buffs.endure.t>0))begin('피격')}}}}
 else if(m.atk<=0){
 let x=m.rage?X:m.x0+40*cos(t*.67+m.i),y=m.rage?Y:m.y0+24*sin(t*.8+m.i)
@@ -2744,21 +2779,71 @@ function prop([i,x,y,w,h,b]){
 let size=b/[.85,.74,.92][i];g.save();ellipse(x-5,y,w*1.09,h*.72,'#38422355')
 if(Math.abs(X-x)<b*.57&&Y<=y&&Y>y-size)g.globalAlpha=.4
 if(scenery&&scenery.naturalWidth)g.drawImage(scenery,i*724,0,724,724,x-size*.5,y-size*[.84,.71,.68][i],size,size);g.restore()}
+let monTintCv=null,monTintCtx=null;
+function drawMonsterTint(im,sx,sy,dx,dy,size,color,alpha){
+ if(!monTintCv){monTintCv=document.createElement('canvas');monTintCv.width=monTintCv.height=128;monTintCtx=monTintCv.getContext('2d')}
+ const q=monTintCtx;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,128,128);
+ q.drawImage(im,sx,sy,96,96,0,0,128,128);q.globalCompositeOperation='source-atop';q.globalAlpha=alpha;q.fillStyle=color;q.fillRect(0,0,128,128);q.globalCompositeOperation='source-over';q.globalAlpha=1;
+ g.drawImage(monTintCv,dx,dy,size,size);
+}
+function drawMonStatusGlyph(kind,cx,cy,r,color){
+ g.save();g.translate(cx,cy);g.lineCap='round';g.lineJoin='round';g.strokeStyle=color;g.fillStyle=color;g.lineWidth=Math.max(1.5,r*.15);
+ const u=r*.52;
+ if(kind==='poison'||kind==='dot'){
+  g.beginPath();g.moveTo(0,-u*1.15);g.bezierCurveTo(u*.95,-u*.15,u*.9,u*.75,0,u*.95);g.bezierCurveTo(-u*.9,u*.75,-u*.95,-u*.15,0,-u*1.15);g.closePath();g.fill();
+  if(kind==='dot'){g.strokeStyle='#24131a';g.lineWidth=1.2;g.beginPath();g.moveTo(-u*.35,u*.15);g.lineTo(u*.35,-u*.25);g.stroke()}
+ }else if(kind==='stone'){
+  g.beginPath();g.moveTo(0,-u);g.lineTo(u*.92,-u*.32);g.lineTo(u*.7,u*.72);g.lineTo(-u*.7,u*.72);g.lineTo(-u*.92,-u*.32);g.closePath();g.fill();
+  g.strokeStyle='#2a2a36';g.lineWidth=1.2;g.beginPath();g.moveTo(-u*.55,-u*.05);g.lineTo(0,u*.2);g.lineTo(u*.55,-u*.05);g.stroke();
+ }else if(kind==='freeze'){
+  for(let i=0;i<3;i++){const a=i*Math.PI/3;g.beginPath();g.moveTo(Math.cos(a)*u*1.15,Math.sin(a)*u*1.15);g.lineTo(-Math.cos(a)*u*1.15,-Math.sin(a)*u*1.15);g.stroke()}
+  for(let i=0;i<3;i++){const a=i*Math.PI/3,px=Math.cos(a)*u*.72,py=Math.sin(a)*u*.72;for(const sg of [-1,1]){g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a+sg*2.2)*u*.34,py+Math.sin(a+sg*2.2)*u*.34);g.stroke()}}
+ }else if(kind==='stun'){
+  g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?u*.42:u*1.05;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;if(i)g.lineTo(x,y);else g.moveTo(x,y)}g.closePath();g.fill();
+ }else if(kind==='eye'){
+  g.beginPath();g.ellipse(0,0,u*1.05,u*.6,0,0,7);g.stroke();g.beginPath();g.arc(0,0,u*.28,0,7);g.fill();
+  g.beginPath();g.moveTo(-u*1.05,u*.95);g.lineTo(u*1.05,-u*.95);g.stroke();
+ }else if(kind==='slow'){
+  g.beginPath();g.moveTo(-u*.85,-u*.95);g.lineTo(u*.85,-u*.95);g.lineTo(-u*.85,u*.95);g.lineTo(u*.85,u*.95);g.closePath();g.stroke();
+  g.beginPath();g.moveTo(-u*.45,-u*.45);g.lineTo(u*.45,u*.45);g.stroke();
+ }else if(kind==='def'||kind==='atk'){
+  const dir=kind==='def'?1:-1;g.beginPath();g.moveTo(0,-u*.9*dir);g.lineTo(0,u*.95*dir);g.stroke();g.beginPath();g.moveTo(-u*.7,u*.35*dir);g.lineTo(0,u*.98*dir);g.lineTo(u*.7,u*.35*dir);g.stroke();
+ }
+ g.restore();
+}
+function drawMonsterStatus(m){
+ const list=monStatusList(m);if(!list.length)return;
+ const max=4,shown=list.slice(0,max),r=12,gap=5,step=r*2+gap,more=list.length-max;
+ const total=shown.length*step-gap+(more>0?step:0);
+ let cx0=m.x-total/2+r,cy=m.y-128;
+ for(let i=0;i<shown.length;i++){
+  const s=shown[i],cx=cx0+i*step;
+  g.beginPath();g.arc(cx+1.2,cy+2.2,r,0,7);g.fillStyle='#04091599';g.fill();
+  g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle='#141f36f2';g.fill();
+  g.strokeStyle=s.color;g.lineWidth=2;g.stroke();
+  if(s.max>0){const fr=clamp(s.t/s.max,0,1);if(fr<1){g.beginPath();g.arc(cx,cy,r-2.8,-Math.PI/2,-Math.PI/2+Math.PI*2*fr);g.strokeStyle=s.color;g.lineWidth=1.7;g.stroke()}}
+  drawMonStatusGlyph(s.glyph,cx,cy,r,s.color);
+ }
+ if(more>0){const cx=cx0+shown.length*step;g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle='#141f36f2';g.fill();g.strokeStyle='#cbd5e6';g.lineWidth=1.6;g.stroke();g.fillStyle='#e8eefc';g.textAlign='center';g.textBaseline='middle';g.font='bold '+(r*.95).toFixed(1)+'px sans-serif';g.fillText('+'+more,cx,cy+.5)}
+}
 function drawMonster(m){
 let k=monsterKinds[m.kind],im=monsterPics[m.kind];if(!im||!im.naturalWidth)return
 let dead=m.hp<=0,action=dead?'death':m.atk>0?'attack':'walk',size=MONSTER_SIZE
 let d=dead?0:m.facing,frame=dead?0:action==='attack'?Math.min(3,Math.floor(m.elapsed/150)):m.moving?Math.floor(m.elapsed/160)%4:0
 let ay=dead?k[3]:k[2],sx=dead?0:frame*96,sy=dead?1536:(d+(action==='attack'?8:0))*96,dx=m.x-48*size/96,dy=m.y-ay*size/96
+const sts=dead?[]:monStatusList(m),tc=sts.length?tintColorForStatus(sts):null
 g.save()
 if(dead)g.globalAlpha=Math.max(0,Math.min(1,m.dying/.7))
 ellipse(m.x,m.y,27,9,'#42333955')
+if(tc){g.save();g.globalAlpha=.34;ellipse(m.x,m.y,33,11,tc);g.restore()}
 if(m===enemy&&!dead){g.beginPath();g.ellipse(m.x,m.y,31,10,0,0,7);g.strokeStyle='#fff6ac';g.lineWidth=3;g.stroke()}
-g.drawImage(im,sx,sy,96,96,dx,dy,size,size)
+if(tc)drawMonsterTint(im,sx,sy,dx,dy,size,tc,sts.some(s=>s.key==='poison')?.24:.15);else g.drawImage(im,sx,sy,96,96,dx,dy,size,size)
 if(!dead&&m.hit>0){g.globalAlpha=Math.min(.55,m.hit*3.5);g.globalCompositeOperation='lighter';g.drawImage(im,sx,sy,96,96,dx,dy,size,size)}
 g.restore()
 if(!dead){
 if(showNames)namePlates.push({x:m.x,y:m.y-104,text:m.name,pri:m===enemy?0:1})
-if(alwaysHp||m===enemy||m.hp<(m.max||MONSTER_HP)){const k=1/z;g.fillStyle='#352438';g.fillRect(m.x-29*k,m.y-96.5-3.5*k,58*k,7*k);g.fillStyle='#ff785e';g.fillRect(m.x-27*k,m.y-96.5-1.5*k,54*clamp(m.hp/Math.max(1,m.max||MONSTER_HP),0,1)*k,3*k)}}}
+if(alwaysHp||m===enemy||m.hp<(m.max||MONSTER_HP)){const k=1/z;g.fillStyle='#352438';g.fillRect(m.x-29*k,m.y-96.5-3.5*k,58*k,7*k);g.fillStyle='#ff785e';g.fillRect(m.x-27*k,m.y-96.5-1.5*k,54*clamp(m.hp/Math.max(1,m.max||MONSTER_HP),0,1)*k,3*k)}
+drawMonsterStatus(m)}}
 function merchantNear(){return Math.hypot(MERCHANT.x-X,(MERCHANT.y-Y)*1.28)<=MERCHANT.talkR}
 function tapMerchant(){
  if(dead||feign)return
@@ -2904,7 +2989,7 @@ const vx0=-ox/S,vy0=-oy/S,vx1=(W-ox)/S,vy1=(H-oy)/S;cityChunksDraw(g,vx0,vy0,vx1
 for(const m of monsters)if(m.hp>0&&m.x>vx0-100&&m.x<vx1+100&&m.y>vy0&&m.y<vy1+140)cityReveal(g,m.x,m.y,.49);
 cityReveal(g,X,Y,.78);
 if(goal) {ellipse(goal.x,goal.y,20,8,'#fff9');ellipse(goal.x,goal.y,14,5,'#789766')}
-namePlates=[];const visible=(x,y,w,h)=>x+w>=vx0&&x-w<=vx1&&y+90>=vy0&&y-h<=vy1;let queue=[[Y,()=>{hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,80,120)).map(m=>[m.y,()=>drawMonster(m)]),[MERCHANT.y,()=>drawMerchant()],[GUARD.y,()=>drawGuard()]]
+namePlates=[];const visible=(x,y,w,h)=>x+w>=vx0&&x-w<=vx1&&y+90>=vy0&&y-h<=vy1;let queue=[[Y,()=>{if(!dead&&(playerDebuffActive('poison')||playerDebuffActive('bleed')||playerDebuffActive('slow'))){const c=playerDebuffActive('poison')?'#8cf06a':playerDebuffActive('bleed')?'#ff9f7c':'#8ec5ff';g.save();g.strokeStyle=c;g.globalAlpha=.45+.22*Math.sin(performance.now()/230);g.lineWidth=2.2;g.beginPath();g.ellipse(X,Y,29,10.5,0,0,7);g.stroke();g.restore()}hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,90,155)).map(m=>[m.y,()=>drawMonster(m)]),[MERCHANT.y,()=>drawMerchant()],[GUARD.y,()=>drawGuard()]]
 if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y-1,wagonDraw])}
 if(warpPortal&&warpPortal.t>0)queue.push([warpPortal.y,()=>drawWarpPortal()])
 for(let [,fn] of queue.sort((a,b)=>a[0]-b[0]))fn()
@@ -3267,9 +3352,47 @@ function drawToast(){
 //  아이콘 탭 → 이름 · 효과 · 남은 시간 툴팁 (재탭 · 다른 곳 탭으로 닫힘)
 // ═══════════════════════════════════════════════════════════════════════
 let buffTip=null,buffTipRect=null,buffHudLast={cells:[],entries:[],hidden:0};
+/* ── 2026-12-31: 몬스터 공격 → 플레이어 시간제 디버프 (3f20af2 범용 디버프 채널) ── */
+const PLAYER_DEBUFFS={
+ poison:{name:'중독',icon:'icEnvenom',cls:'thief',color:'#8cf06a',dur:7,dot:.003,desc:(dmg,dur)=>'1초마다 HP −'+dmg+' (총 −'+(dmg*dur)+') · 독 기운 · 해독·큐어로 해제'},
+ slow:{name:'둔화',icon:'icDecAgi',cls:'acolyte',color:'#8ec5ff',dur:6,stats:{moveMul:.65},desc:()=>'이동 속도 −35% · 해독·큐어로 해제'},
+ bleed:{name:'출혈',icon:'icFatalBlow',cls:'swordsman',color:'#ff9f7c',dur:6,dot:.004,desc:(dmg,dur)=>'1초마다 HP −'+dmg+' (총 −'+(dmg*dur)+') · 출혈 · 해독·큐어로 해제'},
+};
+const MONSTER_DEBUFFS={
+ 1:{id:'bleed',chance:.22,dur:5},   // 빨간 아기 드래곤 — 불꽃 발톱
+ 4:{id:'poison',chance:.22,dur:5},  // 꿀방울벌 — 벌침
+ 5:{id:'slow',chance:.28,dur:6},    // 진주해파리 — 촉수 마비
+ 6:{id:'poison',chance:.30,dur:7},  // 꽃선인장 — 가시 독
+ 7:{id:'slow',chance:.25,dur:6},    // 고블린주술사 — 둔화 주술
+ 8:{id:'bleed',chance:.28,dur:6},   // 줄무늬멧돼지 — 들이받기 출혈
+};
+function playerDebuffActive(id){const u=buffs['debuff-'+id];return !!(u&&u.t>0)}
+function clearPlayerDebuffs(){
+ let n=0;for(const k of Object.keys(buffs))if(k.startsWith('debuff-')){delete buffs[k];n++}
+ if(buffTip&&String(buffTip).startsWith('debuff-'))buffTip=null;
+ return n;
+}
+function applyPlayerDebuff(id,dur){
+ const d=PLAYER_DEBUFFS[id];if(!d||dead||hp<=0)return false;
+ dur=Math.max(1,Math.round(dur||d.dur));
+ const dmg=d.dot?Math.max(2,Math.round(hpMax()*d.dot)):0;
+ const key='debuff-'+id,had=buffs[key]&&buffs[key].t>0;
+ buffs[key]={t:dur,dur,debuff:true,name:d.name,icon:d.icon,desc:d.desc(dmg,dur),stats:d.stats||{},dot:d.dot||0,dotTick:d.dot?1:null};
+ effect(X,Y-100,d.name,d.color);
+ logMsg('몬스터의 공격  ·  '+(had?'다시 ':'')+d.name+' ('+dur+'초)  ·  '+buffs[key].desc,'#ffb4a8',1);
+ return true;
+}
+function monsterTryDebuff(m){
+ const cfg=MONSTER_DEBUFFS[m&&m.kind];if(!cfg||dead||hp<=0)return false;
+ if(Math.random()<cfg.chance)return applyPlayerDebuff(cfg.id,cfg.dur);
+ return false;
+}
 const BUFF_HUD_META={
  'magnum-fire':{skill:'magnum-break',name:'매그넘 브레이크',icon:'icMagnumBreak',cls:'swordsman',eff:()=>SKILLS['magnum-break'].onTxt()},
  'auto-berserk':{skill:'auto-berserk',name:'오토 버서크',icon:'icAutoBerserk',cls:'swordsman',eff:()=>'ATK +20% · 받는 피해 +15% · 프로보크 자동 발동'},
+ 'debuff-poison':{name:'중독',icon:'icEnvenom',cls:'thief',eff:()=>'1초마다 HP 감소 · 독 기운 · 해독·큐어로 해제'},
+ 'debuff-slow':{name:'둔화',icon:'icDecAgi',cls:'acolyte',eff:()=>'이동 속도 −35% · 해독·큐어로 해제'},
+ 'debuff-bleed':{name:'출혈',icon:'icFatalBlow',cls:'swordsman',eff:()=>'1초마다 HP 감소 · 출혈 · 해독·큐어로 해제'},
 };
 function buffHudPct(v){return (v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%'}
 function buffHudStatsTxt(st){
@@ -3422,8 +3545,17 @@ function drawBuffTip(entries){
  mT(foot,tx+pad,yy+footFs/2,footFs,e.t!=null?(e.t<=5?'#ffc3a2':'#fff3c2'):'#ffc3cf','left',800,null,tw-pad*2);
 }
 
+function drawDebuffVignette(){
+ const p=playerDebuffActive('poison'),b=playerDebuffActive('bleed'),s=playerDebuffActive('slow');
+ const col=p?'100,225,95':b?'255,90,85':s?'105,170,255':null;if(!col)return;
+ const a=.09+.035*(.5+.5*Math.sin(performance.now()/240));
+ const grd=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.30,W/2,H/2,Math.max(W,H)*.68);
+ grd.addColorStop(0,'rgba('+col+',0)');grd.addColorStop(1,'rgba('+col+','+a.toFixed(3)+')');
+ g.save();g.fillStyle=grd;g.fillRect(0,0,W,H);g.restore();
+}
 function hud(){
  controls=[];UIS=uiScale();
+ drawDebuffVignette();
  drawQuick();drawActionPills();drawChat();drawStatus();drawMini();
  drawBuffHud();
  if(joy&&ptr){const s=UIS,cx=ptr.x0,cy=ptr.y0;mOval(cx,cy,56*s,56*s,'#192f4640','#ffffff80',1.4);mOval(cx+(joy.dx||0)*36*s,cy+(joy.dy||0)*36*s,24*s,24*s,'#ffffff3a','#ffffffa6',1.2)}
@@ -4408,7 +4540,7 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261230united','assets/grandcity/chunk-7.webp?v=20261230united'];
+ const core=['assets/grandcity/overview.webp?v=20261231debuffseams','assets/grandcity/chunk-7.webp?v=20261231debuffseams'];
  const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261230npcv3','assets/npc/npc-006-merchant-talk.webp?v=20261230npcv3','assets/npc/npc-012-guard-walk.webp?v=20261230npcv3'];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');

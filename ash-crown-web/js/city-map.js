@@ -114,7 +114,7 @@ function cityRoute(x,y,u,v){
 }
 // ── 그리기: 3×3 청크(원본 1536×1024 → 3,072×2,048) · 가시 영역만 잘라 그리고 먼 청크는 해제 ──
 const cityChunks=new Map();
-const CITY_CHUNK_VER='?v=20261230united';
+const CITY_CHUNK_VER='?v=20261231debuffseams';
 function cityChunkLoad(i){
  let a=cityChunks.get(i);
  if(!a){a=new Image();a.decoding='async';a.ready=false;a.onload=()=>{a.ready=true};a.src='assets/grandcity/chunk-'+i+'.webp'+CITY_CHUNK_VER;cityChunks.set(i,a)}
