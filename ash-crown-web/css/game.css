@@ -331,3 +331,12 @@ dialog.moss::backdrop{background:#0b0f1fab}
  .sksp .mbtn.sbtog,#stage.compact .sksp .mbtn.sbtog{min-height:21px;padding:0 6px;font-size:10px}
  .sksp .sbn2{font-size:9.5px}
 }
+/* 2026-12-30(npcv3): 잡화상 대화 스트립 · Talk 포트레이트 */
+.npctalk{display:flex;align-items:center;gap:8px;background:#fff7e2;border:1.2px solid #c9a45a;border-radius:12px;padding:4px 8px 4px 5px;min-height:46px;flex:0 0 auto}
+.npctalk .npcav{width:42px;height:42px;flex:0 0 auto;border-radius:10px;background:radial-gradient(circle at 50% 42%,#fff2cf,#e8c98a);border:1px solid #b98f4f;display:block}
+.npctalk .npctxt{flex:1;min-width:0;line-height:1.25}
+.npctalk .npctxt b{display:block;font-size:12.5px;color:#5b3a12}
+.npctalk .npctxt span{display:block;font-size:12px;color:#33433a;font-weight:600}
+#stage.compact .npctalk{min-height:40px;padding:3px 7px 3px 4px;gap:6px}
+#stage.compact .npctalk .npcav{width:36px;height:36px}
+#stage.compact .npctalk .npctxt span{font-size:11px}
