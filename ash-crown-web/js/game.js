@@ -4408,7 +4408,7 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261230weststreet','assets/grandcity/chunk-7.webp?v=20261230weststreet'];
+ const core=['assets/grandcity/overview.webp?v=20261230united','assets/grandcity/chunk-7.webp?v=20261230united'];
  const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261230npcv3','assets/npc/npc-006-merchant-talk.webp?v=20261230npcv3','assets/npc/npc-012-guard-walk.webp?v=20261230npcv3'];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
