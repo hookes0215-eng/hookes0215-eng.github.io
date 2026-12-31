@@ -474,6 +474,8 @@ let baseStats={STR:1,AGI:1,VIT:1,INT:1,DEX:1,LUK:1},statPts=START_STAT_PTS,skill
 let eqEx={headMid:null,headBot:null,armor:null,cape:null,shoes:null,acc1:null,acc2:null};
 // 2026-12-31(npcmodals · v1.29): 제련 단계(장비 id → 0~10) · 길드 명칭 · 현재 기능 모달의 NPC key
 let refine={},guildName='',modalNpcKey=null;
+// 2026-12-31(refinedestroy · v1.30): +5 이상 위험 제련 2탭 확인 대기 상태 {id,lv,until} · 자동 취소 타이머
+let forgeConfirm=null,forgeConfirmTimer=0;
 let namePlates=[],lastPlates=[];
 function slotOf(it){return it?(it.slot||(it.type===4?'headTop':it.type===3?'shield':(it.type>=0?'weapon':null))):null}
 function slotMatches(it,slot){const sl=slotOf(it);return slot==='acc1'||slot==='acc2'?sl==='acc':sl===slot}
@@ -4633,7 +4635,14 @@ function renderShopSell(body,head){
 //   · 002 길드 접수원 → 「모험가 길드」: 모험가 현황(직업·레벨·토벌·골드·남녘 들판 안내) + 길드 명칭 등록 + 전직 창 연결
 //   · 세이브: refine{장비 id → 0~10} · guildName(≤16자). 구세이브는 {}·'' 로 정규화(restore)
 // ═══════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════
+//  2026-12-31(refinedestroy · v1.30): 제련 원작 규칙 — +1~+4 안전강화(100%) · +5부터 실패 시 아이템 1개 증발(파괴)
+//   · 실패 시 가방 수량 −1, 0개가 되면 착용 자동 해제 + refine[id] 삭제 → 다시 구하면 +0부터
+//   · +5 이상 도전(lv>=4)은 2탭 확인: 첫 탭 → 「정말 제련?」 확인 상태, 같은 버튼 다시 탭 시 실행 (4초·다른 행·모달 닫기 시 취소)
+// ═══════════════════════════════════════════════════════════════════════════
 const REFINE_MAX=10;
+const REFINE_SAFE_MAX=4; // 다음 단계가 +4 이하(현재 0~3)면 안전강화 100% · 현재 4~9 → +5~+10 도전, 실패 시 증발
+const REFINE_CONFIRM_MS=4000; // +5↑ 위험 제련 2탭 확인 자동 취소(4초)
 const REFINE_RATE=[1,1,1,1,.80,.65,.50,.40,.30,.20]; // 현재 단계 → 다음 단계 성공률
 const REFINE_SLOTS=['weapon','shield','armor','headTop','headMid','headBot','cape','shoes'];
 function refineOf(id){const v=refine[id]|0;return v<0?0:v>REFINE_MAX?REFINE_MAX:v}
@@ -4667,6 +4676,9 @@ function forgeItems(){
   const oa=ord(a.slot),ob=ord(b.slot);if(oa!==ob)return oa-ob;
   return (Number(b.it.i)||0)-(Number(a.it.i)||0)||String(a.it.name).localeCompare(String(b.it.name),'ko')});
 }
+function refineIsSafe(lv){return lv<REFINE_SAFE_MAX}
+function clearForgeConfirm(){if(forgeConfirmTimer){clearTimeout(forgeConfirmTimer);forgeConfirmTimer=0}forgeConfirm=null}
+function forgeConfirmPending(id,lv){return !!(forgeConfirm&&forgeConfirm.id===id&&forgeConfirm.lv===lv&&Date.now()<forgeConfirm.until)}
 function renderForgeWin(body){
  const N=NPC4.find(v=>v.key==='blacksmith');
  const head=document.createElement('div');head.className='shopshead';
@@ -4677,8 +4689,12 @@ function renderForgeWin(body){
  const gd=document.createElement('span');gd.className='shopgold';gd.innerHTML='<b>'+wallet.toLocaleString('ko-KR')+'</b> 골드';tb.append(gd);
  head.append(tb);body.append(head);
  const d=derived();
+ // 2026-12-31(refinedestroy · v1.30): 상단 경고 배너 — +4까지 안전(100%) · +5부터 실패 시 아이템이 증발합니다!
+ const wn=document.createElement('div');wn.className='mnote rfwarn';wn.id='rfWarn';
+ wn.innerHTML='<b>+4까지 안전(100%)</b> · <em>+5부터 실패 시 아이템이 증발합니다!</em>';
+ body.append(wn);
  const nt=document.createElement('div');nt.className='mnote';nt.id='rfSummary';
- nt.textContent='현재 ATK '+d.ATK.total+' · DEF '+d.DEF.total+'  ·  제련 성공 시 장비의 ATK/DEF가 영구히 오릅니다. 실패해도 단계는 유지되며 골드만 소모됩니다. (+0 ~ +'+REFINE_MAX+')';
+ nt.textContent='현재 ATK '+d.ATK.total+' · DEF '+d.DEF.total+'  ·  제련 성공 시 장비의 ATK/DEF가 영구히 오릅니다. +5부터 실패 시 아이템 1개 증발(착용 중이고 남은 수량이 0개면 자동 해제 · 골드는 실패해도 소모). (+0 ~ +'+REFINE_MAX+')';
  body.append(nt);
  const list=forgeItems();
  if(!list.length){const e=document.createElement('div');e.className='mnote';e.id='rfEmpty';e.textContent='제련할 수 있는 무기·방어구가 없습니다.';body.append(e);return}
@@ -4686,7 +4702,10 @@ function renderForgeWin(body){
 }
 function forgeRow(e){
  const it=e.it,id=e.id,rf=refineOf(id),lvMax=rf>=REFINE_MAX,cost=refineCost(rf),rate=refineRate(rf);
- const d=document.createElement('div');d.className='mrow shoprow rfrow';d.dataset.id=id;d.dataset.refine=String(rf);
+ const safe=refineIsSafe(rf),pending=!lvMax&&!safe&&forgeConfirmPending(id,rf);
+ const d=document.createElement('div');d.className='mrow shoprow rfrow'+(lvMax?'':(safe?' safe':' danger'))+(pending?' confirm':'');d.dataset.id=id;d.dataset.refine=String(rf);
+ if(!lvMax)d.dataset.risk=safe?'safe':'destroy';
+ if(pending)d.dataset.confirm='1';
  const ic=document.createElement('div');ic.className='ic';const cv=document.createElement('canvas');cv.width=80;cv.height=80;drawItemIcon(cv,it);ic.append(cv);d.append(ic);
  const tx=document.createElement('div');tx.className='tx';
  const b=document.createElement('b');b.textContent=it.name;
@@ -4695,30 +4714,82 @@ function forgeRow(e){
  if((e.count|0)>1){const c=document.createElement('span');c.className='mfloat cnt';c.textContent='×'+e.count;b.append(' ',c)}
  tx.append(b);
  const sm=document.createElement('small');sm.textContent=slotLabelOf(it)+' · '+refineStatText(it,rf);tx.append(sm);
- const sm2=document.createElement('small');sm2.className='spr';
- sm2.innerHTML=lvMax?'<b>최대 제련 단계 (+'+REFINE_MAX+') 달성</b>':'다음 +'+(rf+1)+' · 성공률 <b>'+Math.round(rate*100)+'%</b> · 비용 <b>'+cost.toLocaleString('ko-KR')+' 골드</b>';
+ const sm2=document.createElement('small');sm2.className='spr '+(lvMax?'':(safe?'rfsafe':'rfdanger'));
+ if(lvMax)sm2.innerHTML='<b>최대 제련 단계 (+'+REFINE_MAX+') 달성</b>';
+ else if(safe)sm2.innerHTML='다음 +'+(rf+1)+' · <b>안전강화 100%</b> · 비용 <b>'+cost.toLocaleString('ko-KR')+' 골드</b>';
+ else sm2.innerHTML='다음 +'+(rf+1)+' · 성공률 <b>'+Math.round(rate*100)+'%</b> · <span class="rfdanger">실패 시 아이템 1개 증발</span> · 비용 <b>'+cost.toLocaleString('ko-KR')+' 골드</b>';
  tx.append(sm2);d.append(tx);
- const bt=document.createElement('button');bt.type='button';bt.className='mbtn'+(lvMax||wallet<cost?'':' pri');bt.dataset.refineBtn=id;
- bt.textContent=lvMax?'최대':(cost.toLocaleString('ko-KR')+' 골드 제련');
+ const bt=document.createElement('button');bt.type='button';bt.className='mbtn'+(lvMax||wallet<cost?'':(pending?' danger confirm':(safe?' pri':' danger')));bt.dataset.refineBtn=id;
+ bt.textContent=lvMax?'최대':(pending?'정말 제련?':(cost.toLocaleString('ko-KR')+' 골드 제련'));
  if(lvMax){bt.disabled=true;bt.title='최대 제련 단계입니다'}
  else if(wallet<cost){bt.disabled=true;bt.title='골드가 부족합니다'}
+ else if(pending){bt.dataset.confirm='1';bt.title='한 번 더 누르면 제련을 시도합니다 · 실패 시 아이템 1개가 증발합니다';bt.onclick=()=>tryRefine(id)}
+ else if(!safe){bt.title='실패 시 아이템 1개가 증발합니다 (성공률 '+Math.round(rate*100)+'%)';bt.onclick=()=>tryRefine(id)}
  else bt.onclick=()=>tryRefine(id);
  d.append(bt);
  return d;
+}
+function unequipDestroyed(id){
+ const it=byId(id),sl=slotOf(it);if(!sl)return false;
+ let hit=false;
+ if(sl==='acc'){
+  if(eqEx.acc1===id){eqEx.acc1=null;hit=true}
+  if(eqEx.acc2===id){eqEx.acc2=null;hit=true}
+ }else if(sl==='weapon'){
+  if(offhandId===id){offhandId=null;gear[2]=false;hit=true}
+  else if(gear[1]&&idOf(weaponItem())===id){
+   if(offhandId&&byId(offhandId)){const o=byId(offhandId);kind=typeKind(o.type);blade=o.i;gear[1]=true;offhandId=null;gear[2]=false}else{gear[1]=false}
+   hit=true
+  }
+ }else if(sl==='shield'){
+  if(offhandId===id){offhandId=null;gear[2]=false;hit=true}
+  else if(gear[2]&&racks[3][buck]&&idOf(racks[3][buck])===id){gear[2]=false;hit=true}
+ }else if(sl==='headTop'){
+  if(gear[0]&&idOf(racks[4][cap])===id){gear[0]=false;hit=true}
+ }else if(eqEx[sl]===id){eqEx[sl]=null;hit=true}
+ if(hit)afterEquipChange();
+ return hit;
 }
 function tryRefine(id){
  const it=byId(id);if(!it||!canRefine(it))return;
  const lv=refineOf(id);if(lv>=REFINE_MAX)return toast('이미 최대 제련 단계입니다');
  const cost=refineCost(lv);if(wallet<cost)return toast('골드가 부족합니다');
+ const safe=refineIsSafe(lv);
+ // 2026-12-31(refinedestroy · v1.30): +5 이상 도전(lv>=4)은 2탭 확인 — 첫 탭은 대기만, 같은 버튼 다시 탭하면 실행
+ if(!safe&&!forgeConfirmPending(id,lv)){
+  clearForgeConfirm();
+  forgeConfirm={id,lv,until:Date.now()+REFINE_CONFIRM_MS};
+  forgeConfirmTimer=setTimeout(()=>{forgeConfirm=null;forgeConfirmTimer=0;if(mm&&mm.open&&modalKind==='대장간')refreshNpcModal('대장간')},REFINE_CONFIRM_MS);
+  refreshNpcModal('대장간');
+  toast('제련 확인 · '+it.name+' +'+(lv+1)+' 실패 시 아이템이 증발합니다! 한 번 더 누르면 시도합니다');
+  return;
+ }
+ clearForgeConfirm();
  const rate=refineRate(lv);wallet-=cost;
  if(Math.random()<rate){
   refine[id]=lv+1;save();
   toast(it.name+' 제련 성공  +'+refine[id]);
   logMsg('대장장이  ·  '+it.name+' 제련 성공  +'+lv+' → +'+refine[id]+'  (−'+cost+' 골드)','#ffe2a0',1);
- }else{
+ }else if(safe){
+  // +1~+4 안전강화 100% — 도달하지 않음(방어적 처리)
   save();
   toast(it.name+' 제련 실패  ·  단계 유지 (+'+lv+')');
   logMsg('대장장이  ·  '+it.name+' 제련 실패  ·  단계 유지 (+'+lv+')  (−'+cost+' 골드)','#cfe0f5',1);
+ }else{
+  // 2026-12-31(refinedestroy · v1.30): +5 이상 제련 실패 → 해당 아이템 1개 영구 증발(파괴)
+  const wasEq=equippedCount(id)>0;
+  const remain=Math.max(0,(itemsHeld[id]|0)-1);
+  if(remain>0){itemsHeld[id]=remain}
+  else{
+   delete itemsHeld[id];
+   if(starterGrantIds().includes(id))starterGone[id]=1;
+   delete refine[id];
+   if(wasEq)unequipDestroyed(id);
+  }
+  save();
+  toast('제련 실패! '+it.name+' +'+lv+'가 증발했습니다!');
+  logMsg('대장장이 · [파괴] '+it.name+' +'+lv+' 제련 실패 — 아이템이 증발했습니다 (−'+cost+' 골드)','#ff9a86',1);
+  derived();
  }
  refreshNpcModal('대장간');
 }
@@ -4770,6 +4841,7 @@ function openMoss(mk,fromMerchant){
   if(nk)modalNpcKey=nk}
  if(mk!=='스탯'||!mm||!mm.open||modalKind!=='스탯')statPending=null;
  modalKind=mk;if(mm&&mm.dataset)mm.dataset.kind=mk;
+ if(mk!=='대장간')clearForgeConfirm(); // 2026-12-31(refinedestroy · v1.30): 다른 모달로 전환 시 위험 제련 확인 취소
  if(mk==='상점'){merchantTalk=!!fromMerchant;MERCHANT.talk=!!fromMerchant;if(!merchantTalk)stopNpcTalkAnim()}else if(merchantTalk){merchantTalk=false;MERCHANT.talk=false;stopNpcTalkAnim()}
  const titles={'전직':'전직','스킬':'스킬','장비':'장비','스탯':'스탯','가방':'가방','상점':'상점','대장간':'장비 제련','모험가 길드':'모험가 길드','설정':'환경 설정','동작 보기':'동작 보기','캐릭터':'캐릭터','지도':'이슬꽃 성곽도시 지도'};
  $('mTitle').textContent=titles[mk]||mk;
@@ -4977,7 +5049,7 @@ function setup(){
  el('done').onclick=()=>{box.close();draw()};
  el('mClose').onclick=()=>mm.close();
  el('jcClose').onclick=()=>el('jobConfirm').close();
- for(const did of ['locker','moss','jobConfirm']){const dlg=el(did);if(dlg)dlg.addEventListener('close',()=>{if(did==='moss'){statPending=null;if(modalKind==='텔레포트'||modalKind==='워프 포탈')warpPick=null;if(merchantTalk){merchantTalk=false;MERCHANT.talk=false}if(modalNpcKey){const o=NPC4.find(v=>v.key===modalNpcKey);if(o){o.talk=false;o.greet=0}modalNpcKey=null}stopNpcTalkAnim()}kickLoop()})}
+ for(const did of ['locker','moss','jobConfirm']){const dlg=el(did);if(dlg)dlg.addEventListener('close',()=>{if(did==='moss'){clearForgeConfirm();statPending=null;if(modalKind==='텔레포트'||modalKind==='워프 포탈')warpPick=null;if(merchantTalk){merchantTalk=false;MERCHANT.talk=false}if(modalNpcKey){const o=NPC4.find(v=>v.key===modalNpcKey);if(o){o.talk=false;o.greet=0}modalNpcKey=null}stopNpcTalkAnim()}kickLoop()})}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)kickLoop()});
  el('tryon').textContent=demoGear?'필드 복귀':'전체 착용실';
  el('tryon').onclick=()=>{save();location.hash=demoGear?'':'gear';location.reload()};
@@ -5011,7 +5083,7 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
 // ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
 //   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
 //   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
-const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231npcmodals',mpPotion:'assets/items/item_mana_potion.webp?v=20261231npcmodals',antidote:'assets/items/item_antidote.webp?v=20261231npcmodals',whitePotion:'assets/items/item_white_potion.webp?v=20261231npcmodals',elixir:'assets/items/item_elixir.webp?v=20261231npcmodals',herb:'assets/items/item_herb.webp?v=20261231npcmodals'};
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231refinedestroy',mpPotion:'assets/items/item_mana_potion.webp?v=20261231refinedestroy',antidote:'assets/items/item_antidote.webp?v=20261231refinedestroy',whitePotion:'assets/items/item_white_potion.webp?v=20261231refinedestroy',elixir:'assets/items/item_elixir.webp?v=20261231refinedestroy',herb:'assets/items/item_herb.webp?v=20261231refinedestroy'};
 const ITEM_ICON={};
 function drawItemBitmap(q,im,x,y,w,h){if(!im||!(im.naturalWidth||im.width))return false;q.drawImage(im,x,y,w,h);return true}
 function drawItemIcon(cv,it){
@@ -5386,13 +5458,13 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231npcmodals','assets/grandcity/chunk-7.webp?v=20261231npcmodals'];
+ const core=['assets/grandcity/overview.webp?v=20261231refinedestroy','assets/grandcity/chunk-7.webp?v=20261231refinedestroy'];
  // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231npcmodals','assets/npc/npc-006-merchant-talk.webp?v=20261231npcmodals','assets/npc/npc-012-guard-walk.webp?v=20261231npcmodals',
-  'assets/npc/npc-001-guide-idle.webp?v=20261231npcmodals','assets/npc/npc-001-guide-talk.webp?v=20261231npcmodals',
-  'assets/npc/npc-002-receptionist-idle.webp?v=20261231npcmodals','assets/npc/npc-002-receptionist-talk.webp?v=20261231npcmodals',
-  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231npcmodals','assets/npc/npc-005-blacksmith-talk.webp?v=20261231npcmodals',
-  'assets/npc/npc-032-village_chief-idle.webp?v=20261231npcmodals','assets/npc/npc-032-village_chief-talk.webp?v=20261231npcmodals'];
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231refinedestroy','assets/npc/npc-006-merchant-talk.webp?v=20261231refinedestroy','assets/npc/npc-012-guard-walk.webp?v=20261231refinedestroy',
+  'assets/npc/npc-001-guide-idle.webp?v=20261231refinedestroy','assets/npc/npc-001-guide-talk.webp?v=20261231refinedestroy',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20261231refinedestroy','assets/npc/npc-002-receptionist-talk.webp?v=20261231refinedestroy',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231refinedestroy','assets/npc/npc-005-blacksmith-talk.webp?v=20261231refinedestroy',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20261231refinedestroy','assets/npc/npc-032-village_chief-talk.webp?v=20261231refinedestroy'];
  const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
@@ -5422,7 +5494,7 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20261231npcmodals').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20261231refinedestroy').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)

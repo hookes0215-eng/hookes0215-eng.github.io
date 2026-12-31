@@ -361,3 +361,19 @@ dialog.moss::backdrop{background:#0b0f1fab}
 #stage.compact .gcard .gt{font-size:12.5px}
 #stage.compact .gcard .gs{font-size:11px}
 #stage.compact .gcard .ginp{height:28px;font-size:12px}
+
+/* 2026-12-31(refinedestroy · v1.30): 제련 +4 안전 · +5↑ 실패 시 증발 경고 배너 / 위험 행 / 2탭 확인 버튼 */
+#moss[data-kind="대장간"] .rfwarn{display:block;flex:0 0 auto;margin:0;padding:5px 9px;border-radius:11px;border:1.2px solid #c8502f;background:linear-gradient(#fff3e8,#ffdcc6);color:#8a2410;font-size:12.5px;font-weight:800;line-height:1.3;letter-spacing:-.2px}
+#moss[data-kind="대장간"] .rfwarn b{display:inline;color:#1f6b2c;font-size:inherit}
+#moss[data-kind="대장간"] .rfwarn em{font-style:normal;color:#b0240e}
+.rfrow.danger{border-color:#e0a48e;background:linear-gradient(90deg,#fff9f4,#ffefe6)}
+.rfrow.confirm{border-color:#c8321c;background:linear-gradient(90deg,#ffe9e0,#ffd6c8);box-shadow:0 0 0 2px #e0562b55}
+.rfrow .tx small.spr.rfdanger{color:#8a2a14}
+.rfrow .tx small.spr.rfdanger b{color:#a01810}
+.rfrow .tx small.spr .rfdanger{color:#b0240e;font-weight:800}
+.rfrow .tx small.spr.rfsafe b{color:#1f6b2c}
+.mbtn.danger{color:#fff;border-color:#8f2a16;background:linear-gradient(#dd7655,#bb4528 55%,#8a2c16)}
+.mbtn.danger:active{background:linear-gradient(#e88a6b,#c9533a 55%,#993420)}
+.mbtn.danger.confirm{background:linear-gradient(#e0562b,#b3341a 55%,#7f2110);border-color:#6f1a0c;animation:rfpulse .6s ease-in-out infinite alternate}
+@keyframes rfpulse{from{box-shadow:0 0 0 0 #e0562b00}to{box-shadow:0 0 0 4px #e0562bbb}}
+@media(max-height:460px){#stage.compact #moss[data-kind="대장간"] .rfwarn,#moss[data-kind="대장간"] .rfwarn{padding:3px 8px;font-size:11px;border-radius:9px}}
