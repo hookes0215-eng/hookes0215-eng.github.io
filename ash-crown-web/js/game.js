@@ -5,7 +5,7 @@ const swords={"30_0":{"m":{"width":210,"height":222,"l":0,"u":0,"pos":[8,145,463
 // 각 무기는 ATK/MATK · 사거리 · 공격속도 보정 · 공격 판정(hitType) · 착용 직업 · 한손/양손 · 전용 공격 모션 ID를 가진다.
 // 7 도끼 · 8 책 · 9 너클 은 2차 직업용 데이터 스키마만 준비(아이템/외형 없음).
 const WEAPON_DEFS=[
- {kind:0,key:'sword',name:'한손검',atk:34,matk:0,range:126,approach:84,aspdMod:0,hitType:'melee',hand:'one',motionId:'slash',jobs:['novice','swordsman','merchant']},
+ {kind:0,key:'sword',name:'한손검',atk:5,matk:0,range:126,approach:84,aspdMod:0,hitType:'melee',hand:'one',motionId:'slash',jobs:['novice','swordsman','merchant']},
  {kind:1,key:'dagger',name:'단검',atk:23,matk:0,range:126,approach:84,aspdMod:0,hitType:'melee',hand:'one',motionId:'stab',jobs:['novice','thief']},
  {kind:2,key:'mace',name:'둔기',atk:49,matk:0,range:126,approach:84,aspdMod:0,hitType:'melee',hand:'one',motionId:'smash',jobs:['novice','merchant','acolyte']},
  {kind:3,key:'great',name:'양손검',atk:59,matk:0,range:141,approach:93,aspdMod:0,hitType:'melee',hand:'two',motionId:'greatslash',jobs:['swordsman']},
@@ -460,7 +460,9 @@ const STARTER_EXTRA=['head5','mid0','bot0','armor0','cape0','shoes0','acc0','acc
    const bonus={0:{hit:1},1:{hit:4,flee:2},2:{cri:1},5:{cri:1},6:{hit:2},7:{hit:2},8:{}}[o.type]||{};
    const matkW={8:22+o.i*3}[o.type]||0;
    o.slot='weapon';o.wt=w0+o.i*(o.type===2?2:1);
-   o.st=Object.assign({atk:base+o.i*2,aspd:spd},matkW?{matk:matkW}:null,bonus);
+   // 2026-12-31(v1.33): 노비스 시작 무기(한손검 i=0 · 커틀러스)만 초보자 무기 수준 ATK 5 — 상위 무기(i≥1)·1차 직업 무기는 기존 수치 유지
+   const watk=(o.type===0&&o.i===0)?5:base+o.i*2;
+   o.st=Object.assign({atk:watk,aspd:spd},matkW?{matk:matkW}:null,bonus);
    o.desc={12:'거너 전용 · 좌우 교대 사격 · 사거리 290',13:'거너 전용 · 양손 조준 · 사거리 395',0:'한손검. 검사·노비스·상인이 사용할 수 있습니다.',1:'단검. 빠르고 명중이 높습니다 (노비스·도둑).',2:'둔기. 묵직한 한 방 (노비스·상인·복사).',5:'양손검. 강한 공격력 (검사 전용).',6:'창. 긴 사거리 (검사 전용).',7:'활. 화살을 쏘는 원거리 기본공격 (궁수 전용).',8:'지팡이. MATK 기반 원거리 마법 공격·시전시간 (마법사·복사 전용).'}[o.type]||'무기.';
   }
  }
@@ -516,8 +518,10 @@ function statTotals(){
  return t;
 }
 function derived(){
- const t=statTotals(),gs=gearStats(),sb=passiveBonus(),bb=buffBonus(),unarmed=gear[1]?0:16,D={};
- D.ATK={base:Math.floor(jobClass==='gunner'&&gear[1]?t.DEX*1.5+t.STR*.3:t.STR*1.5+t.DEX*.3)+unarmed,gear:gs.atk,sk:sb.atk};D.ATK.total=D.ATK.base+D.ATK.gear+D.ATK.sk;
+ const t=statTotals(),gs=gearStats(),sb=passiveBonus(),bb=buffBonus(),D={};
+ // 2026-12-31(v1.33): 원작 RO Pre-Renewal 상태 ATK — STR + ⌊STR/10⌋² + ⌊DEX/5⌋ + ⌊LUK/5⌋ (거너는 무기 장착 시 DEX 기준) · 맨손 +16 보너스 제거
+ const statusAtk=jobClass==='gunner'&&gear[1]?t.DEX+Math.floor(t.DEX/10)**2+Math.floor(t.STR/5)+Math.floor(t.LUK/5):t.STR+Math.floor(t.STR/10)**2+Math.floor(t.DEX/5)+Math.floor(t.LUK/5);
+ D.ATK={base:statusAtk,gear:gs.atk,sk:sb.atk};D.ATK.total=D.ATK.base+D.ATK.gear+D.ATK.sk;
  D.MATK={base:Math.floor(t.INT*2+t.DEX*.5),gear:gs.matk,sk:sb.matk};D.MATK.total=D.MATK.base+D.MATK.gear+D.MATK.sk;
  D.DEF={base:Math.floor(t.VIT*.8),gear:gs.def,sk:sb.def+bb.defAdd};D.DEF.total=D.DEF.base+D.DEF.gear+D.DEF.sk;
  D.MDEF={base:Math.floor((t.INT+t.VIT)*.4),gear:gs.mdef,sk:sb.mdef+bb.mdefAdd};D.MDEF.total=D.MDEF.base+D.MDEF.gear+D.MDEF.sk;
@@ -1783,7 +1787,7 @@ function enterField(mapId){
  for(const k in warpGateState)delete warpGateState[k];
  mapClearTransient();
  if(mapId===MAP_SOUTH){if(!southMonsters)buildSouthMonsters();monsters.splice(0,monsters.length,...southMonsters)}
- else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20261231roexp').then(im=>{if(im)westBg=im})}
+ else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20261231roatk').then(im=>{if(im)westBg=im})}
  const fd=fieldDef();
  X=fd.spawn[0];Y=fd.spawn[1];d=0;
  fieldGateLock=false;
@@ -5183,7 +5187,7 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
 // ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
 //   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
 //   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
-const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231roexp',mpPotion:'assets/items/item_mana_potion.webp?v=20261231roexp',antidote:'assets/items/item_antidote.webp?v=20261231roexp',whitePotion:'assets/items/item_white_potion.webp?v=20261231roexp',elixir:'assets/items/item_elixir.webp?v=20261231roexp',herb:'assets/items/item_herb.webp?v=20261231roexp',apple:'assets/items/item_apple.webp?v=20261231roexp',bread:'assets/items/item_bread.webp?v=20261231roexp',cheese:'assets/items/item_cheese.webp?v=20261231roexp',meat:'assets/items/item_meat.webp?v=20261231roexp'};
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231roatk',mpPotion:'assets/items/item_mana_potion.webp?v=20261231roatk',antidote:'assets/items/item_antidote.webp?v=20261231roatk',whitePotion:'assets/items/item_white_potion.webp?v=20261231roatk',elixir:'assets/items/item_elixir.webp?v=20261231roatk',herb:'assets/items/item_herb.webp?v=20261231roatk',apple:'assets/items/item_apple.webp?v=20261231roatk',bread:'assets/items/item_bread.webp?v=20261231roatk',cheese:'assets/items/item_cheese.webp?v=20261231roatk',meat:'assets/items/item_meat.webp?v=20261231roatk'};
 const ITEM_ICON={};
 function drawItemBitmap(q,im,x,y,w,h){if(!im||!(im.naturalWidth||im.width))return false;q.drawImage(im,x,y,w,h);return true}
 function drawItemIcon(cv,it){
@@ -5558,18 +5562,18 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231roexp','assets/grandcity/chunk-7.webp?v=20261231roexp'];
+ const core=['assets/grandcity/overview.webp?v=20261231roatk','assets/grandcity/chunk-7.webp?v=20261231roatk'];
  // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231roexp','assets/npc/npc-006-merchant-talk.webp?v=20261231roexp','assets/npc/npc-012-guard-walk.webp?v=20261231roexp',
-  'assets/npc/npc-001-guide-idle.webp?v=20261231roexp','assets/npc/npc-001-guide-talk.webp?v=20261231roexp',
-  'assets/npc/npc-002-receptionist-idle.webp?v=20261231roexp','assets/npc/npc-002-receptionist-talk.webp?v=20261231roexp',
-  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231roexp','assets/npc/npc-005-blacksmith-talk.webp?v=20261231roexp',
-  'assets/npc/npc-032-village_chief-idle.webp?v=20261231roexp','assets/npc/npc-032-village_chief-talk.webp?v=20261231roexp',
-  'assets/npc/npc-003-leon-idle.webp?v=20261231roexp','assets/npc/npc-003-leon-talk.webp?v=20261231roexp',
-  'assets/npc/npc-004-miriel-idle.webp?v=20261231roexp','assets/npc/npc-004-miriel-talk.webp?v=20261231roexp',
-  'assets/npc/npc-007-robin-idle.webp?v=20261231roexp','assets/npc/npc-007-robin-talk.webp?v=20261231roexp',
-  'assets/npc/npc-008-nick-idle.webp?v=20261231roexp','assets/npc/npc-008-nick-talk.webp?v=20261231roexp',
-  'assets/npc/npc-009-vera-idle.webp?v=20261231roexp','assets/npc/npc-009-vera-talk.webp?v=20261231roexp'];
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231roatk','assets/npc/npc-006-merchant-talk.webp?v=20261231roatk','assets/npc/npc-012-guard-walk.webp?v=20261231roatk',
+  'assets/npc/npc-001-guide-idle.webp?v=20261231roatk','assets/npc/npc-001-guide-talk.webp?v=20261231roatk',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20261231roatk','assets/npc/npc-002-receptionist-talk.webp?v=20261231roatk',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231roatk','assets/npc/npc-005-blacksmith-talk.webp?v=20261231roatk',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20261231roatk','assets/npc/npc-032-village_chief-talk.webp?v=20261231roatk',
+  'assets/npc/npc-003-leon-idle.webp?v=20261231roatk','assets/npc/npc-003-leon-talk.webp?v=20261231roatk',
+  'assets/npc/npc-004-miriel-idle.webp?v=20261231roatk','assets/npc/npc-004-miriel-talk.webp?v=20261231roatk',
+  'assets/npc/npc-007-robin-idle.webp?v=20261231roatk','assets/npc/npc-007-robin-talk.webp?v=20261231roatk',
+  'assets/npc/npc-008-nick-idle.webp?v=20261231roatk','assets/npc/npc-008-nick-talk.webp?v=20261231roatk',
+  'assets/npc/npc-009-vera-idle.webp?v=20261231roatk','assets/npc/npc-009-vera-talk.webp?v=20261231roatk'];
  const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb,ITEM_ICON_SRC.apple,ITEM_ICON_SRC.bread,ITEM_ICON_SRC.cheese,ITEM_ICON_SRC.meat];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
@@ -5599,7 +5603,7 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20261231roexp').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20261231roatk').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)
