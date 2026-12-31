@@ -3023,59 +3023,164 @@ function drawWarpPortal(){
  g.strokeStyle='#0e1c33';g.lineWidth=3.4;g.strokeText(sub,0,ly-22);g.fillStyle='#bfe9ff';g.fillText(sub,0,ly-22);
  g.restore();
 }
-// ── 2026-12-31: 마을 4방향 워프게이트 — 빛나는 원형 포탈 · 상승 광기둥 · 상승 입자 · 방향 라벨 ──
+// ── 2026-12-31: 마을 4방향 워프게이트 — 정통 RO 풀옵션 포탈 ──
+// 바닥 이중 역회전 마법진(외곽 룬 링 + 육망성 + 고대 문자 12) · 이중 광기둥(청록 아우라 + 백금/금빛 코어) · 2가닥 헬릭스 리본 · 상승 펄스 링 3 · 별빛 28 · 근접 고조
+const WARP_SPARK=[];
+for(let i=0;i<28;i++)WARP_SPARK.push({a:(i*2.39996+0.6)%6.2832,r:.20+((i*37)%23)/23*.64,s:.55+((i*13)%17)/17*.9,sp:.30+((i*7)%11)/11*.24,ph:(i*1.7)%6.2832,star:i%4!==3,col:i%3===0?0:(i%3===1?1:2)});
 function drawTownWarpGate(w){
- const k=1/z,ph=(t*1.5+w.x*.001)%(Math.PI*2),pulse=.5+.5*Math.sin(t*2.6+w.x*.01),rx=72,ry=28;
+ const k=1/z,dist=Math.hypot(X-w.x,(Y-w.y)*1.28),near=clamp(1-dist/260,0,1),boost=.82+.34*near,spin=1+.8*near;
+ const pulse=.5+.5*Math.sin(t*2.6+w.x*.01+near*2.2),GK=.42,R=124,PH=240;
+ const rotA=t*.42*spin+w.x*.001,rotB=-t*.60*spin-w.x*.002,rotC=t*.24*spin;
+ const cl=v=>clamp(v,0,1);
  g.save();g.translate(w.x,w.y);
- // 1) 바닥 발광 + 바깥 헤일로
- let gl=g.createRadialGradient(0,0,4,0,0,rx*2.0);
- gl.addColorStop(0,'rgba(150,245,255,.62)');gl.addColorStop(.45,'rgba(64,180,255,.32)');gl.addColorStop(1,'rgba(30,90,200,0)');
- g.save();g.scale(1,.42);g.fillStyle=gl;g.beginPath();g.arc(0,0,rx*2.0,0,7);g.fill();g.restore();
- g.strokeStyle='rgba(130,235,255,'+(.3+.2*pulse).toFixed(2)+')';g.lineWidth=2;g.beginPath();g.ellipse(0,0,rx*1.32,ry*1.32,0,0,7);g.stroke();
- // 2) 상승 광기둥 (밝은 코어 + 넓은 빛살)
- let bm=g.createLinearGradient(0,0,0,-196);
- bm.addColorStop(0,'rgba(140,235,255,'+(.42+.12*pulse).toFixed(2)+')');bm.addColorStop(.55,'rgba(90,180,255,.2)');bm.addColorStop(1,'rgba(80,160,255,0)');
- g.fillStyle=bm;g.beginPath();g.moveTo(-rx*.9,0);g.quadraticCurveTo(-rx*.58,-124,-rx*.36,-196);g.lineTo(rx*.36,-196);g.quadraticCurveTo(rx*.58,-124,rx*.9,0);g.closePath();g.fill();
- let bc=g.createLinearGradient(0,0,0,-196);
- bc.addColorStop(0,'rgba(225,252,255,.42)');bc.addColorStop(1,'rgba(160,235,255,0)');
- g.fillStyle=bc;g.beginPath();g.moveTo(-rx*.3,0);g.lineTo(-rx*.12,-196);g.lineTo(rx*.12,-196);g.lineTo(rx*.3,0);g.closePath();g.fill();
- // 3) 회전하는 원형 링 3겹
- g.lineCap='round';
- g.strokeStyle='rgba(206,249,255,.97)';g.lineWidth=5;g.beginPath();g.ellipse(0,0,rx,ry,0,ph,ph+Math.PI*1.25);g.stroke();
- g.strokeStyle='rgba(116,220,255,.9)';g.lineWidth=3.4;g.beginPath();g.ellipse(0,0,rx*.78,ry*.78,0,ph*1.6+1.1,ph*1.6+1.1+Math.PI*1.05);g.stroke();
- g.strokeStyle='rgba(240,253,255,.97)';g.lineWidth=2.4;g.beginPath();g.ellipse(0,0,rx*.5,ry*.5,0,-ph*2,-ph*2+Math.PI*.9);g.stroke();
- // 4) 소용돌이 코어
- let cg=g.createRadialGradient(0,0,0,0,0,rx*.62);
- cg.addColorStop(0,'rgba(244,255,255,'+(.6+.2*pulse).toFixed(2)+')');cg.addColorStop(.5,'rgba(120,230,255,.38)');cg.addColorStop(1,'rgba(60,150,255,0)');
- g.save();g.scale(1,.4);g.fillStyle=cg;g.beginPath();g.arc(0,0,rx*.62,0,7);g.fill();g.restore();
- // 5) 링 위의 룬 점 8개
- for(let i=0;i<8;i++){const a=ph*.6+i*Math.PI/4,ax=Math.cos(a)*rx,ay=Math.sin(a)*ry;g.fillStyle=i%2?'#e8fbff':'#8fe4ff';g.beginPath();g.arc(ax,ay,3+.9*Math.sin(t*4+i),0,7);g.fill()}
- // 6) 상승 입자 12개
+ // 1) 바닥 대비용 어두운 콘트라스트 디스크 (밝은 돌바닥에서도 빛이 날아가지 않게)
+ let dsh=g.createRadialGradient(0,0,0,0,0,R*1.22);
+ dsh.addColorStop(0,'rgba(3,11,26,.68)');dsh.addColorStop(.6,'rgba(4,15,34,.58)');dsh.addColorStop(.86,'rgba(6,22,46,.42)');dsh.addColorStop(1,'rgba(6,22,46,0)');
+ g.save();g.scale(1,GK);g.fillStyle=dsh;g.beginPath();g.arc(0,0,R*1.22,0,7);g.fill();g.restore();
+ // 2) 바깥 청록 글로우 헤일로 (lighter)
+ let halo=g.createRadialGradient(0,0,R*.86,0,0,R*1.42);
+ halo.addColorStop(0,'rgba(46,232,255,0)');halo.addColorStop(.36,'rgba(46,232,255,'+(.54*boost).toFixed(3)+')');halo.addColorStop(.58,'rgba(0,184,230,'+(.28*boost).toFixed(3)+')');halo.addColorStop(1,'rgba(0,184,230,0)');
+ g.save();g.scale(1,GK);g.globalCompositeOperation='lighter';g.fillStyle=halo;g.beginPath();g.arc(0,0,R*1.42,0,7);g.fill();g.restore();
+ // 3) 바닥 대형 회전 마법진 (원근 압축 공간)
+ g.save();g.scale(1,GK);g.lineCap='round';g.lineJoin='round';
+ // 3-a) 바깥 이중 원 링 (청록 + 금빛)
+ g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(46,232,255,'+(.46*boost).toFixed(3)+')';g.lineWidth=13;g.beginPath();g.arc(0,0,R,0,7);g.stroke();g.restore();
+ let pool=g.createRadialGradient(0,0,0,0,0,R*.98);pool.addColorStop(0,'rgba(46,232,255,0)');pool.addColorStop(.58,'rgba(46,232,255,0)');pool.addColorStop(.86,'rgba(46,232,255,'+(.24*boost).toFixed(3)+')');pool.addColorStop(1,'rgba(0,184,230,0)');
+ g.save();g.globalCompositeOperation='lighter';g.fillStyle=pool;g.beginPath();g.arc(0,0,R*.98,0,7);g.fill();g.restore();
+ g.strokeStyle='rgba(3,14,30,.72)';g.lineWidth=5.4;g.beginPath();g.arc(0,0,R,0,7);g.stroke();
+ g.strokeStyle='rgba(170,248,255,1)';g.lineWidth=3.0;g.beginPath();g.arc(0,0,R,0,7);g.stroke();
+ g.strokeStyle='rgba(255,216,107,'+(.84+.16*pulse).toFixed(2)+')';g.lineWidth=1.9;g.beginPath();g.arc(0,0,R-4.2,0,7);g.stroke();
+ g.strokeStyle='rgba(46,232,255,.9)';g.lineWidth=2.1;g.beginPath();g.arc(0,0,R*.79,0,7);g.stroke();
+ g.strokeStyle='rgba(255,216,107,.62)';g.lineWidth=1.3;g.beginPath();g.arc(0,0,R*.70,0,7);g.stroke();
+ // 3-b) 외곽 룬 링: 금빛/청록 호 8개(정회전) + 짧은 눈금 12개(역회전)
+ for(let i=0;i<8;i++){const a=rotA+i*Math.PI/4;g.strokeStyle=i%2?'rgba(255,224,138,.95)':'rgba(120,240,255,.95)';g.lineWidth=3.1;g.beginPath();g.arc(0,0,R-9,a,a+.5);g.stroke()}
+ for(let i=0;i<24;i++){if(i%2===0)continue;const a=-rotA*1.15+i*Math.PI/12;g.strokeStyle='rgba(215,250,255,.8)';g.lineWidth=1.5;g.beginPath();g.moveTo(Math.cos(a)*(R-17),Math.sin(a)*(R-17));g.lineTo(Math.cos(a)*(R-22),Math.sin(a)*(R-22));g.stroke()}
+ // 3-c) 고대 문자 점/호 12개 (느린 역회전)
  for(let i=0;i<12;i++){
-  const seed=i*7.31+w.x*.013,cyc=(t*(.36+.08*(i%3))+seed)%1;
-  const px=Math.sin(seed*2.1+cyc*2.2)*(rx*.62)*(1-cyc*.3),py=-cyc*186,pr=Math.max(.7,4-cyc*2.5),al=Math.max(0,1-cyc)*.95;
-  g.fillStyle='rgba(190,246,255,'+al.toFixed(2)+')';g.beginPath();g.arc(px,py,pr,0,7);g.fill();
-  g.fillStyle='rgba(255,255,255,'+(al*.85).toFixed(2)+')';g.beginPath();g.arc(px,py,pr*.45,0,7);g.fill();
+  const a=rotB+i*Math.PI/6,cs=Math.cos(a),sn=Math.sin(a),rr=R-29;
+  const tw=.72+.28*Math.sin(t*3.1+i*1.9),col=i%3===0?'255,224,138':(i%3===1?'150,244,255':'255,255,255');
+  g.strokeStyle='rgba('+col+','+tw.toFixed(2)+')';g.fillStyle='rgba('+col+','+tw.toFixed(2)+')';
+  g.lineWidth=1.9;g.beginPath();g.arc(0,0,rr,a-.13,a+.13);g.stroke();
+  g.beginPath();g.arc(cs*(rr-5.2),sn*(rr-5.2),2.1,0,7);g.fill();
+  g.lineWidth=1.4;g.beginPath();g.moveTo(cs*(rr+2.4),sn*(rr+2.4));g.lineTo(cs*(rr+6.2),sn*(rr+6.2));g.stroke();
+ }
+ // 3-d) 내부 역회전 룬 링
+ g.strokeStyle='rgba(46,232,255,.9)';g.lineWidth=1.9;g.beginPath();g.arc(0,0,R*.67,0,7);g.stroke();
+ for(let i=0;i<12;i++){const a=rotB*1.5+i*Math.PI/6+Math.PI/12;g.strokeStyle=i%2?'rgba(255,216,107,.92)':'rgba(170,246,255,.92)';g.lineWidth=2.5;g.beginPath();g.arc(0,0,R*.61,a,a+.19);g.stroke();g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(Math.cos(a+.3)*R*.61,Math.sin(a+.3)*R*.61,1.7,0,7);g.fill()}
+ // 3-e) 육망성(두 삼각형) — 금빛 + 글로우, 내부 작은 역회전 육망성·사각형
+ const hex=R*.56;
+ const triPath=(a0,r)=>{g.beginPath();for(let j=0;j<3;j++){const a=a0+j*2.0944;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath()};
+ const starPath=()=>{triPath(rotC,hex);triPath(rotC+1.0472,hex)};
+ g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,196,80,.40)';g.lineWidth=9;starPath();g.stroke();g.restore();
+ g.strokeStyle='rgba(3,14,30,.6)';g.lineWidth=4;starPath();g.stroke();
+ g.strokeStyle='rgba(255,228,146,'+(.9+.1*pulse).toFixed(2)+')';g.lineWidth=2.9;starPath();g.stroke();
+ const hex2=R*.34;g.strokeStyle='rgba(120,240,255,.9)';g.lineWidth=1.7;
+ g.beginPath();for(let j=0;j<3;j++){const a=-rotC*1.3+j*2.0944;g.lineTo(Math.cos(a)*hex2,Math.sin(a)*hex2)}g.closePath();g.stroke();
+ g.beginPath();for(let j=0;j<3;j++){const a=-rotC*1.3+1.0472+j*2.0944;g.lineTo(Math.cos(a)*hex2,Math.sin(a)*hex2)}g.closePath();g.stroke();
+ g.strokeStyle='rgba(255,216,107,.7)';g.lineWidth=1.5;g.beginPath();for(let j=0;j<4;j++){const a=rotB*.8+j*1.5708;g.lineTo(Math.cos(a)*R*.47,Math.sin(a)*R*.47)}g.closePath();g.stroke();
+ for(let i=0;i<6;i++){const a=rotA+i*1.0472;g.strokeStyle='rgba(150,244,255,'+(.30+.2*pulse).toFixed(2)+')';g.lineWidth=1.3;g.beginPath();g.moveTo(Math.cos(a)*R*.20,Math.sin(a)*R*.20);g.lineTo(Math.cos(a)*R*.47,Math.sin(a)*R*.47);g.stroke()}
+ // 3-f) 중심 코어 (백색 → 청록 → 금빛 테)
+ let core=g.createRadialGradient(0,0,0,0,0,R*.30);
+ core.addColorStop(0,'rgba(255,255,255,'+(.82+.16*pulse).toFixed(2)+')');core.addColorStop(.34,'rgba(170,246,255,.66)');core.addColorStop(.72,'rgba(46,232,255,.26)');core.addColorStop(1,'rgba(0,184,230,0)');
+ g.fillStyle=core;g.beginPath();g.arc(0,0,R*.30,0,7);g.fill();
+ g.strokeStyle='rgba(255,216,107,'+(.65+.25*pulse).toFixed(2)+')';g.lineWidth=1.8;g.beginPath();g.arc(0,0,R*.19,rotC,rotC+4.71);g.stroke();
+ g.restore();
+ // 4) 이중 광기둥: 바깥 청록 아우라 + 안쪽 백금/금빛 코어
+ let pa=g.createLinearGradient(0,0,0,-PH);
+ pa.addColorStop(0,'rgba(40,205,250,'+(.52*boost).toFixed(3)+')');pa.addColorStop(.30,'rgba(26,170,238,'+(.36*boost).toFixed(3)+')');pa.addColorStop(.68,'rgba(60,170,255,.14)');pa.addColorStop(1,'rgba(60,170,255,0)');
+ g.fillStyle=pa;g.beginPath();g.moveTo(-R*.72,0);g.bezierCurveTo(-R*.56,-PH*.30,-R*.32,-PH*.56,-R*.19,-PH);g.lineTo(R*.19,-PH);g.bezierCurveTo(R*.32,-PH*.56,R*.56,-PH*.30,R*.72,0);g.closePath();g.fill();
+ let pb=g.createLinearGradient(0,0,0,-PH*.96);
+ pb.addColorStop(0,'rgba(255,246,214,'+cl(.58*boost).toFixed(3)+')');pb.addColorStop(.34,'rgba(255,214,102,'+cl(.44*boost).toFixed(3)+')');pb.addColorStop(.72,'rgba(255,179,71,.16)');pb.addColorStop(1,'rgba(255,179,71,0)');
+ g.fillStyle=pb;g.beginPath();g.moveTo(-R*.34,0);g.bezierCurveTo(-R*.26,-PH*.34,-R*.13,-PH*.60,-R*.085,-PH*.96);g.lineTo(R*.085,-PH*.96);g.bezierCurveTo(R*.13,-PH*.60,R*.26,-PH*.34,R*.34,0);g.closePath();g.fill();
+ // 5) 뜨거운 백색 코어 빛줄기 (lighter) + 섬광 세로줄기 2가닥
+ g.save();g.globalCompositeOperation='lighter';
+ let pc=g.createLinearGradient(0,0,0,-PH*.9);
+ pc.addColorStop(0,'rgba(255,255,255,'+cl(.5*boost).toFixed(3)+')');pc.addColorStop(.45,'rgba(220,248,255,.2)');pc.addColorStop(1,'rgba(200,240,255,0)');
+ g.fillStyle=pc;g.beginPath();g.moveTo(-R*.13,0);g.bezierCurveTo(-R*.10,-PH*.32,-R*.05,-PH*.6,-R*.03,-PH*.9);g.lineTo(R*.03,-PH*.9);g.bezierCurveTo(R*.05,-PH*.6,R*.10,-PH*.32,R*.13,0);g.closePath();g.fill();
+ for(const sx of [-R*.30,R*.30]){
+  let ps=g.createLinearGradient(0,0,0,-PH*.66);ps.addColorStop(0,'rgba(190,246,255,'+(.24*boost).toFixed(3)+')');ps.addColorStop(1,'rgba(190,246,255,0)');
+  g.fillStyle=ps;g.fillRect(sx-1.7,-PH*.66,3.4,PH*.66);
  }
  g.restore();
- // 7) 방향 라벨 (남색·청록 테두리 카드 + 화살표)
+ // 6) 2가닥 헬릭스 나선 빛줄기 (청록 + 금빛)
+ g.lineCap='round';
+ const drawHelix=(col,glowCol,ph0)=>{
+  const N=26;let px=0,py=0,first=true;
+  for(let i=0;i<=N;i++){
+   const hh=i/N,yy=-hh*PH*.93;
+   const ang=ph0+hh*1.3*6.2832+t*1.55*spin;
+   const rad=R*.66+(R*.14-R*.66)*hh;
+   const dd=Math.sin(ang)*.5+.5,x=Math.cos(ang)*rad;
+   const base=Math.pow(1-hh,.5)*(.28+.72*dd),lw=Math.max(.7,(1.5+1.7*dd)*(1-.5*hh));
+   if(!first){
+    g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,base*.34*boost);g.strokeStyle=glowCol;g.lineWidth=lw*3.4;g.beginPath();g.moveTo(px,py);g.lineTo(x,yy);g.stroke();
+    g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,base*.98);g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(px,py);g.lineTo(x,yy);g.stroke();
+   }
+   px=x;py=yy;first=false;
+  }
+ };
+ drawHelix('rgba(170,246,255,.98)','rgba(46,232,255,1)',0);
+ drawHelix('rgba(255,224,138,.98)','rgba(255,179,71,1)',3.1416);
+ g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ // 7) 상승 펄스 링 3개
+ for(let j=0;j<3;j++){
+  const pp=(t*(.40+.20*near)+j/3+w.x*.0009)%1;
+  const rr=R*.20+pp*R*.70,yy=-pp*PH*.86;
+  const al=Math.sin(Math.PI*Math.min(1,pp*1.08))*(.50+.30*near);
+  if(al<=.02)continue;
+  const colr=j%2?'255,224,138':'170,246,255';
+  g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba('+colr+','+(al*.38).toFixed(3)+')';g.lineWidth=6.5;g.beginPath();g.ellipse(0,yy,rr,rr*GK*(1-.16*pp),0,0,7);g.stroke();g.restore();
+  g.strokeStyle='rgba('+colr+','+Math.min(1,al*1.15).toFixed(3)+')';g.lineWidth=2.2;g.beginPath();g.ellipse(0,yy,rr,rr*GK*(1-.16*pp),0,0,7);g.stroke();
+ }
+ // 8) 별빛·스파클 28개 (4각 십자 반짝임 + 둥근 빛방울)
+ for(let i=0;i<28;i++){
+  const sp=WARP_SPARK[i];
+  const cyc=(t*sp.sp*spin+sp.ph*.159)%1;
+  const ang=sp.a+cyc*3.1*spin+t*.22;
+  const rad=(sp.r*R)*(1-.32*cyc)+6;
+  const x=Math.cos(ang)*rad,yy=-cyc*PH*.98-6;
+  const fade=Math.sin(Math.PI*Math.min(1,cyc*1.04+.02));
+  const tw=.70+.30*Math.sin(t*5.4+sp.ph*3+i);
+  const sz=(3.4+sp.s*4.0)*(1-.28*cyc)*tw;
+  const al=Math.min(1,fade*(.78+.34*near)*tw);
+  if(al<=.01)continue;
+  const col=sp.col===0?'#8FF4FF':sp.col===1?'#FFE08A':'#FFFFFF';
+  g.save();g.translate(x,yy);
+  if(sp.star){
+   g.rotate(sp.ph+i);
+   const spark=r0=>{g.beginPath();for(let q=0;q<8;q++){const a=q*Math.PI/4,rr0=q%2?r0*.24:r0;g.lineTo(Math.cos(a)*rr0,Math.sin(a)*rr0)}g.closePath()};
+   g.fillStyle=col;g.globalCompositeOperation='lighter';g.globalAlpha=al*.55;spark(sz*2.2);g.fill();
+   g.globalCompositeOperation='source-over';g.globalAlpha=al;spark(sz);g.fill();
+   g.fillStyle='#fff';g.globalAlpha=Math.min(1,al*1.1);spark(sz*.42);g.fill();
+  }else{
+   g.fillStyle=col;g.globalCompositeOperation='lighter';g.globalAlpha=al*.6;g.beginPath();g.arc(0,0,sz*1.6,0,7);g.fill();
+   g.globalCompositeOperation='source-over';g.globalAlpha=al;g.beginPath();g.arc(0,0,sz*.72,0,7);g.fill();
+   g.fillStyle='#fff';g.beginPath();g.arc(-sz*.16,-sz*.16,sz*.32,0,7);g.fill();
+  }
+  g.restore();
+ }
+ // 9) 방향 라벨 배지 (다크 네이비 + 금빛/청록 이중 테두리) — 절대 월드 좌표계로 되돌린 뒤
+ g.restore();g.save();g.lineCap='round';g.lineJoin='round';
  const arrow={N:'▲',S:'▼',E:'▶',W:'◀'}[w.dir]||'◆',sub=arrow+' '+TOWN_WARP_DIR_NAME[w.dir]+' 필드';
- g.save();
- const fs=15.5*k,ss=10.5*k,ly=clamp((w.dir==='S'||w.dir==='E')?w.y+42:w.y-198,26+48*k,CITY_H-26-22*k);
+ const fs=15.5*k,ss=10.5*k;
+ let ly=w.dir==='E'?w.y+70:(w.dir==='W'?w.y-198:w.y-PH-28);
+ ly=clamp(ly,26+48*k,CITY_H-26-22*k);
  g.font='bold '+fs.toFixed(1)+'px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';
  const tw1=g.measureText(w.label).width;
  g.font='bold '+ss.toFixed(1)+'px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';
  const tw2=g.measureText(sub).width;
- const pw=Math.max(tw1,tw2)+26*k,phh=40*k,px=w.x-pw/2,py=ly-phh/2;
- g.fillStyle='rgba(13,32,54,.92)';g.strokeStyle='#6fe6ff';g.lineWidth=1.9*k;g.lineJoin='round';
- g.beginPath();g.roundRect(px,py,pw,phh,10*k);g.fill();g.stroke();
- g.beginPath();g.arc(px+13*k,py+13.5*k,7.4*k,0,7);g.fillStyle='#1e9fd6';g.fill();g.strokeStyle='#d8fbff';g.lineWidth=1.2*k;g.stroke();
- g.beginPath();g.arc(px+13*k,py+13.5*k,3*k,0,7);g.fillStyle='#f2ffff';g.fill();
+ const pw=Math.max(tw1,tw2)+30*k,phh=42*k,px=w.x-pw/2,py=ly-phh/2;
+ g.fillStyle='rgba(3,9,22,.55)';g.beginPath();g.roundRect(px+1.5*k,py+2.5*k,pw,phh,11*k);g.fill();
+ g.fillStyle='rgba(11,25,48,.93)';g.beginPath();g.roundRect(px,py,pw,phh,11*k);g.fill();
+ g.strokeStyle='rgba(255,216,107,'+(.85+.15*pulse).toFixed(2)+')';g.lineWidth=2.0*k;g.beginPath();g.roundRect(px,py,pw,phh,11*k);g.stroke();
+ g.strokeStyle='rgba(111,230,255,.85)';g.lineWidth=1.1*k;g.beginPath();g.roundRect(px+2.6*k,py+2.6*k,pw-5.2*k,phh-5.2*k,8.6*k);g.stroke();
+ g.beginPath();g.arc(px+15*k,py+14*k,7.4*k,0,7);g.fillStyle='#1e9fd6';g.fill();g.strokeStyle='#d8fbff';g.lineWidth=1.2*k;g.stroke();
+ g.beginPath();g.arc(px+15*k,py+14*k,3*k,0,7);g.fillStyle='#f2ffff';g.fill();
  g.textAlign='left';g.textBaseline='middle';
  g.font='bold '+fs.toFixed(1)+'px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';
- g.fillStyle='#eafcff';g.strokeStyle='#0b1a2a';g.lineWidth=2.6*k;g.strokeText(w.label,px+25*k,py+13.5*k);g.fillText(w.label,px+25*k,py+13.5*k);
+ g.fillStyle='#f4fdff';g.strokeStyle='#08152a';g.lineWidth=2.6*k;g.strokeText(w.label,px+27*k,py+14*k);g.fillText(w.label,px+27*k,py+14*k);
  g.font='bold '+ss.toFixed(1)+'px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';
- g.textAlign='center';g.fillStyle='#9fe9ff';g.strokeStyle='#0b1a2a';g.lineWidth=2.2*k;g.strokeText(sub,w.x,py+30.5*k);g.fillText(sub,w.x,py+30.5*k);
+ g.textAlign='center';g.fillStyle='#ffe6a3';g.strokeStyle='#08152a';g.lineWidth=2.2*k;g.strokeText(sub,w.x,py+32*k);g.fillText(sub,w.x,py+32*k);
  g.restore();
 }
 function drawFields(){
@@ -3101,7 +3206,7 @@ cityReveal(g,X,Y,.78);
 if(goal) {ellipse(goal.x,goal.y,20,8,'#fff9');ellipse(goal.x,goal.y,14,5,'#789766')}
 namePlates=[];const visible=(x,y,w,h)=>x+w>=vx0&&x-w<=vx1&&y+90>=vy0&&y-h<=vy1;let queue=[[Y,()=>{if(!dead&&(playerDebuffActive('poison')||playerDebuffActive('bleed')||playerDebuffActive('slow'))){const c=playerDebuffActive('poison')?'#8cf06a':playerDebuffActive('bleed')?'#ff9f7c':'#8ec5ff';g.save();g.strokeStyle=c;g.globalAlpha=.45+.22*Math.sin(performance.now()/230);g.lineWidth=2.2;g.beginPath();g.ellipse(X,Y,29,10.5,0,0,7);g.stroke();g.restore()}hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,90,155)).map(m=>[m.y,()=>drawMonster(m)]),[MERCHANT.y,()=>drawMerchant()],[GUARD.y,()=>drawGuard()]]
 if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y-1,wagonDraw])}
-for(const wg of TOWN_WARP_GATES)if(visible(wg.x,wg.y,190,260))queue.push([wg.y-2,()=>drawTownWarpGate(wg)])
+for(const wg of TOWN_WARP_GATES)if(visible(wg.x,wg.y,200,300))queue.push([wg.y-2,()=>drawTownWarpGate(wg)])
 if(warpPortal&&warpPortal.t>0)queue.push([warpPortal.y,()=>drawWarpPortal()])
 for(let [,fn] of queue.sort((a,b)=>a[0]-b[0]))fn()
 for(let o of drops)if(visible(o.x,o.y,100,90))loot(o)
@@ -4657,7 +4762,7 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231warptown','assets/grandcity/chunk-7.webp?v=20261231warptown'];
+ const core=['assets/grandcity/overview.webp?v=20261231warpfx','assets/grandcity/chunk-7.webp?v=20261231warpfx'];
  const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261230npcv3','assets/npc/npc-006-merchant-talk.webp?v=20261230npcv3','assets/npc/npc-012-guard-walk.webp?v=20261230npcv3'];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
