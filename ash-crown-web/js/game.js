@@ -1586,7 +1586,12 @@ const NPC_CELL=256,NPC_PX=1/0.5248598130841121
 const NPC_ART={
  merchantIdle:{im:null,cols:4,frames:4,scale:0.2391*NPC_PX,base:246},
  merchantTalk:{im:null,cols:4,frames:4,scale:0.2391*NPC_PX,base:247},
- guardWalk:{im:null,cols:8,frames:8,scale:0.2929*NPC_PX,base:245}
+ guardWalk:{im:null,cols:8,frames:8,scale:0.2929*NPC_PX,base:245},
+ // 2026-12-31(npc4): 파일럿 4종 — npc4-manifest.json의 scale_world·base 246·4f×8dir 그대로(월드 배율 = 1×÷S0)
+ guideIdle:{im:null,cols:4,frames:4,scale:0.45555,base:246},guideTalk:{im:null,cols:4,frames:4,scale:0.45555,base:246},
+ receptionistIdle:{im:null,cols:4,frames:4,scale:0.45517,base:246},receptionistTalk:{im:null,cols:4,frames:4,scale:0.45574,base:246},
+ blacksmithIdle:{im:null,cols:4,frames:4,scale:0.48908,base:246},blacksmithTalk:{im:null,cols:4,frames:4,scale:0.48965,base:246},
+ village_chiefIdle:{im:null,cols:4,frames:4,scale:0.43021,base:246},village_chiefTalk:{im:null,cols:4,frames:4,scale:0.43078,base:246}
 }
 function npcSheetRow(d){return (8-(d&7))&7}
 function npcSheetDraw(art,x,y,row,frame){
@@ -1598,6 +1603,37 @@ function npcSheetDraw(art,x,y,row,frame){
 function npcDirRow(x,y,fx,fy){return npcSheetRow((Math.round(Math.atan2(x-fx,y-fy)*4/Math.PI)+8)%8)}
 // 성문 경비병 — 남문 성문 바로 북쪽 통로(남문 광장 남쪽) 사각 순찰. 4구간 전부 cityLine 통과·성벽 그림(y≈4835~) 위쪽 y≤4800
 const GUARD={x:4464,y:4712,path:[[4464,4712],[4656,4712],[4656,4800],[4464,4800]],seg:0,speed:46,row:6,frame:0,frameT:0,greet:0,greetMax:2.6,talkR:132,name:'성문 경비병'}
+// ── 2026-12-31(npc4): 파일럿 NPC 4종 — 001 안내원·002 접수원·005 대장장이·032 마을 촌장 ──
+//   npc4-manifest.json(world 좌표·scale_world·base 246·대사·상호작용) 그대로. 고체 블록은 잡화상 006과 동일한 cityAddSolid(x, y+2, 22, 12).
+//   대사·탭 규칙: 반경 96px(Math.hypot(dx,dy*1.28)) 안에서 탭 → 말풍선 2.6초 + 채팅 로그 3줄, 대화 중 Talk(0.20초/f), 평소 Idle(0.25초/f),
+//   반경 밖에서 탭 → goal={x, y+40} 이동 후 도착하면 대화. 반경 밖이면 남쪽 3방향(S/SW/SE) 중 가까운 쪽을 봄(잡화상과 동일).
+const NPC4=[
+ {id:'NPC_001',key:'guide',name:'초보자 안내원',sub:'초보자 안내',tint:'#7fd8ff',idleKey:'guideIdle',talkKey:'guideTalk',talk:false,x:4458,y:4546,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'처음이시죠? 남문 광장이에요.',lines:['처음이시죠? 발밑 푸른 아치가 남문이에요. 길을 잃으면 분수를 찾으세요.','가방은 오른쪽 위, 스킬은 아래 퀵바에 있어요. 먼저 이웃 마을에서 몬스터를 익혀 보세요.','네 성문 밖으로 길이 이어져요. 남문으로 돌아올 땐 푸른 아치를 기억하세요.']},
+ {id:'NPC_002',key:'receptionist',name:'길드 접수원',sub:'모험가 길드 접수',tint:'#ffd27a',idleKey:'receptionistIdle',talkKey:'receptionistTalk',talk:false,x:4584,y:1968,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'모험가 등록은 여기서 받아요.',lines:['모험가 등록은 여기서 받아요. 이름과 함께할 동료부터 적어 주세요.','길드를 세우려면 오른쪽 벨, 왼쪽 오스카에게 물어보세요.','보스 토벌 기록이 궁금하면 계단 아래 베른에게 가 보세요.']},
+ {id:'NPC_005',key:'blacksmith',name:'대장장이',sub:'대장간',tint:'#ff9f6a',idleKey:'blacksmithIdle',talkKey:'blacksmithTalk',talk:false,x:1404,y:3396,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'칼날에 잔금이 보이는군요.',lines:['칼날에 잔금이 보이는군요. 수리든 강화든 망치부터 대 보게요.','수리 견적은 파벨, 강화 확률은 아델에게 물어보게.','광맥에서 캔 돌은 오웬이도 좋아하지.']},
+ {id:'NPC_032',key:'village_chief',name:'마을 촌장',sub:'마을 촌장',tint:'#b8ffb0',idleKey:'village_chiefIdle',talkKey:'village_chiefTalk',talk:false,x:4440,y:3180,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'길 잃으면 분수를 찾게.',lines:['이 마을은 네 성문이 모두 같은 얼굴이지. 길 잃으면 분수를 찾게.','성문 밖은 저마다 다른 들판으로 이어지네. 남문 밖 이슬꽃 들판부터 다녀오게.','대장간은 서쪽, 거래소는 동쪽, 여관 거리는 남서쪽에 있네.']}
+]
+for(const N of NPC4)cityAddSolid(N.x,N.y+2,22,12)
+function npc4Near(N){return Math.hypot(N.x-X,(N.y-Y)*1.28)<=N.talkR}
+function npc4Talk(N){
+ if(dead||feign)return
+ if(npc4Near(N)){
+  goal=null;enemy=null
+  if(act==='앉기'){face(N.x,N.y);return}
+  N.greet=N.greetMax;N.talk=true;N.frameT=0
+  toast(N.bubble);for(const ln of N.lines)logMsg(N.name+'  ·  '+ln,'#cfe0f5',1)
+  return
+ }
+ if(act==='앉기'){face(N.x,N.y);return}
+ if(auto){auto=false;logMsg('자동 전투 종료','#cfe0f5',1);toast('자동 전투 종료  ·  '+N.name+'에게 이동')}
+ enemy=null;impact=null
+ goal={x:N.x,y:N.y+40,npc4:N.key}
+}
+function tapNpc4(N){npc4Talk(N)}
 // ── 2026-12-31: 마을 4방향 워프게이트 + 안전지대(마을 몬스터·드롭 0) ──
 // 마을(이슬꽃 그랜드시티)은 safeTown: 몬스터 스폰·리스폰·드롭 비활성. 전투 로직·몬스터 정의·스킬/버프 HUD는 그대로 보존한다.
 const TOWN_MAP_FLAGS={id:'iseulflower_grandcity',safeTown:true,spawnEnabled:false}; // 마을 맵 속성
@@ -1794,6 +1830,13 @@ function npcStep(dt){
   G.row=npcSheetRow((Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8)
   G.frameT+=dt;G.frame=Math.floor(G.frameT/0.12)%8
   if(G.greet>0)G.greet=Math.max(0,G.greet-dt)
+ }
+ // 2026-12-31(npc4): 파일럿 4종 — Idle 0.25초/f · Talk 0.20초/f · 대화 반경 안/대화 중에는 플레이어를 8방향으로 바라봄
+ for(const N of NPC4){
+  if(N.greet>0){N.greet=Math.max(0,N.greet-dt);N.talk=N.greet>0}
+  if(npc4Near(N)||N.talk)N.row=npcDirRow(X,Y,N.x,N.y)
+  else N.row=X<N.x-34?1:X>N.x+34?7:0
+  N.frameT+=dt;N.frame=Math.floor(N.frameT/(N.talk?0.20:0.25))%4
  }
 }
 function cityRelocate(x,y){
@@ -2944,7 +2987,7 @@ if(dist(obj)<=range&&clear(X,Y,obj.x,obj.y)){face(obj.x,obj.y)
 if(enemy&&t<atkReadyAt){walk=0}
 else if(enemy&&jobClass==='gunner'&&gear[1]&&kind===10&&gunReload>0){walk=0}
 else if(enemy){if(attackHitType()==='magic'){begin('시전');castKind='basic';impact=obj;a=carry;elapsed=a*times[act].at(-1)/duration();walk=0}else{a=carry;impact=obj;if(jobClass==='gunner'&&gear[1]){gunSide^=1;gunShotDir=d;}walk=0}}
-else{if(obj.mapMove){if(auto){toast('목적지 도착  ·  자동 전투 재개');logMsg('맵 자동이동 완료  ·  자동 전투 재개','#9fe6ff',1)}else toast('목적지에 도착했습니다')}else if(obj.collect){southCollect();goal=null}else if(obj.id){picking=obj;begin('줍기')}else if(obj.shop){goal=null;shopTab='buy';openMoss('상점',true)}else if(obj.guard){const near=guardNear();goal=null;if(near){GUARD.greet=GUARD.greetMax;toast('성문 경비 중입니다.');logMsg('성문 경비병  ·  성문 경비 중입니다.','#cfe0f5',1)}else goal={x:GUARD.x,y:GUARD.y+44,guard:true}}goal=null}}
+else{if(obj.mapMove){if(auto){toast('목적지 도착  ·  자동 전투 재개');logMsg('맵 자동이동 완료  ·  자동 전투 재개','#9fe6ff',1)}else toast('목적지에 도착했습니다')}else if(obj.collect){southCollect();goal=null}else if(obj.id){picking=obj;begin('줍기')}else if(obj.shop){goal=null;shopTab='buy';openMoss('상점',true)}else if(obj.guard){const near=guardNear();goal=null;if(near){GUARD.greet=GUARD.greetMax;toast('성문 경비 중입니다.');logMsg('성문 경비병  ·  성문 경비 중입니다.','#cfe0f5',1)}else goal={x:GUARD.x,y:GUARD.y+44,guard:true}}else if(obj.npc4){const N=NPC4.find(v=>v.key===obj.npc4);goal=null;if(N&&npc4Near(N))npc4Talk(N)}goal=null}}
 else{let [u,v]=route(X,Y,obj.x,obj.y);dx=u-X;dy=v-Y;if(rangedGun&&u===obj.x&&v===obj.y&&dist(obj)>range){const fraction=Math.min(1,178*buffBonus().moveMul*dt/Math.max(.001,dist(obj)-range+.001));dx*=fraction;dy*=fraction}}}
 if(dx||dy){face(X+dx,Y+dy);let speed=Math.min(obj?1:Infinity,178*buffBonus().moveMul*dt/Math.hypot(dx,dy*1.28))
 let [u,v]=move(X,Y,X+dx*speed,Y+dy*speed);walk=jobClass==="novice"?walk+((u===X&&v===Y)?0:dt):((u===X&&v===Y)?0:walk+Math.hypot(u-X,(v-Y)*1.28)/178);X=u;Y=v}
@@ -3141,6 +3184,44 @@ function drawGuard(){
  g.strokeText(nw,px+23*k,py+ph/2+0.5*k);g.fillText(nw,px+23*k,py+ph/2+0.5*k)
  g.fillStyle='#1b2a40e0';g.beginPath();g.moveTo(G.x-5*k,py+ph);g.lineTo(G.x+5*k,py+ph);g.lineTo(G.x,py+ph+5*k);g.closePath();g.fill()
  g.restore()
+}
+// 2026-12-31(npc4): 파일럿 NPC 4종 드로우 — 발밑 그림자·금테 링·Idle/Talk 시트(8방향) · 이름표(남색·금테 카드) · 탭 말풍선(2.6초)
+function drawNpc4(N){
+ const k=1/z,art=N.talk?NPC_ART[N.talkKey]:NPC_ART[N.idleKey],hasSub=!!(N.sub&&N.sub!==N.name)
+ ellipse(N.x,N.y,27,9,'#3a243344')
+ g.save();g.beginPath();g.ellipse(N.x,N.y,32,11,0,0,7);g.strokeStyle='#ffe7a070';g.lineWidth=2.2;g.stroke();g.restore()
+ npcSheetDraw(art,N.x,N.y,N.row,N.frame)
+ // 이름표 + 역할 배지
+ g.save()
+ g.font='bold '+(14.5*k).toFixed(1)+'px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif'
+ const tw=g.measureText(N.name).width,pw=Math.min(170*k,Math.max(88*k,tw+44*k)),ph=(hasSub?42:30)*k,px=N.x-pw/2,py=N.y-(hasSub?146:130)*k
+ g.fillStyle='#1b2a40e0';g.strokeStyle='#ffd98f';g.lineWidth=1.7*k;g.lineJoin='round'
+ g.beginPath();g.roundRect(px,py,pw,ph,10*k);g.fill();g.stroke()
+ const bx=px+14*k,by=py+(hasSub?15.5*k:ph/2)
+ g.beginPath();g.arc(bx,by,8*k,0,7);g.fillStyle=N.tint||'#e8aa41';g.fill();g.strokeStyle='#342430';g.lineWidth=1.4*k;g.stroke()
+ g.beginPath();g.arc(bx,by,3*k,0,7);g.fillStyle='#fff9e6';g.fill()
+ g.textAlign='left';g.textBaseline='middle'
+ g.font='bold '+((hasSub?14.5:13.5)*k).toFixed(1)+'px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif'
+ g.fillStyle='#ffe9a8';g.strokeStyle='#342430';g.lineWidth=2.6*k
+ g.strokeText(N.name,px+27*k,py+(hasSub?15.5*k:ph/2+0.5*k));g.fillText(N.name,px+27*k,py+(hasSub?15.5*k:ph/2+0.5*k))
+ if(hasSub){
+  g.font='bold '+(10.5*k).toFixed(1)+'px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';g.textAlign='center'
+  g.fillStyle='#e9f2ff';g.strokeStyle='#342430';g.lineWidth=2.2*k;g.strokeText(N.sub,N.x,py+32.5*k);g.fillText(N.sub,N.x,py+32.5*k)
+ }
+ g.fillStyle='#1b2a40e0';g.beginPath();g.moveTo(N.x-6*k,py+ph);g.lineTo(N.x+6*k,py+ph);g.lineTo(N.x,py+ph+6*k);g.closePath();g.fill()
+ g.restore()
+ // 말풍선 (탭/도착 시 2.6초) — 이름표 위에 띄운다
+ if(N.greet>0){
+  g.save();g.globalAlpha=Math.min(1,N.greet*4)
+  g.font='bold '+(12.5*k).toFixed(1)+'px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif'
+  const s=N.bubble,tw2=g.measureText(s).width+20*k,th=28*k,bx2=N.x-tw2/2,bt=N.y-(hasSub?178:162)*k-th
+  g.fillStyle='#fff9e8f2';g.strokeStyle='#6b4f2a';g.lineWidth=1.8*k;g.lineJoin='round'
+  g.beginPath();g.roundRect(bx2,bt,tw2,th,9*k);g.fill();g.stroke()
+  g.beginPath();g.moveTo(N.x-4.5*k,bt+th-0.8*k);g.lineTo(N.x+4.5*k,bt+th-0.8*k);g.lineTo(N.x,bt+th+6*k);g.closePath();g.fillStyle='#fff9e8f2';g.fill();g.strokeStyle='#6b4f2a';g.lineWidth=1.8*k;g.stroke()
+  g.fillStyle='#fff9e8f2';g.fillRect(N.x-4*k,bt+th-1.8*k,8*k,2.4*k)
+  g.fillStyle='#2a2218';g.textAlign='center';g.textBaseline='middle';g.fillText(s,N.x,bt+th/2+0.4*k)
+  g.restore()
+ }
 }
 function loot(o){
 let it=o&&byId(o.id);if(!it)return;g.save();g.translate(o.x,o.y);ellipse(0,0,29,9,'#935a2455');ellipse(0,0,23,6,'#ffee8d');g.translate(0,-22+sin(t*4)*3);circle(0,0,22,'#fff5daed');g.save()
@@ -3432,7 +3513,7 @@ if(goal){/* 2026-12-31(mapmove): 자동이동 목적지 핀 — 금색 링 + 깃
  g.save();g.strokeStyle='rgba(255,224,138,'+(.7+.25*gp).toFixed(2)+')';g.lineWidth=4.2;g.lineCap='round';g.beginPath();g.moveTo(goal.x,goal.y-6);g.lineTo(goal.x,goal.y-98+bob);g.stroke();
  g.fillStyle='#ffe08a';g.strokeStyle='#6d4a12';g.lineWidth=2.8;g.lineJoin='round';g.beginPath();g.moveTo(goal.x,goal.y-100+bob);g.lineTo(goal.x+46,goal.y-86+bob);g.lineTo(goal.x,goal.y-70+bob);g.closePath();g.fill();g.stroke();g.restore();
  label(goal.x,goal.y-120+bob,'목적지','#fff3b0',20)}
-namePlates=[];const visible=(x,y,w,h)=>x+w>=vx0&&x-w<=vx1&&y+90>=vy0&&y-h<=vy1;let queue=[[Y,()=>{if(!dead&&(playerDebuffActive('poison')||playerDebuffActive('bleed')||playerDebuffActive('slow'))){const c=playerDebuffActive('poison')?'#8cf06a':playerDebuffActive('bleed')?'#ff9f7c':'#8ec5ff';g.save();g.strokeStyle=c;g.globalAlpha=.45+.22*Math.sin(performance.now()/230);g.lineWidth=2.2;g.beginPath();g.ellipse(X,Y,29,10.5,0,0,7);g.stroke();g.restore()}hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,90,155)).map(m=>[m.y,()=>drawMonster(m)]),...(isFieldMap()?[]:[[MERCHANT.y,()=>drawMerchant()],[GUARD.y,()=>drawGuard()]])]
+namePlates=[];const visible=(x,y,w,h)=>x+w>=vx0&&x-w<=vx1&&y+90>=vy0&&y-h<=vy1;let queue=[[Y,()=>{if(!dead&&(playerDebuffActive('poison')||playerDebuffActive('bleed')||playerDebuffActive('slow'))){const c=playerDebuffActive('poison')?'#8cf06a':playerDebuffActive('bleed')?'#ff9f7c':'#8ec5ff';g.save();g.strokeStyle=c;g.globalAlpha=.45+.22*Math.sin(performance.now()/230);g.lineWidth=2.2;g.beginPath();g.ellipse(X,Y,29,10.5,0,0,7);g.stroke();g.restore()}hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,90,155)).map(m=>[m.y,()=>drawMonster(m)]),...(isFieldMap()?[]:[[MERCHANT.y,()=>drawMerchant()],[GUARD.y,()=>drawGuard()],...NPC4.map(N=>[N.y,()=>drawNpc4(N)])])]
 if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y-1,wagonDraw])}
 for(const wg of activeGates())if(visible(wg.x,wg.y,200,300))queue.push([wg.y-2,()=>drawTownWarpGate(wg)])
  if(isFieldMap()&&visible(SOUTH_FIELD.boss.x,SOUTH_FIELD.boss.y,470,470))queue.push([SOUTH_FIELD.boss.y-449,()=>drawSouthBossZone()])
@@ -3687,7 +3768,7 @@ function drawSlot(x,y,size,gidx){
  }
  if(id===QB_POTION){
   mRect(x,y,size,size,rad,'#11263b',autoPotion?'#7df1a3':'#c0cddc',autoPotion?2.4*s:1.3*s);
-  mSlotGlyph('vial',x+size*.43,y+size*.5,size*.52);
+  if(!drawItemBitmap(g,ITEM_ICON.potion,x+size*.08,y+size*.07,size*.70,size*.70))mSlotGlyph('vial',x+size*.43,y+size*.5,size*.52);
   mT('포션',x+size*.5,y+size*.82,Math.max(8,size*.2),'#e8f1ff','center',700,'#0a1226cc',size-3);
   mT('E',x+7*s,y+7*s,Math.max(8,9.5*s),'#dce8f6','center',700,'#0a1226cc',22*s);
   mT('×'+potN,x+size-3*s,y+size*.82,Math.max(8,size*.21),'#ffe9a8','right',800,'#0a1226cc',size*.6);
@@ -3764,7 +3845,7 @@ function drawQuick(){
   mRect(gx,gy,gs,gs,Math.min(10*s,gs*.17),'#11263b','#ffda47',2.2*s);
   if(src)drawSlotIcon(src.icon?skillImgs[src.icon]:null,gx+2*s,gy+2*s,gs-4*s,Math.min(8*s,gs*.14),src);
   else if(id===QB_SIT)mSlotGlyph('sit',gx+gs/2,gy+gs*.45,gs*.6);
-  else if(id===QB_POTION)mSlotGlyph('vial',gx+gs/2,gy+gs*.5,gs*.52);
+  else if(id===QB_POTION){if(!drawItemBitmap(g,ITEM_ICON.potion,gx+gs*.1,gy+gs*.08,gs*.72,gs*.72))mSlotGlyph('vial',gx+gs/2,gy+gs*.5,gs*.52)}
   g.restore();
   if(!inBar)mT(sp?'퀵바 안에서만 옮길 수 있습니다':'여기에 놓으면 해제',gx+gs/2,gy-12*s,Math.max(9,11*s),'#ffe9a8','center',800,'#0a1226cc');
  }
@@ -4106,12 +4187,12 @@ function tap(x,y){
  const drop=pick(drops,22,hitR+16),m=pick(monsters.filter(o=>o.hp>0),36,hitR+10);
  const node=isFieldMap()&&typeof ACSouth!=='undefined'?pick((ACSouth.data.objects||[]).filter(o=>o.reward).map(o=>({x:o.x,y:o.y-26,o})),0,Math.max(52,hitR+18))?.o||null:null;
  const gate=pick(activeGates().map(g0=>({x:g0.x,y:g0.y-24,gate:g0})),0,Math.max(64,hitR+26))?.gate||null;
- const npc=(!drop&&!m&&!gate&&!node&&!isFieldMap())?pick([{x:MERCHANT.x,y:MERCHANT.y-42,who:'merchant'},{x:GUARD.x,y:GUARD.y-42,who:'guard'}],0,Math.max(52,hitR+10)):null;
+ const npc=(!drop&&!m&&!gate&&!node&&!isFieldMap())?pick([{x:MERCHANT.x,y:MERCHANT.y-42,who:'merchant'},{x:GUARD.x,y:GUARD.y-42,who:'guard'},...NPC4.map(N=>({x:N.x,y:N.y-42,who:'npc4',npc:N}))],0,Math.max(52,hitR+10)):null;
  if(seated){
   // 앉은 상태: 이동·기립하지 않고 방향만 전환(대상 선택은 유지). 일어서기는 앉기 스킬 재사용으로만.
   if(gate){face(gate.x,gate.y);return}
   if(node){face(node.x,node.y);return}
-  if(npc&&!isFieldMap()){if(npc.who==='guard'){face(GUARD.x,GUARD.y);return}if(merchantNear()){shopTab='buy';openMoss('상점',true)}else face(MERCHANT.x,MERCHANT.y);return}
+  if(npc&&!isFieldMap()){if(npc.who==='guard'){face(GUARD.x,GUARD.y);return}if(npc.who==='npc4'){face(npc.npc.x,npc.npc.y);return}if(merchantNear()){shopTab='buy';openMoss('상점',true)}else face(MERCHANT.x,MERCHANT.y);return}
   if(drop){goal=drop;enemy=null;face(drop.x,drop.y)}
   else if(m){goal=null;enemy=m;face(m.x,m.y)}
   else if(valid(x,y)){goal=null;if(Math.hypot(x-X,y-Y)>4)d=(Math.round(Math.atan2(x-X,y-Y)*4/Math.PI)+8)%8}
@@ -4122,7 +4203,7 @@ function tap(x,y){
  else if(m){goal=null;enemy=m}
  else if(node){enemy=null;if(Math.hypot(X-node.x,Y-node.y)<=96){southCollect()}else{goal={x:node.x,y:node.y-8,collect:node.id};toast('채집물로 이동')}}
  else if(gate){enemy=null;if(isFieldMap()){if(southInGate())returnToTown();else{goal={x:gate.x,y:gate.y,gate:gate.id};toast(gate.label+' 워프게이트로 이동')}}else if(inWarpGate(gate))warpGateUse(gate);else{goal={x:gate.x,y:gate.y,gate:gate.id};toast(gate.label+' 워프게이트로 이동')}}
- else if(npc){if(npc.who==='guard')tapGuard();else tapMerchant();return}
+ else if(npc){if(npc.who==='guard')tapGuard();else if(npc.who==='npc4')tapNpc4(npc.npc);else tapMerchant();return}
  else if(valid(x,y)){goal={x,y};enemy=null}
  else toast('이곳은 지나갈 수 없습니다');
 }
@@ -4508,7 +4589,7 @@ function openMoss(mk,fromMerchant){
    }
    if(shopTab==='sell'){renderShopSell(body,head);
    }else{
-  const pp=potionPrice();mRowUi(body,{title:'포션  ·  보유 ×'+potN,desc:'사용하면 HP 40 회복 (재사용 1.2초).  퀵바의 [포션] 약병 또는 E 키 · 약병의 [자동] 배지로 자동 사용 ON/OFF.'+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(30-pp)+' 골드':''),btn:pp+' 골드 구매',btnPri:wallet>=pp,disabled:wallet<pp,action:()=>{if(wallet<pp)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+POTION_WT>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=pp;potN++;save();logMsg('포션 구입  −'+pp+' 골드  (보유 ×'+potN+')','#ffdf8c',2);openMoss('상점')}});
+  const pp=potionPrice();mRowUi(body,{iconSrc:ITEM_ICON_SRC.potion,title:'포션  ·  보유 ×'+potN,desc:'사용하면 HP 40 회복 (재사용 1.2초).  퀵바의 [포션] 약병 또는 E 키 · 약병의 [자동] 배지로 자동 사용 ON/OFF.'+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(30-pp)+' 골드':''),btn:pp+' 골드 구매',btnPri:wallet>=pp,disabled:wallet<pp,action:()=>{if(wallet<pp)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+POTION_WT>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=pp;potN++;save();logMsg('포션 구입  −'+pp+' 골드  (보유 ×'+potN+')','#ffdf8c',2);openMoss('상점')}});
   note('보유 골드 '+wallet.toLocaleString('ko-KR')+' 골드  ·  몬스터를 처치하면 경험치와 골드를 얻습니다.');
   [['pistol0',60],['rifle0',60],['pistol1',90],['pistol2',120],['pistol3',150],['rifle1',120],['bow0',60],['staff0',60]].forEach(([wid,basePrice])=>{const price=shopBuyPrice(basePrice);const it=byId(wid);if(!it)return;mRowUi(body,{title:it.name+'  ·  보유 ×'+(itemsHeld[wid]|0),desc:it.desc+'  ·  '+statLine(it).replace(/<[^>]+>/g,''),btn:price+' 골드 구매',btnPri:wallet>=price,disabled:wallet<price,action:()=>{if(wallet<price)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+itemWt(it)>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=price;itemsHeld[wid]=(itemsHeld[wid]|0)+1;save();logMsg(it.name+' 구입  −'+price+' 골드  (보유 ×'+itemsHeld[wid]+')','#ffdf8c',2);openMoss('상점')}})});
    }
@@ -4676,11 +4757,17 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
  else {path('M-10 8 L0 -10 L10 8 Z','#c7d9ee','#22344d')}
  q.restore();
 }
+// ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
+//   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
+//   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231npc4items6',mpPotion:'assets/items/item_mana_potion.webp?v=20261231npc4items6',antidote:'assets/items/item_antidote.webp?v=20261231npc4items6',whitePotion:'assets/items/item_white_potion.webp?v=20261231npc4items6',elixir:'assets/items/item_elixir.webp?v=20261231npc4items6',herb:'assets/items/item_herb.webp?v=20261231npc4items6'};
+const ITEM_ICON={};
+function drawItemBitmap(q,im,x,y,w,h){if(!im||!(im.naturalWidth||im.width))return false;q.drawImage(im,x,y,w,h);return true}
 function drawItemIcon(cv,it){
  const q=cv.getContext('2d'),W0=cv.width,H0=cv.height;
  q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W0,H0);
  q.save();q.translate(W0/2,H0*.52);
- if(it&&it.potion){drawGearGlyph(q,'potion',0,0,H0*.64);q.restore();return}
+ if(it&&it.potion){if(!drawItemBitmap(q,ITEM_ICON.potion,-W0/2,-H0/2,W0,H0))drawGearGlyph(q,'potion',0,0,H0*.64);q.restore();return}
  if(it&&it.etc==='stone'){drawGearGlyph(q,'stone',0,0,H0*.64);q.restore();return}
  if(it&&it.etc==='holywater'){drawGearGlyph(q,'holywater',0,0,H0*.64);q.restore();return}
  if(!it){drawGearGlyph(q,'armor',0,0,H0*.64);q.restore();return}
@@ -5026,8 +5113,14 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231mapmove','assets/grandcity/chunk-7.webp?v=20261231mapmove'];
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261230npcv3','assets/npc/npc-006-merchant-talk.webp?v=20261230npcv3','assets/npc/npc-012-guard-walk.webp?v=20261230npcv3'];
+ const core=['assets/grandcity/overview.webp?v=20261231npc4items6','assets/grandcity/chunk-7.webp?v=20261231npc4items6'];
+ // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231npc4items6','assets/npc/npc-006-merchant-talk.webp?v=20261231npc4items6','assets/npc/npc-012-guard-walk.webp?v=20261231npc4items6',
+  'assets/npc/npc-001-guide-idle.webp?v=20261231npc4items6','assets/npc/npc-001-guide-talk.webp?v=20261231npc4items6',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20261231npc4items6','assets/npc/npc-002-receptionist-talk.webp?v=20261231npc4items6',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231npc4items6','assets/npc/npc-005-blacksmith-talk.webp?v=20261231npc4items6',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20261231npc4items6','assets/npc/npc-032-village_chief-talk.webp?v=20261231npc4items6'];
+ const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
  const sheetUrls=Array.from({length:10},(_,i)=>'assets/sheet_'+i+'.webp');
@@ -5037,7 +5130,7 @@ async function boot(){
  const jobUrls=savedJob==='thief'?['assets/characters/thief-0.webp','assets/characters/thief-1.webp']
   :savedJob==='archer'?['assets/characters/archer-m.webp','assets/characters/archer-f.webp']
   :savedJob==='mage'?['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp']:[];
- const urls=[...core,...npcUrls,...gunUrls,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
+ const urls=[...core,...npcUrls,...itemUrls,...gunUrls,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
  const total=urls.length;let doneCount=0;
  const progress=()=>{if(busyEl)busyEl.textContent='이슬꽃 성곽도시 불러오는 중… '+Math.round(doneCount/total*100)+'% ('+doneCount+'/'+total+')'};
  progress();
@@ -5050,15 +5143,18 @@ async function boot(){
   await Promise.all(failIdx.map(async i=>{const im=await loadImg(urls[i]);if(im)imgs[i]=im}));
  }
  const bad=urls.filter((u,i)=>!imgs[i]);
- const fatal=bad.filter(u=>core.includes(u)||core2.includes(u)||sheetUrls.includes(u)||gunUrls.includes(u)||npcUrls.includes(u));
+ const fatal=bad.filter(u=>core.includes(u)||core2.includes(u)||sheetUrls.includes(u)||gunUrls.includes(u)||npcUrls.includes(u)||itemUrls.includes(u));
  if(fatal.length){const msg='에셋 로드 실패: '+fatal.join(', ');if(busyEl)busyEl.textContent=msg;console.error('[boot] '+msg);throw new Error(msg)}
  if(bad.length)console.warn('[boot] 필수 에셋 일부 누락 — 게임은 계속 진행',bad);
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20261231mapmove').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20261231npc4items6').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
+ NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)
+ NPC_ART.blacksmithIdle.im=imgs[p++]||null;NPC_ART.blacksmithTalk.im=imgs[p++]||null;NPC_ART.village_chiefIdle.im=imgs[p++]||null;NPC_ART.village_chiefTalk.im=imgs[p++]||null;
+ ITEM_ICON.potion=imgs[p++]||null;ITEM_ICON.mpPotion=imgs[p++]||null;ITEM_ICON.antidote=imgs[p++]||null;ITEM_ICON.whitePotion=imgs[p++]||null;ITEM_ICON.elixir=imgs[p++]||null;ITEM_ICON.herb=imgs[p++]||null; // 2026-12-31(items6)
  for(let gi=0;gi<gunKeys.length;gi++){const im=imgs[p++];if(im)gunArt[gunKeys[gi]]=im}
  sheets=imgs.slice(p,p+10).map(im=>im||BLANK);p+=10;
  sheets.push(imgs[p++]||BLANK);
