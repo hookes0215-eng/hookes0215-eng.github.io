@@ -1692,13 +1692,13 @@ const SOUTH_FIELD={
  gate:{x:4608,y:240,radius:74},boss:{x:4608,y:5376,radius:450,name:'이슬뿔 수호수',lv:10},
  returnTown:{x:4604,y:5780},
  rows:[
-  {zone:'S1',kindIndex:9,name:'네잎클로버 토끼',lv:1,hp:58,atk:6,base:9,job:6,respawn:9,cx:4192,cy:1064,r:600,aggro:false,debuff:null},
-  {zone:'S2',kindIndex:4,name:'꿀방울벌',lv:2,hp:76,atk:8,base:11,job:7,respawn:10,cx:5536,cy:1456,r:650,aggro:false,debuff:{id:'poison',chance:.10,dur:3}},
-  {zone:'S3',kindIndex:2,name:'잎사귀 장수풍뎅이',lv:3,hp:105,atk:10,base:14,job:9,respawn:12,cx:2552,cy:1744,r:780,aggro:false,debuff:null},
-  {zone:'S4',kindIndex:6,name:'꽃선인장',lv:4,hp:137,atk:13,base:16,job:10,respawn:14,cx:7112,cy:2104,r:820,aggro:false,debuff:{id:'poison',chance:.10,dur:3}},
-  {zone:'S5',kindIndex:3,name:'이슬꼬리여우',lv:6,hp:201,atk:16,base:21,job:13,respawn:15,cx:2896,cy:3920,r:910,aggro:false,debuff:null},
-  {zone:'S6',kindIndex:8,name:'줄무늬멧돼지',lv:8,hp:278,atk:21,base:25,job:16,respawn:18,cx:6440,cy:4016,r:930,aggro:true,debuff:null},
-  {zone:'S7',kindIndex:8,name:'줄무늬멧돼지',lv:10,hp:365,atk:25,base:30,job:19,respawn:22,cx:3256,cy:5136,r:624,aggro:true,debuff:null}
+  {zone:'S1',kindIndex:9,name:'네잎클로버 토끼',lv:1,hp:50,atk:7,base:2,job:1,respawn:9,cx:4192,cy:1064,r:600,aggro:false,debuff:null},
+  {zone:'S2',kindIndex:4,name:'꿀방울벌',lv:2,hp:60,atk:9,base:6,job:2,respawn:10,cx:5536,cy:1456,r:650,aggro:false,debuff:{id:'poison',chance:.10,dur:3}},
+  {zone:'S3',kindIndex:2,name:'잎사귀 장수풍뎅이',lv:3,hp:80,atk:11,base:8,job:3,respawn:12,cx:2552,cy:1744,r:780,aggro:false,debuff:null},
+  {zone:'S4',kindIndex:6,name:'꽃선인장',lv:4,hp:95,atk:13,base:12,job:5,respawn:14,cx:7112,cy:2104,r:820,aggro:false,debuff:{id:'poison',chance:.10,dur:3}},
+  {zone:'S5',kindIndex:3,name:'이슬꼬리여우',lv:6,hp:130,atk:18,base:14,job:12,respawn:15,cx:2896,cy:3920,r:910,aggro:false,debuff:null},
+  {zone:'S6',kindIndex:8,name:'줄무늬멧돼지',lv:8,hp:170,atk:22,base:19,job:15,respawn:18,cx:6440,cy:4016,r:930,aggro:true,debuff:null},
+  {zone:'S7',kindIndex:8,name:'줄무늬멧돼지',lv:10,hp:234,atk:30,base:28,job:18,respawn:22,cx:3256,cy:5136,r:624,aggro:true,debuff:null}
  ],
  drops:{
   S1:[['stone0',18,1],['shoes0',0.4,1]],
@@ -1717,14 +1717,14 @@ const WEST_FIELD={
  gate:{x:8976,y:3072,radius:74},returnTown:{x:165,y:1565},
  bridges:[[4960,1760],[4360,4312]],
  rows:[
-  {zone:'W1',kindIndex:2,name:'잎사귀 장수풍뎅이',lv:8,hp:267,atk:20,base:25,job:15,respawn:14,cx:7552,cy:2976,r:720,aggro:false},
-  {zone:'W2',kindIndex:3,name:'이슬꼬리여우',lv:9,hp:301,atk:22,base:27,job:17,respawn:16,cx:7336,cy:1344,r:750,aggro:false},
-  {zone:'W3',kindIndex:8,name:'줄무늬멧돼지',lv:10,hp:365,atk:25,base:30,job:19,respawn:18,cx:6736,cy:4624,r:808,aggro:true},
-  {zone:'W4',kindIndex:6,name:'꽃선인장',lv:11,hp:393,atk:26,base:32,job:20,respawn:19,cx:5752,cy:2384,r:670,aggro:false},
-  {zone:'W5',kindIndex:5,name:'진주해파리',lv:12,hp:437,atk:29,base:34,job:21,respawn:20,cx:3488,cy:4520,r:770,aggro:true},
-  {zone:'W6',kindIndex:7,name:'고블린주술사',lv:13,hp:482,atk:32,base:36,job:23,respawn:22,cx:2904,cy:2880,r:900,aggro:true},
-  {zone:'W7',kindIndex:1,name:'빨간 아기 드래곤',lv:14,hp:552,atk:35,base:39,job:24,respawn:24,cx:1328,cy:3736,r:805,aggro:true},
-  {zone:'W8',kindIndex:0,name:'바위골렘',lv:15,hp:695,atk:36,base:42,job:26,respawn:26,cx:1728,cy:1440,r:920,aggro:true}
+  {zone:'W1',kindIndex:2,name:'잎사귀 장수풍뎅이',lv:8,hp:169,atk:22,base:19,job:15,respawn:14,cx:7552,cy:2976,r:720,aggro:false},
+  {zone:'W2',kindIndex:3,name:'이슬꼬리여우',lv:9,hp:198,atk:24,base:20,job:16,respawn:16,cx:7336,cy:1344,r:750,aggro:false},
+  {zone:'W3',kindIndex:8,name:'줄무늬멧돼지',lv:10,hp:234,atk:30,base:28,job:18,respawn:18,cx:6736,cy:4624,r:808,aggro:true},
+  {zone:'W4',kindIndex:6,name:'꽃선인장',lv:11,hp:284,atk:32,base:38,job:28,respawn:19,cx:5752,cy:2384,r:670,aggro:false},
+  {zone:'W5',kindIndex:5,name:'진주해파리',lv:12,hp:405,atk:34,base:45,job:32,respawn:20,cx:3488,cy:4520,r:770,aggro:true},
+  {zone:'W6',kindIndex:7,name:'고블린주술사',lv:13,hp:495,atk:39,base:57,job:38,respawn:22,cx:2904,cy:2880,r:900,aggro:true},
+  {zone:'W7',kindIndex:1,name:'빨간 아기 드래곤',lv:14,hp:426,atk:42,base:59,job:40,respawn:24,cx:1328,cy:3736,r:805,aggro:true},
+  {zone:'W8',kindIndex:0,name:'바위골렘',lv:15,hp:534,atk:46,base:66,job:44,respawn:26,cx:1728,cy:1440,r:920,aggro:true}
  ],
  drops:{
   W1:[['stone0',30,1],['shield1',0.32,1]],
@@ -1783,7 +1783,7 @@ function enterField(mapId){
  for(const k in warpGateState)delete warpGateState[k];
  mapClearTransient();
  if(mapId===MAP_SOUTH){if(!southMonsters)buildSouthMonsters();monsters.splice(0,monsters.length,...southMonsters)}
- else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20261231v131').then(im=>{if(im)westBg=im})}
+ else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20261231roexp').then(im=>{if(im)westBg=im})}
  const fd=fieldDef();
  X=fd.spawn[0];Y=fd.spawn[1];d=0;
  fieldGateLock=false;
@@ -2003,8 +2003,16 @@ clearTownSpawn(); // 2026-12-31: 마을은 몬스터 0마리 · 바닥 드롭 0�
 function toast(s){msg=s;until=t+2.3}
 function hpMax(){const t=statTotals(),gs=gearStats(),sb=passiveBonus();return 100+(lvBase-1)*15+t.VIT*5+gs.hp+sb.hp}
 function mpMax(){const t=statTotals(),gs=gearStats(),sb=passiveBonus();return 100+t.INT*5+gs.mp+sb.mp}
-function expNeed(){return 40+lvBase*25}
-function jobNeed(){return 30+lvJob*15}
+// ═══════════ 2026-12-31(v1.32): 원작 Ragnarok Online Pre-Renewal 1.0× 레벨·경험치 테이블 ═══════════
+// 출처: rAthena db/pre-re/job_exp.yml (master 086206f597983c38250cd078fd9bbcf10b4d8c34 · 2026-12-31)
+//   https://raw.githubusercontent.com/rathena/rathena/master/db/pre-re/job_exp.yml
+//   BaseExp  Level 1→98 (Lv.98→99 = 99,999,998) · Novice JobExp 1→9 · 1st Class JobExp 1→49
+const BASE_LV_MAX=99;
+const BASE_EXP_TABLE=[9,16,25,36,77,112,153,200,253,320,385,490,585,700,830,970,1120,1260,1420,1620,1860,1990,2240,2504,2950,3426,3934,4474,6889,7995,9174,10425,11748,13967,15775,17678,19677,21773,30543,34212,38065,42102,46323,53026,58419,64041,69892,75973,102468,115254,128692,142784,157528,178184,196300,215198,234879,255341,330188,365914,403224,442116,482590,536948,585191,635278,687211,740988,925400,1473746,1594058,1718928,1848355,1982340,2230113,2386162,2547417,2713878,3206160,3681024,4022472,4377024,4744680,5125440,5767272,6204000,6655464,7121664,7602600,9738720,11649960,13643520,18339300,23836800,35658000,48687000,58135000,99999998];
+const NOVICE_JOB_EXP_TABLE=[10,18,28,40,91,151,205,268,340];
+const FIRST_JOB_EXP_TABLE=[30,43,58,76,116,180,220,272,336,520,604,699,802,948,1125,1668,1937,2226,3040,3988,5564,6272,7021,9114,11473,15290,16891,18570,23229,28359,36478,39716,43088,52417,62495,78160,84175,90404,107611,125915,153941,191781,204351,248352,286212,386371,409795,482092,509596];
+function expNeed(){return BASE_EXP_TABLE[Math.max(0,Math.min(BASE_LV_MAX,lvBase)-1)]||0}
+function jobNeed(){const t=curClass().tier>=1?FIRST_JOB_EXP_TABLE:NOVICE_JOB_EXP_TABLE;return t[Math.max(0,Math.min(t.length,lvJob)-1)]||0}
 const NOVICE_JOB_MAX=10,FIRST_JOB_MAX=50
 function logMsg(s,col,ch){chatLog.push([String(s),col||'#eef2fa',ch|0]);if(chatLog.length>150)chatLog.shift();if(!chatCh||chatCh===ch)chatOff=0}
 // ---- 노비스 스킬 4종 (아이콘·이펙트: assets/skills/) ----
@@ -2917,7 +2925,7 @@ hadSave=true;adminKeep=m.adminKeep?.inventory?m.adminKeep:null;
   warpMemos=Array.isArray(m.warpMemos)?m.warpMemos.filter(o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&valid(o.x,o.y)).slice(0,3).map(o=>({x:Math.round(o.x),y:Math.round(o.y)})):[];
   kills=Math.max(0,Math.round(Number(m.kills)||0));kind=m.kind??0;blade=m.blade??0;cap=clamp(Math.round(Number(m.cap)||0),0,racks[4].length-1);buck=clamp(Math.round(Number(m.buck)||0),0,racks[3].length-1);drops=Array.isArray(m.drops)?m.drops.filter(o=>o&&typeof o==='object'&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&byId(o.id)&&valid(o.x,o.y)):[];
   Object.assign(gear,m.gear||{});
-  wallet=Math.max(0,Math.round(Number(m.wallet)||0));potN=Math.max(0,Math.round(Number(m.potN??8)||0));consN=normCons(m.consN);expCur=Math.max(0,Math.round(Number(m.expCur)||0));lvBase=clamp(Math.round(Number(m.lvBase)||1),1,999);lvJob=clamp(Math.round(Number(m.lvJob)||1),1,jobMax());expJob=Math.max(0,Math.round(Number(m.expJob)||0));mana=Number.isFinite(Number(m.mana))?Number(m.mana):100;qRows=clamp(Math.round(Number(m.qRows??1)||1),1,QB_ROWS_MAX);showNames=m.showNames??true;alwaysHp=m.alwaysHp??false;uiMin=m.uiMin??false;autoPotion=m.autoPotion??true;
+  wallet=Math.max(0,Math.round(Number(m.wallet)||0));potN=Math.max(0,Math.round(Number(m.potN??8)||0));consN=normCons(m.consN);expCur=Math.max(0,Math.round(Number(m.expCur)||0));lvBase=clamp(Math.round(Number(m.lvBase)||1),1,BASE_LV_MAX);if(lvBase>=BASE_LV_MAX)expCur=0;lvJob=clamp(Math.round(Number(m.lvJob)||1),1,jobMax());expJob=Math.max(0,Math.round(Number(m.expJob)||0));mana=Number.isFinite(Number(m.mana))?Number(m.mana):100;qRows=clamp(Math.round(Number(m.qRows??1)||1),1,QB_ROWS_MAX);showNames=m.showNames??true;alwaysHp=m.alwaysHp??false;uiMin=m.uiMin??false;autoPotion=m.autoPotion??true;
   baseStats={STR:1,AGI:1,VIT:1,INT:1,DEX:1,LUK:1};
   if(m.st&&typeof m.st==='object'&&m.st!==null){for(const k of STAT_KEYS)baseStats[k]=clamp(Math.round(Number(m.st[k])||1),1,STAT_MAX)}
   else migrated=true;
@@ -2978,10 +2986,14 @@ if(m.hp<=0){
 m.wait=m.respawn||MONSTER_RESPAWN;m.dying=DEATH_TIME;m.atk=0;m.rage=false;m.moving=false;clearMonsterStatus(m);kills++;
 {const fdp=fieldDef().drops||{};if(m.zone&&fdp[m.zone]){const dr=rollSouthDrops(m.zone);m.drop=dr.length?dr:null}else m.drop=idOf(roll());}
 if(enemy===m)enemy=null
-let gainG=12+m.kind*2+lvBase*2,gainX=(m.gainX!=null?m.gainX:(18+m.kind*2));wallet+=gainG;expCur+=gainX;expJob+=(m.gainJ!=null?m.gainJ:(10+m.kind))
-logMsg(m.name+' 처치  ·  경험치 +'+gainX+'  ·  '+gainG+' 골드','#ffe2a0',1)
-while(expCur>=expNeed()){expCur-=expNeed();lvBase++;const sp=statGainForLevel(lvBase);if(!sandboxAll)statPts+=sp;hp=hpMax();mana=mpMax();logMsg('Base Lv. '+lvBase+' 달성!  '+(sandboxAll?'스탯 최대 유지':'스탯 포인트 +'+sp)+'  ·  최대 HP +15','#9fe6ff',3);toast('Base Lv. '+lvBase+'  ·  '+(sandboxAll?'스탯 최대 유지':'스탯 포인트 +'+sp))}
-while(lvJob<jobMax()&&expJob>=jobNeed()){expJob-=jobNeed();lvJob++;if(!sandboxAll)skillPts+=1;logMsg('Job Lv. '+lvJob+' 달성!  '+(sandboxAll?'스킬 최대 유지':'스킬 포인트 +1'),'#9fe6ff',3);toast('Job Lv. '+lvJob+'  ·  '+(sandboxAll?'스킬 최대 유지':'스킬 포인트 +1'))}
+// 2026-12-31(v1.32): 원작 RO 1.0× — Base EXP · Job EXP 를 몬스터별로 분리 지급, Base Lv.99 상한에서 경험치 정지, 골드는 Base EXP 비례
+const gainB=(m.gainX!=null?m.gainX:(18+m.kind*2)),gainJ=(m.gainJ!=null?m.gainJ:(10+m.kind)),gainG=10+gainB;
+wallet+=gainG;if(lvBase<BASE_LV_MAX)expCur+=gainB;else expCur=0;expJob+=gainJ;
+logMsg(m.name+' 처치  ·  Base EXP +'+gainB+'  ·  Job EXP +'+gainJ+'  ·  '+gainG+' 골드','#ffe2a0',1)
+let gainLvB=0,gainLvJ=0;
+while(lvBase<BASE_LV_MAX&&expCur>=expNeed()&&gainLvB++<200){expCur-=expNeed();lvBase++;const sp=statGainForLevel(lvBase);if(!sandboxAll)statPts+=sp;hp=hpMax();mana=mpMax();logMsg('Base Lv. '+lvBase+' 달성!  '+(sandboxAll?'스탯 최대 유지':'스탯 포인트 +'+sp)+'  ·  최대 HP +15','#9fe6ff',3);toast('Base Lv. '+lvBase+'  ·  '+(sandboxAll?'스탯 최대 유지':'스탯 포인트 +'+sp))}
+if(lvBase>=BASE_LV_MAX){lvBase=BASE_LV_MAX;expCur=0}
+while(lvJob<jobMax()&&expJob>=jobNeed()&&gainLvJ++<200){expJob-=jobNeed();lvJob++;if(!sandboxAll)skillPts+=1;logMsg('Job Lv. '+lvJob+' 달성!  '+(sandboxAll?'스킬 최대 유지':'스킬 포인트 +1'),'#9fe6ff',3);toast('Job Lv. '+lvJob+'  ·  '+(sandboxAll?'스킬 최대 유지':'스킬 포인트 +1'))}
 syncQuestSkills();
 if(lvJob>=jobMax())expJob=Math.min(expJob,jobNeed())
 save()}}
@@ -3722,9 +3734,9 @@ function drawStatus(){
  if(!uiMin){
   hudPortrait(x+5*s,y+31*s,45*s);
   const l=x+56*s,r=x+w-7*s,gap=9*s,len=(r-l-gap)/2;
-  const ex=expCur/expNeed(),jm=lvJob>=jobMax(),jp=jm?1:expJob/jobNeed();
+  const baseMax=lvBase>=BASE_LV_MAX,ex=baseMax?1:Math.min(1,expCur/expNeed()),jm=lvJob>=jobMax(),jp=jm?1:Math.min(1,expJob/jobNeed());
   mT('Base',l,y+38*s,Math.max(10,14*s),'#142134','left',800,null,len);
-  mT(Math.min(100,Math.floor(ex*100))+'%',l+len,y+38*s,Math.max(9.5,13*s),'#3d4b60','right',800,null,len);
+  mT(baseMax?'MAX':Math.min(100,Math.floor(ex*100))+'%',l+len,y+38*s,Math.max(9.5,13*s),'#3d4b60','right',800,null,len);
   mBar(l,y+48*s,len,Math.max(2.5,3.5*s),ex,'#9e76be');
   const u1=l+len+gap;
   mT('Job Lv.'+lvJob,u1,y+38*s,Math.max(10,14*s),'#142134','left',800,null,len);
@@ -5171,7 +5183,7 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
 // ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
 //   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
 //   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
-const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231v131',mpPotion:'assets/items/item_mana_potion.webp?v=20261231v131',antidote:'assets/items/item_antidote.webp?v=20261231v131',whitePotion:'assets/items/item_white_potion.webp?v=20261231v131',elixir:'assets/items/item_elixir.webp?v=20261231v131',herb:'assets/items/item_herb.webp?v=20261231v131',apple:'assets/items/item_apple.webp?v=20261231v131',bread:'assets/items/item_bread.webp?v=20261231v131',cheese:'assets/items/item_cheese.webp?v=20261231v131',meat:'assets/items/item_meat.webp?v=20261231v131'};
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231roexp',mpPotion:'assets/items/item_mana_potion.webp?v=20261231roexp',antidote:'assets/items/item_antidote.webp?v=20261231roexp',whitePotion:'assets/items/item_white_potion.webp?v=20261231roexp',elixir:'assets/items/item_elixir.webp?v=20261231roexp',herb:'assets/items/item_herb.webp?v=20261231roexp',apple:'assets/items/item_apple.webp?v=20261231roexp',bread:'assets/items/item_bread.webp?v=20261231roexp',cheese:'assets/items/item_cheese.webp?v=20261231roexp',meat:'assets/items/item_meat.webp?v=20261231roexp'};
 const ITEM_ICON={};
 function drawItemBitmap(q,im,x,y,w,h){if(!im||!(im.naturalWidth||im.width))return false;q.drawImage(im,x,y,w,h);return true}
 function drawItemIcon(cv,it){
@@ -5440,7 +5452,7 @@ function renderStatWin(body){
  const curMaxHp=Math.round(hpMax()),curMaxMp=Math.round(mpMax());
  let pd=d,pmaxHp=curMaxHp,pmaxMp=curMaxMp,pws=ws;
  if(pendAny){const pv=statPreviewOn(p);pd=pv.d;pmaxHp=Math.round(pv.hp);pmaxMp=Math.round(pv.mp);pws=pv.ws}
- const ex=expCur/expNeed(),jp=lvJob>=jobMax()?1:expJob/jobNeed();
+ const baseMax=lvBase>=BASE_LV_MAX,ex=baseMax?1:Math.min(1,expCur/expNeed()),jobMaxed=lvJob>=jobMax(),jp=jobMaxed?1:Math.min(1,expJob/jobNeed());
  const wsCls=ws.over||ws.full?'over':ws.warn?'warn':'';
  const w=document.createElement('div');w.className='statwin';
  const baseRows=STAT_KEYS.map(k=>{
@@ -5463,8 +5475,8 @@ function renderStatWin(body){
  const pendTxt=pendAny?'임시 배분(확정 전) · 필요 <b class="pneed">'+spent+' P</b> · 확정 후 남은 포인트 <b>'+Math.max(0,statPts-spent)+' P</b>':'<span>스탯을 <b>&lt;</b> <b>&gt;</b> 로 조정한 뒤 <b>확정</b>하세요.  필요 포인트 <b>0 P</b> · 남은 포인트 <b>'+statPts+' P</b></span>';
  w.innerHTML=
   '<div class="sttop">'
-  +'<div class="stcell"><div class="k"><span>'+curClass().name+' · '+(male?'남성':'여성')+'</span><span>Base Lv.<b>'+lvBase+'</b></span></div><div class="stbar xp"><i style="width:'+Math.min(100,Math.floor(ex*100))+'%"></i></div><div class="k"><span>EXP '+Math.floor(expCur)+' / '+expNeed()+' ('+Math.floor(ex*100)+'%)</span></div></div>'
-  +'<div class="stcell"><div class="k"><span>Job Lv.<b>'+lvJob+'</b>'+(lvJob>=jobMax()?' (최대)':'')+'</span><span>잔여 스킬 <b>'+skillPts+'</b></span></div><div class="stbar jb"><i style="width:'+(lvJob>=jobMax()?100:Math.min(100,Math.floor(jp*100)))+'%"></i></div><div class="k"><span>JOB '+Math.floor(expJob)+' / '+jobNeed()+'</span></div></div>'
+  +'<div class="stcell"><div class="k"><span>'+curClass().name+' · '+(male?'남성':'여성')+'</span><span>Base Lv.<b>'+lvBase+'</b>'+(baseMax?' (최대)':'')+'</span></div><div class="stbar xp"><i style="width:'+Math.min(100,Math.floor(ex*100))+'%"></i></div><div class="k"><span>'+(baseMax?'EXP MAX (100%)':'EXP '+Math.floor(expCur)+' / '+expNeed()+' ('+Math.floor(ex*100)+'%)')+'</span></div></div>'
+  +'<div class="stcell"><div class="k"><span>Job Lv.<b>'+lvJob+'</b>'+(lvJob>=jobMax()?' (최대)':'')+'</span><span>잔여 스킬 <b>'+skillPts+'</b></span></div><div class="stbar jb"><i style="width:'+(jobMaxed?100:Math.min(100,Math.floor(jp*100)))+'%"></i></div><div class="k"><span>'+(jobMaxed?'JOB MAX':'JOB '+Math.floor(expJob)+' / '+jobNeed())+'</span></div></div>'
   +'<div class="stcell"><div class="v"><span>HP '+Math.ceil(hp)+' / '+curMaxHp+'</span>'+hpPv+'</div><div class="stbar"><i style="width:'+Math.max(0,Math.min(100,Math.ceil(hp/curMaxHp*100)))+'%"></i></div><div class="v" style="margin-top:2px"><span>MP '+Math.floor(mana)+' / '+curMaxMp+'</span>'+mpPv+'</div><div class="stbar mp"><i style="width:'+Math.max(0,Math.min(100,Math.floor(mana/curMaxMp*100)))+'%"></i></div></div>'
   +'<div class="stcell"><div class="k"><span>무게</span><span class="'+(ws.over||ws.full?'stwarn over':ws.warn?'stwarn':'')+'">'+ws.cur+' / '+ws.max+' ('+Math.round(ws.pct*100)+'%)'+wtPv+'</span></div><div class="stbar wt '+wsCls+'"><i style="width:'+Math.min(100,Math.round((pendAny?pws.pct:ws.pct)*100))+'%"></i></div><div class="k" style="margin-top:3px"><span>잔여 스탯 포인트</span><span class="stpill">'+statPts+' P</span></div></div>'
   +'</div>'
@@ -5546,18 +5558,18 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231v131','assets/grandcity/chunk-7.webp?v=20261231v131'];
+ const core=['assets/grandcity/overview.webp?v=20261231roexp','assets/grandcity/chunk-7.webp?v=20261231roexp'];
  // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231v131','assets/npc/npc-006-merchant-talk.webp?v=20261231v131','assets/npc/npc-012-guard-walk.webp?v=20261231v131',
-  'assets/npc/npc-001-guide-idle.webp?v=20261231v131','assets/npc/npc-001-guide-talk.webp?v=20261231v131',
-  'assets/npc/npc-002-receptionist-idle.webp?v=20261231v131','assets/npc/npc-002-receptionist-talk.webp?v=20261231v131',
-  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231v131','assets/npc/npc-005-blacksmith-talk.webp?v=20261231v131',
-  'assets/npc/npc-032-village_chief-idle.webp?v=20261231v131','assets/npc/npc-032-village_chief-talk.webp?v=20261231v131',
-  'assets/npc/npc-003-leon-idle.webp?v=20261231v131','assets/npc/npc-003-leon-talk.webp?v=20261231v131',
-  'assets/npc/npc-004-miriel-idle.webp?v=20261231v131','assets/npc/npc-004-miriel-talk.webp?v=20261231v131',
-  'assets/npc/npc-007-robin-idle.webp?v=20261231v131','assets/npc/npc-007-robin-talk.webp?v=20261231v131',
-  'assets/npc/npc-008-nick-idle.webp?v=20261231v131','assets/npc/npc-008-nick-talk.webp?v=20261231v131',
-  'assets/npc/npc-009-vera-idle.webp?v=20261231v131','assets/npc/npc-009-vera-talk.webp?v=20261231v131'];
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231roexp','assets/npc/npc-006-merchant-talk.webp?v=20261231roexp','assets/npc/npc-012-guard-walk.webp?v=20261231roexp',
+  'assets/npc/npc-001-guide-idle.webp?v=20261231roexp','assets/npc/npc-001-guide-talk.webp?v=20261231roexp',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20261231roexp','assets/npc/npc-002-receptionist-talk.webp?v=20261231roexp',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231roexp','assets/npc/npc-005-blacksmith-talk.webp?v=20261231roexp',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20261231roexp','assets/npc/npc-032-village_chief-talk.webp?v=20261231roexp',
+  'assets/npc/npc-003-leon-idle.webp?v=20261231roexp','assets/npc/npc-003-leon-talk.webp?v=20261231roexp',
+  'assets/npc/npc-004-miriel-idle.webp?v=20261231roexp','assets/npc/npc-004-miriel-talk.webp?v=20261231roexp',
+  'assets/npc/npc-007-robin-idle.webp?v=20261231roexp','assets/npc/npc-007-robin-talk.webp?v=20261231roexp',
+  'assets/npc/npc-008-nick-idle.webp?v=20261231roexp','assets/npc/npc-008-nick-talk.webp?v=20261231roexp',
+  'assets/npc/npc-009-vera-idle.webp?v=20261231roexp','assets/npc/npc-009-vera-talk.webp?v=20261231roexp'];
  const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb,ITEM_ICON_SRC.apple,ITEM_ICON_SRC.bread,ITEM_ICON_SRC.cheese,ITEM_ICON_SRC.meat];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
@@ -5587,7 +5599,7 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20261231v131').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20261231roexp').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)
