@@ -93,7 +93,7 @@ function changeClass(id){
 }
 /* ── 2026-12-26: 운영자 모드(sandboxAll) — 전 직업·전 스킬 자유 개방 ── */
 let adminKeep=null;
-function modeInventory(){return JSON.parse(JSON.stringify({wallet,potN,kills,expCur,lvBase,statPts,baseStats,itemsHeld,starterGone,drops,eqEx,cap,buck,qb,qRows,cartStage,warpMemos,bagSorted,hp,mana,autoPotion,head:gear[0]}))}
+function modeInventory(){return JSON.parse(JSON.stringify({wallet,potN,consN,kills,expCur,lvBase,statPts,baseStats,itemsHeld,starterGone,drops,eqEx,cap,buck,qb,qRows,cartStage,warpMemos,bagSorted,hp,mana,autoPotion,head:gear[0]}))}
 function checkOwnedGear(){
  const used=new Map();
  function take(it){
@@ -112,7 +112,7 @@ function checkOwnedGear(){
 function clearModeCombat(){
  gunFlash=gunSide=gunCount=gunReload=0;wagon=null;
  buffs={};skillCds={};autoBerserk=false;auto=false;feign=false;dead=false;
- act='';a=10;walk=elapsed=castT=cd=healCd=potCd=stoneCd=0;casting=false;castKind='';
+ act='';a=10;walk=elapsed=castT=cd=healCd=potCd=stoneCd=0;consCd={};casting=false;castKind='';
  picking=goal=enemy=impact=pendingCast=stoneTarget=stoneShot=safetyWall=pneuma=warpPortal=qbPlace=qbDrag=null;
  arrows=[];skillShots=[];skillFx=[];fireWalls=[];fx=[];
  monsters.splice(0,monsters.length,...JSON.parse(cleanMonsters));
@@ -122,7 +122,7 @@ function sandboxSnapshot(){
  return {inventory:modeInventory(),jobClass,jobChanged,lvJob,expJob,skillPts,skills:JSON.parse(JSON.stringify(skills)),classJobs:JSON.parse(JSON.stringify(classJobs)),classLoads:JSON.parse(JSON.stringify(classLoads)),loads:JSON.parse(JSON.stringify(loads)),kind,blade,gear1:!!gear[1],gear2:!!gear[2],offhandId:offhandId||null}
 }
 function sandboxRestore(keep){
- if(!keep)return false;if(keep.inventory){({wallet,potN,kills,expCur,lvBase,statPts,baseStats,itemsHeld,starterGone,drops,eqEx,cap,buck,qb,qRows,cartStage,warpMemos,bagSorted,hp,mana,autoPotion}=JSON.parse(JSON.stringify(keep.inventory)));gear[0]=keep.inventory.head}
+ if(!keep)return false;if(keep.inventory){({wallet,potN,consN,kills,expCur,lvBase,statPts,baseStats,itemsHeld,starterGone,drops,eqEx,cap,buck,qb,qRows,cartStage,warpMemos,bagSorted,hp,mana,autoPotion}=JSON.parse(JSON.stringify(keep.inventory)));consN=normCons(consN);consCd={};gear[0]=keep.inventory.head}
  jobClass=(keep.jobClass&&CLASSES[keep.jobClass])?keep.jobClass:'novice';swordsman=jobClass==='swordsman';
  jobChanged=!!keep.jobChanged;
  lvJob=clamp(Math.round(Number(keep.lvJob)||1),1,jobMax());expJob=Math.max(0,Math.round(Number(keep.expJob)||0));skillPts=clamp(Math.round(Number(keep.skillPts)||0),0,999);
@@ -157,7 +157,7 @@ function setSandboxAll(on){
   sandboxAll=false;testMode=false;sandboxKeep=null;
   clearModeCombat();if(keep)sandboxRestore(keep);checkOwnedGear();
   syncQuestSkills();
-  for(let i=0;i<qb.length;i++){const qid=qb[i];if(qid&&!isQbSpecial(qid)&&!((skills[qid]|0)>0))qb[i]=null}
+  for(let i=0;i<qb.length;i++){const qid=qb[i];if(qid&&!isQbSpecial(qid)&&!isQbCons(qid)&&!((skills[qid]|0)>0))qb[i]=null}
   hp=Math.min(hp,hpMax());mana=Math.min(mana,mpMax());
   save();
   toast('운영자 모드 OFF  ·  정식 육성 상태로 복귀');logMsg('운영자 모드 OFF  ·  정식 육성 상태로 복귀','#cfe0f5',3);
@@ -523,7 +523,7 @@ function derived(){
  return D;
 }
 function maxWeight(){return 200+statTotals().STR*10+gearStats().wmax+passiveBonus().wmax}
-function bagWeight(){let w=potN*POTION_WT;for(const id in itemsHeld){const n=itemsHeld[id]|0;if(n>0){const it=byId(id);if(it)w+=itemWt(it)*n}}return w}
+function bagWeight(){let w=potN*POTION_WT;for(const cid of CONSUMABLE_ORDER){const n=consN[cid]|0;if(n>0)w+=CONSUMABLES[cid].wt*n}for(const id in itemsHeld){const n=itemsHeld[id]|0;if(n>0){const it=byId(id);if(it)w+=itemWt(it)*n}}return w}
 function weightPct(){return bagWeight()/Math.max(1,maxWeight())}
 function weightState(){const cur=bagWeight(),max=maxWeight(),pct=cur/Math.max(1,max);return {cur,max,pct,over:cur>max,warn:pct>=.5,heavy:pct>=.9,full:cur>=max}}
 function weightRegenFactor(){const p=weightPct();return p>=1?0:p>=.9?.25:p>=.5?.5:1}
@@ -1746,7 +1746,11 @@ function southCollect(){
   toast(near?'아직 채집할 수 없습니다 · 잠시 후 다시':'채집물에 더 가까이 가세요');
   return false;
  }
- if(res.itemId==='potion'){
+ const cres=CONSUMABLES[res.itemId];
+ if(cres){
+  if(!demoGear&&bagWeight()+cres.wt*res.qty>maxWeight()){toast('가방 무게 한도를 초과합니다');return false}
+  consN[cres.id]=(consN[cres.id]|0)+res.qty;logMsg(cres.name+' 채집  ×'+res.qty+'  (보유 ×'+consN[cres.id]+')','#b8ffb0',2);toast(cres.name+' 획득  ×'+consN[cres.id]);
+ }else if(res.itemId==='potion'){
   if(!demoGear&&bagWeight()+POTION_WT*res.qty>maxWeight()){toast('가방 무게 한도를 초과합니다');return false}
   potN+=res.qty;logMsg('약초 채집  ·  포션 ×'+res.qty+'  (보유 ×'+potN+')','#b8ffb0',2);toast('포션 획득  ×'+potN);
  }else{
@@ -1861,7 +1865,7 @@ if(clear(x,y,x,v))return [x,v]
 return [x,y]}
 const $=id=>document.getElementById(id),bag=$('locker'),saveKey=demoGear?'ash-fitting':'ash.glade.61.v1'
 let bg,S,ox,oy,W,H,ROT=false,hp=100,cd=0,kills=0,itemsHeld={},drops=[],fx=[],goal=null,enemy=null,picking=null,impact=null,joy=null,msg='',until=0,dead=false,storageOK=true,monsterPics=[],feign=false,healCd=0,stoneCd=0,skillFx=[],stoneShot=null,stoneTarget=null,skillImgs={},skillShots=[],arrows=[],castKind='',cartStage=1,autoBerserk=false,safetyWall=null,pneuma=null,warpPortal=null,warpMemos=[],fireWalls=[]
-let starterGone={},wallet=0,potN=8,expCur=0,lvBase=1,lvJob=1,expJob=0,mana=100,qRows=1,showNames=true,alwaysHp=false,chatCh=0,chatOpen=1,chatOff=0,chatLog=[],potCd=0,uiMin=false,ptr=null,taps={},mm=$('moss'),modalKind='',openLocker=()=>{},skills={},qb=['first-aid','play-dead',null,null,null,null,null,null,'__sit__','__potion__',null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],skillCds={},buffs={},pendingCast=null,qbDrag=null,qbPlace=null,skillViewCls=null,skillSel='first-aid'
+let starterGone={},wallet=0,potN=8,consN={herb:0,mpPotion:0,antidote:0,whitePotion:0,elixir:0},consCd={},expCur=0,lvBase=1,lvJob=1,expJob=0,mana=100,qRows=1,showNames=true,alwaysHp=false,chatCh=0,chatOpen=1,chatOff=0,chatLog=[],potCd=0,uiMin=false,ptr=null,taps={},mm=$('moss'),modalKind='',openLocker=()=>{},skills={},qb=['first-aid','play-dead',null,null,null,null,null,null,'__sit__','__potion__',null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],skillCds={},buffs={},pendingCast=null,qbDrag=null,qbPlace=null,skillViewCls=null,skillSel='first-aid'
 const idOf=o=>o.group+o.i, byId=id=>items.find(o=>idOf(o)===id), dist=o=>Math.hypot(o.x-X,(o.y-Y)*1.28),nearest=list=>list.slice().sort((u,v)=>dist(u)-dist(v))[0],clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
 const monsterKinds=[["rock-golem","바위골렘",79,81],["red-baby-dragon","빨간 아기 드래곤",89,78],["leaf-beetle","잎사귀 장수풍뎅이",86,77],["dew-tail-fox","이슬꼬리여우",90,90],["honey-bell-bee","꿀방울벌",81,90],["pearl-jellyfish","진주해파리",85,84],["flower-cactus","꽃선인장",87,89],["goblin-shaman","고블린주술사",91,91],["striped-boar","줄무늬멧돼지",91,91],["clover-rabbit","네잎클로버 토끼",85,85]]
 const MONSTER_SIZE=100,MONSTER_HP=65,MONSTER_ATK=9,MONSTER_SPEED=78,MONSTER_RESPAWN=8,DEATH_TIME=1.5,MAX_DROPS=20
@@ -1920,6 +1924,26 @@ function logMsg(s,col,ch){chatLog.push([String(s),col||'#eef2fa',ch|0]);if(chatL
 // ---- 노비스 스킬 4종 (아이콘·이펙트: assets/skills/) ----
 const SKILL_RANGE=330,STONE_DMG=30,HEAL_AMOUNT=35,HEAL_CD=20,STONE_CD=3,WARM_TIME=60,WARM_CD=90,WARM_SPEED=1.1,WARM_ATK=1.2,STONE_RELEASE=.27
 const AUTO_POTION_AT=.5,POTION_HEAL=40
+
+// ═══════════ 2026-12-31(items6full · v1.28): 소비 아이템 5종 데이터 ═══════════
+//   기존 포션(potN, HP +40 · 재사용 1.2s · 무게 1 · 구매 30G)은 그대로 두고,
+//   새 5종은 consN{id:수량} 로 관리한다. 밸런스 수치는 이 테이블만 고치면 된다.
+//   (구매가 = shopBuyPrice(buy) → 상인 할인 스킬 적용, 판매가 = sell × (1+과잉판매 스킬))
+const CONSUMABLES={
+ herb:{id:'herb',name:'회복 약초',short:'약초',iconKey:'herb',effect:'HP +20 회복',hp:20,cd:.8,wt:.5,buy:12,sell:7,fx:'fxHeal',col:'#b8ffb0'},
+ mpPotion:{id:'mpPotion',name:'마나 포션',short:'마나',iconKey:'mpPotion',effect:'MP +35 회복',mp:35,cd:1.2,wt:1,buy:30,sell:18,fx:'fxBlessing',col:'#a8dcff'},
+ antidote:{id:'antidote',name:'해독제',short:'해독제',iconKey:'antidote',effect:'중독 즉시 해제 · HP +10',hp:10,cure:'poison',cd:2.0,wt:1,buy:45,sell:27,fx:'fxCure',col:'#b8ffd0'},
+ whitePotion:{id:'whitePotion',name:'흰 포션',short:'흰포션',iconKey:'whitePotion',effect:'HP +140 회복',hp:140,cd:1.5,wt:2,buy:95,sell:57,fx:'fxHeal',col:'#b8ffb0'},
+ elixir:{id:'elixir',name:'엘릭서',short:'엘릭서',iconKey:'elixir',effect:'HP·MP +50% 회복 · 디버프 전체 해제',hpPct:.5,mpPct:.5,cureAll:true,cd:5.0,wt:2,buy:240,sell:144,fx:'fxBlessing',col:'#ffe9a8'},
+};
+const CONSUMABLE_ORDER=['herb','mpPotion','antidote','whitePotion','elixir'];
+const QB_CONS_PREFIX='__cons:';
+function consKey(cid){return QB_CONS_PREFIX+cid}
+function consIdOfKey(k){if(typeof k!=='string'||k.indexOf(QB_CONS_PREFIX)!==0)return null;const cid=k.slice(QB_CONS_PREFIX.length);return CONSUMABLES[cid]?cid:null}
+const isQbCons=id=>!!consIdOfKey(id);
+function normCons(v){const o={};for(const cid of CONSUMABLE_ORDER)o[cid]=Math.max(0,Math.min(9999,Math.round(Number(v&&v[cid])||0)));return o}
+function consBuyPrice(c){return shopBuyPrice(c.buy)}
+function consSellPrice(c){return Math.max(1,Math.round(c.sell*(1+overchargeRate())))}
 // ═══════════ 4차 개발: 직업 · 스킬 트리 · 퀵바 데이터 (2026-12-24) ═══════════
 // 2003 클래식 RO 스킬 육성 구조 참고 · 2차 직업 확장을 위해 (cls, tier, parent)로 분리
 const CLASS_ORDER=['novice','swordsman','mage','archer','thief','merchant','acolyte','gunner'];
@@ -2367,7 +2391,7 @@ function ensureQbSpecials(){
   qb[at<0?Math.max(0,qb.findIndex(q=>!isQbSpecial(q))):at]=id;
  }
 }
-function slotAction(id){return id===QB_SIT?'앉기':id===QB_POTION?'포션':(id&&SKILLS[id]?'skill-'+id:'noop')}
+function slotAction(id){const cid=consIdOfKey(id);return cid?'cons-'+cid:id===QB_SIT?'앉기':id===QB_POTION?'포션':(id&&SKILLS[id]?'skill-'+id:'noop')}
 function slotKeyLabel(i){return i===9?'0':String(i+1)}
 function skillLv(id){const v=skills[id]|0;if(!sandboxAll)return v;const s=SKILLS[id];return s?Math.max(v,s.max||1):v}
 function passiveBonus(){
@@ -2420,6 +2444,8 @@ function shopBuyPrice(base){return Math.max(1,Math.round(base*(1-discountRate())
 function potionPrice(){return shopBuyPrice(30)}
 function qbIndex(id){return qb.indexOf(id)}
 function placeQuick(id,slot){
+ const qcid=consIdOfKey(id);
+ if(qcid){const c=CONSUMABLES[qcid];if(slot<0||slot>=qbVisibleSlots()){toast('보이는 퀵바 칸이 아닙니다');return false}if(isQbSpecial(qb[slot])){toast((qb[slot]===QB_SIT?'앉기':'포션')+' 버튼 자리에는 등록할 수 없습니다 · 그 버튼을 끌어 다른 칸으로 옮긴 뒤 등록하세요');return false}const old0=qb.indexOf(id);if(old0>=0&&old0!==slot)qb[old0]=null;qb[slot]=id;save();toast(c.name+'  ·  퀵바 '+(slot+1)+'번 칸 등록');logMsg('퀵바 등록  ·  '+c.name+' → '+(slot+1)+'번 칸','#cfe0f5',3);return true}
  const s=SKILLS[id];
  if(!canRegister(id)){toast('습득한 액티브 스킬만 퀵바에 등록할 수 있습니다');return false}
  if(slot<0||slot>=qbVisibleSlots()){toast('보이는 퀵바 칸이 아닙니다');return false}
@@ -2440,7 +2466,7 @@ function moveQuick(from,to){
  logMsg('퀵바 이동  ·  '+qbSlotName(a)+' → '+(to+1)+'번 칸','#cfe0f5',3);
  return true
 }
-function qbSlotName(id){return id===QB_SIT?'앉기':id===QB_POTION?'포션':(SKILLS[id]?SKILLS[id].name:id)}
+function qbSlotName(id){const cid=consIdOfKey(id);return cid?CONSUMABLES[cid].name:id===QB_SIT?'앉기':id===QB_POTION?'포션':(SKILLS[id]?SKILLS[id].name:id)}
 function removeQuickSlot(slot){
  const id=qb[slot];if(!id)return false;
  if(isQbSpecial(id)){toast((id===QB_SIT?'앉기':'포션')+' 버튼은 퀵바에서 뺄 수 없습니다  ·  끌어서 다른 칸으로만 옮길 수 있습니다');return false}
@@ -2451,6 +2477,8 @@ function removeQuickSlot(slot){
 }
 function removeQuick(id){const i=qb.indexOf(id);if(i<0)return false;return removeQuickSlot(i)}
 function startQuickPlace(id){
+ const qcid=consIdOfKey(id);
+ if(qcid){if($('locker')&&$('locker').open)$('locker').close();closeMoss();qbPlace={id};toast('배치할 퀵바 칸을 탭하세요  ·  취소는 바깥 탭');return true}
  if(!canRegister(id)){toast('습득한 액티브 스킬만 퀵바에 등록할 수 있습니다');return false}
  closeMoss();qbPlace={id};toast('배치할 퀵바 칸을 탭하세요  ·  취소는 바깥 탭');
  return true
@@ -2774,10 +2802,10 @@ function syncQuestSkills(){
  return changed;
 }
 
-function save(){loads[+swordsman]=[kind,blade,gear[1]];classLoads[jobClass]=[kind,blade,gear[1]];classJobs[jobClass]={lv:lvJob,exp:expJob,pts:skillPts};try{localStorage.setItem(saveKey,JSON.stringify({swordsman,loads,male,itemsHeld,starterGone,kills,kind,blade,cap,buck,gear,drops,wallet,potN,expCur,lvBase,lvJob,expJob,mana,qRows,showNames,alwaysHp,uiMin,autoPotion,st:baseStats,statPts,skillPts,eqEx,jobClass,classLoads,offhandId,skills,qb,jobChanged,classJobs,bagSorted,cartStage,cityCellVersion:8,warpMemos,sandboxAll,sandboxKeep,adminKeep}));storageOK=true}catch{storageOK=false}}
+function save(){loads[+swordsman]=[kind,blade,gear[1]];classLoads[jobClass]=[kind,blade,gear[1]];classJobs[jobClass]={lv:lvJob,exp:expJob,pts:skillPts};try{localStorage.setItem(saveKey,JSON.stringify({swordsman,loads,male,itemsHeld,starterGone,kills,kind,blade,cap,buck,gear,drops,wallet,potN,consN,expCur,lvBase,lvJob,expJob,mana,qRows,showNames,alwaysHp,uiMin,autoPotion,st:baseStats,statPts,skillPts,eqEx,jobClass,classLoads,offhandId,skills,qb,jobChanged,classJobs,bagSorted,cartStage,cityCellVersion:8,warpMemos,sandboxAll,sandboxKeep,adminKeep}));storageOK=true}catch{storageOK=false}}
 function starterGrantIds(){const a=[0,3,4,5,6].map(i=>idOf(racks[i][0]));for(const id of STARTER_EXTRA){const it=byId(id);if(it)a.push(idOf(it))}return a}
 function restore(){
- itemsHeld={};starterGone={};bagSorted=false;let migrated=false,hadSave=false,purged=false;
+ itemsHeld={};starterGone={};bagSorted=false;consN=normCons(null);consCd={};let migrated=false,hadSave=false,purged=false;
  try{let m=JSON.parse(localStorage.getItem(saveKey));if(m){
   if(m.cityCellVersion!==8){
  for(const list of [m.drops,m.warpMemos])if(Array.isArray(list))for(const o of list)if(o&&Number.isFinite(o.x)&&Number.isFinite(o.y))[o.x,o.y]=cityRelocate(o.x,o.y);
@@ -2798,7 +2826,7 @@ hadSave=true;adminKeep=m.adminKeep?.inventory?m.adminKeep:null;
   warpMemos=Array.isArray(m.warpMemos)?m.warpMemos.filter(o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&valid(o.x,o.y)).slice(0,3).map(o=>({x:Math.round(o.x),y:Math.round(o.y)})):[];
   kills=Math.max(0,Math.round(Number(m.kills)||0));kind=m.kind??0;blade=m.blade??0;cap=clamp(Math.round(Number(m.cap)||0),0,racks[4].length-1);buck=clamp(Math.round(Number(m.buck)||0),0,racks[3].length-1);drops=Array.isArray(m.drops)?m.drops.filter(o=>o&&typeof o==='object'&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&byId(o.id)&&valid(o.x,o.y)):[];
   Object.assign(gear,m.gear||{});
-  wallet=Math.max(0,Math.round(Number(m.wallet)||0));potN=Math.max(0,Math.round(Number(m.potN??8)||0));expCur=Math.max(0,Math.round(Number(m.expCur)||0));lvBase=clamp(Math.round(Number(m.lvBase)||1),1,999);lvJob=clamp(Math.round(Number(m.lvJob)||1),1,jobMax());expJob=Math.max(0,Math.round(Number(m.expJob)||0));mana=Number.isFinite(Number(m.mana))?Number(m.mana):100;qRows=clamp(Math.round(Number(m.qRows??1)||1),1,QB_ROWS_MAX);showNames=m.showNames??true;alwaysHp=m.alwaysHp??false;uiMin=m.uiMin??false;autoPotion=m.autoPotion??true;
+  wallet=Math.max(0,Math.round(Number(m.wallet)||0));potN=Math.max(0,Math.round(Number(m.potN??8)||0));consN=normCons(m.consN);expCur=Math.max(0,Math.round(Number(m.expCur)||0));lvBase=clamp(Math.round(Number(m.lvBase)||1),1,999);lvJob=clamp(Math.round(Number(m.lvJob)||1),1,jobMax());expJob=Math.max(0,Math.round(Number(m.expJob)||0));mana=Number.isFinite(Number(m.mana))?Number(m.mana):100;qRows=clamp(Math.round(Number(m.qRows??1)||1),1,QB_ROWS_MAX);showNames=m.showNames??true;alwaysHp=m.alwaysHp??false;uiMin=m.uiMin??false;autoPotion=m.autoPotion??true;
   baseStats={STR:1,AGI:1,VIT:1,INT:1,DEX:1,LUK:1};
   if(m.st&&typeof m.st==='object'&&m.st!==null){for(const k of STAT_KEYS)baseStats[k]=clamp(Math.round(Number(m.st[k])||1),1,STAT_MAX)}
   else migrated=true;
@@ -2812,6 +2840,7 @@ hadSave=true;adminKeep=m.adminKeep?.inventory?m.adminKeep:null;
    const qbOldFmt=Array.isArray(m.qb)&&m.qb.indexOf(QB_SIT)<0&&m.qb.indexOf(QB_POTION)<0;
    if(Array.isArray(m.qb)){m.qb.slice(0,QB_SLOTS).forEach((qid,i)=>{
      if(qid===QB_SIT||qid===QB_POTION){if(qb.indexOf(qid)<0)qb[i]=qid}
+     else if(consIdOfKey(qid)){if(qb.indexOf(qid)<0)qb[i]=qid}
      else if(typeof qid==='string'&&SKILLS[qid]&&SKILLS[qid].type==='active'&&(sandboxAll||(skills[qid]|0)>0)&&qb.indexOf(qid)<0)qb[i]=qid
      else if(qid&&!isQbSpecial(qid))purged=true
    })}
@@ -2925,7 +2954,7 @@ function step(dt){
 if(uiOpen())return
 if(mapFade){mapFade.t+=dt;if(mapFade.t>=mapFade.dur)mapFade=null}
 gunReload=Math.max(0,gunReload-dt);gunFlash=Math.max(0,gunFlash-dt)
-t+=dt;cd=Math.max(0,cd-dt);healCd=Math.max(0,healCd-dt);stoneCd=Math.max(0,stoneCd-dt);potCd=Math.max(0,potCd-dt);if(castT>0)castT=Math.max(0,castT-dt);const cycleActive=((!act&&!casting&&enemy&&a<duration())||(act==='시전'&&castKind==='basic'&&a<duration()));const atkBoost=cycleActive?attackRate():1;a+=dt*atkBoost;const carry=cycleActive?Math.max(0,a-duration()):0;elapsed+=dt;if(act==="시전"&&castKind==="basic")elapsed=a*times[act].at(-1)/duration();if(!dead&&!feign)mana=Math.min(mpMax(),mana+(7+Math.max(0,passiveBonus().mregen||0))*dt*weightRegenFactor())
+t+=dt;cd=Math.max(0,cd-dt);healCd=Math.max(0,healCd-dt);stoneCd=Math.max(0,stoneCd-dt);potCd=Math.max(0,potCd-dt);for(const k in consCd)if(consCd[k]>0)consCd[k]=Math.max(0,consCd[k]-dt);if(castT>0)castT=Math.max(0,castT-dt);const cycleActive=((!act&&!casting&&enemy&&a<duration())||(act==='시전'&&castKind==='basic'&&a<duration()));const atkBoost=cycleActive?attackRate():1;a+=dt*atkBoost;const carry=cycleActive?Math.max(0,a-duration()):0;elapsed+=dt;if(act==="시전"&&castKind==="basic")elapsed=a*times[act].at(-1)/duration();if(!dead&&!feign)mana=Math.min(mpMax(),mana+(7+Math.max(0,passiveBonus().mregen||0))*dt*weightRegenFactor())
 fx=fx.filter(f=>(f.life-=dt)>0);skillFx=skillFx.filter(f=>(f.age+=dt)<f.dur);for(const shot of skillShots)if(shot.style==='arrow'&&shot.t<0&&shot.owner===pendingCast&&shot.target)Object.assign(shot,releaseLine(shot.target));
 skillShots=skillShots.filter(s=>(!s.owner||s.owner===pendingCast)&&(s.t+=dt)<s.dur)
 if(dead){arrows=[];auto=false;return}
@@ -3010,7 +3039,7 @@ m.elapsed+=dt*1000
 if(isFieldMap()&&m.hp>0&&m.zr&&Math.hypot(X-m.cx,Y-m.cy)>m.zr+320){m.moving=false;if(m.rage){m.rage=false;m.atk=0}continue}
 if(m.hp<=0){
 if(!monsterSpawnOn()){m.dying=0;m.drop=null;m.wait=1e9;continue}
-if(m.dying>0){m.dying-=dt;if(m.dying<=0&&m.drop){const dl=Array.isArray(m.drop)?m.drop:[m.drop];for(const did of dl){if(did==='potion'){potN++;logMsg('포션 드롭 획득  ×'+potN,'#b8ffb0',2);toast('포션 획득  ×'+potN);continue}const dit=byId(did);if(!dit)continue;if(drops.length>=MAX_DROPS)drops.shift();drops.push({x:m.x+(dl.length>1?Math.round(Math.random()*26-13):0),y:m.y,id:did});logMsg(dit.name+' 드롭','#ffdf8c',2);toast(dit.name+' 드롭  ·  눌러서 주워 보세요')}m.drop=null}}
+if(m.dying>0){m.dying-=dt;if(m.dying<=0&&m.drop){const dl=Array.isArray(m.drop)?m.drop:[m.drop];for(const did of dl){if(CONSUMABLES[did]){const cc=CONSUMABLES[did];consN[did]=(consN[did]|0)+1;logMsg(cc.name+' 드롭 획득  ×'+consN[did],'#b8ffb0',2);toast(cc.name+' 획득  ×'+consN[did]);continue}if(did==='potion'){potN++;logMsg('포션 드롭 획득  ×'+potN,'#b8ffb0',2);toast('포션 획득  ×'+potN);continue}const dit=byId(did);if(!dit)continue;if(drops.length>=MAX_DROPS)drops.shift();drops.push({x:m.x+(dl.length>1?Math.round(Math.random()*26-13):0),y:m.y,id:did});logMsg(dit.name+' 드롭','#ffdf8c',2);toast(dit.name+' 드롭  ·  눌러서 주워 보세요')}m.drop=null}}
 if((m.wait-=dt)<=0){Object.assign(m,{x:m.x0,y:m.y0,hp:(m.max||MONSTER_HP),rage:false,delay:1,atk:0,dying:0,elapsed:0,moving:false,hit:0,drop:null,stun:0,slow:0,poison:0,poisonDmg:0,poisonTick:0,blind:0,atkSlow:0,atkSlowPct:0,defDown:0,defDownPct:0,atkUp:0,atkUpMul:1,dot:0,dotDmg:0,dotTick:0,stoneCurse:0,freeze:0,sdur:{}});clearMonsterStatus(m)}
 continue}
 m.hit-=dt;if(m.atk>0)m.atk-=dt;if(m.slow>0)m.slow-=dt;if(m.blind>0)m.blind-=dt;if(m.atkSlow>0)m.atkSlow-=dt;if(m.defDown>0)m.defDown-=dt;if(m.atkUp>0)m.atkUp-=dt;if(m.stoneCurse>0)m.stoneCurse-=dt;if(m.freeze>0)m.freeze-=dt;if(m.poison>0){m.poison-=dt;m.poisonTick-=dt;if(m.poisonTick<=0){m.poisonTick=1;damage(m,m.poisonDmg||1);if(m.hp<=0)continue}}if(m.dot>0){m.dot-=dt;m.dotTick-=dt;if(m.dotTick<=0){m.dotTick=1;damage(m,m.dotDmg||1);if(m.hp<=0)continue}}if(m.stun>0){m.stun-=dt;m.atk=0;m.moving=false;continue}
@@ -3782,6 +3811,19 @@ function drawSlot(x,y,size,gidx){
   mT('자동',bx+bw/2,by+bh/2+.5,Math.max(8,size*.2),autoPotion?'#3a2600':'#dce8f6','center',850,null,bw-1.5*s);
   return;
  }
+ if(isQbCons(id)){
+  const cid=consIdOfKey(id),c=CONSUMABLES[cid],cnt=consN[cid]|0,cdv=consCd[cid]||0;
+  mRect(x,y,size,size,rad,'#11263b',cdv>0?'#c0cddc':(cnt>0?'#e6c15a':'#c0cddc'),cdv>0?1.3*s:(cnt>0?1.9*s:1.3*s));
+  if(!drawItemBitmap(g,ITEM_ICON[c.iconKey],x+size*.08,y+size*.07,size*.70,size*.70))mSlotGlyph('vial',x+size*.43,y+size*.5,size*.52);
+  mT(c.short,x+size*.5,y+size*.82,Math.max(8,size*.2),'#e8f1ff','center',700,'#0a1226cc',size-3);
+  mT(slotKeyLabel(gidx),x+7*s,y+7*s,Math.max(8,9.5*s),'#dce8f6','center',700,'#0a1226cc',22*s);
+  mT('×'+cnt,x+size-3*s,y+size*.82,Math.max(8,size*.21),cnt>0?'#ffe9a8':'#ff9f8f','right',800,'#0a1226cc',size*.6);
+  mZone(x,y,size,size,'cons-'+cid);
+  if(dragged)mRect(x,y,size,size,rad,'#0b152266');
+  if(cdv>0){g.save();g.beginPath();g.roundRect(x+1*s,y+1*s,size-2*s,size-2*s,rad-1*s);g.clip();g.fillStyle='#0b1522a8';g.fillRect(x,y,size,size);g.restore();mT(cdv.toFixed(1),x+size*.5,y+size*.47,Math.max(10,15*s),'#ffffff','center',800,'#0a1226cc')}
+  else if(cnt<=0){g.save();g.beginPath();g.roundRect(x+1*s,y+1*s,size-2*s,size-2*s,rad-1*s);g.clip();g.fillStyle='#0b152288';g.fillRect(x,y,size,size);g.restore()}
+  return;
+ }
  const sd=qbSkillAt(gidx);
  if(sd){
   const lv=Math.max(1,skillLv(sd.id)),im=sd.icon?skillImgs[sd.icon]:null;
@@ -3831,7 +3873,7 @@ function drawQuick(){
    mRect(sx,sy,q.size,q.size,rad0,'#1e5caf26','#1e5caf',2.4*s);
    mT(String(i+1),sx+q.size/2,sy+q.size/2,Math.max(10,13*s),'#143d78','center',800,'#ffffffcc');
   }
-  const nm=qbPlace.id&&SKILLS[qbPlace.id]?SKILLS[qbPlace.id].name:'';
+  const qbPc=qbPlace.id?consIdOfKey(qbPlace.id):null;const nm=qbPlace.id&&SKILLS[qbPlace.id]?SKILLS[qbPlace.id].name:(qbPc?CONSUMABLES[qbPc].name:'');
   const tw2=Math.min(W-30,250*s),tx=(W-tw2)/2,ty=Math.max(4,q.topY-46*s);
   mRect(tx,ty,tw2,26*s,10*s,'#16305aee','#9cc4ff',1.2);
   mT(nm+'  ·  배치할 퀵바 칸을 탭하세요',W/2,ty+13*s,Math.max(10,12*s),'#fff7d6','center',800,null,tw2-10);
@@ -3846,6 +3888,7 @@ function drawQuick(){
   if(src)drawSlotIcon(src.icon?skillImgs[src.icon]:null,gx+2*s,gy+2*s,gs-4*s,Math.min(8*s,gs*.14),src);
   else if(id===QB_SIT)mSlotGlyph('sit',gx+gs/2,gy+gs*.45,gs*.6);
   else if(id===QB_POTION){if(!drawItemBitmap(g,ITEM_ICON.potion,gx+gs*.1,gy+gs*.08,gs*.72,gs*.72))mSlotGlyph('vial',gx+gs/2,gy+gs*.5,gs*.52)}
+  else if(isQbCons(id)){const cc=CONSUMABLES[consIdOfKey(id)];if(!drawItemBitmap(g,ITEM_ICON[cc.iconKey],gx+gs*.1,gy+gs*.08,gs*.72,gs*.72))mSlotGlyph('vial',gx+gs/2,gy+gs*.5,gs*.52)}
   g.restore();
   if(!inBar)mT(sp?'퀵바 안에서만 옮길 수 있습니다':'여기에 놓으면 해제',gx+gs/2,gy-12*s,Math.max(9,11*s),'#ffe9a8','center',800,'#0a1226cc');
  }
@@ -3908,6 +3951,7 @@ function clearPlayerDebuffs(){
  if(buffTip&&String(buffTip).startsWith('debuff-'))buffTip=null;
  return n;
 }
+function clearPlayerDebuff(id){const k='debuff-'+id;if(!(buffs[k]&&buffs[k].t>0))return false;delete buffs[k];if(buffTip===k)buffTip=null;return true}
 function applyPlayerDebuff(id,dur){
  const d=PLAYER_DEBUFFS[id];if(!d||dead||hp<=0)return false;
  dur=Math.max(1,Math.round(dur||d.dur));
@@ -4114,6 +4158,37 @@ function usePotion(autoUse=false){
  logMsg(tag+'  ·  HP +'+gTxt+'  (남은 포션 '+potN+')','#b8ffb0',2);
  toast(tag+'  +'+gTxt);save();return true;
 }
+function useConsumable(cid,opts){
+ const c=CONSUMABLES[cid];if(!c)return false;
+ const silent=!!(opts&&opts.silent);
+ if(dead)return silent?false:toast('쓰러진 상태에서는 사용할 수 없습니다');
+ if(feign)return silent?false:toast('죽은 척하기 중입니다 · 다시 눌러 일어나세요');
+ const left=consCd[cid]||0;
+ if(left>0)return silent?false:toast(c.name+' 재사용 대기 '+left.toFixed(1)+'초');
+ const have=consN[cid]|0;
+ if(have<=0)return silent?false:toast(c.name+'이(가) 없습니다 · 상점에서 구입하세요');
+ if(c.cure==='poison'&&!playerDebuffActive('poison'))return silent?false:toast('해독할 중독 상태가 아닙니다');
+ const mx=hpMax(),mmx=mpMax();
+ let hpGain=0,mpGain=0,cured=0;
+ if(c.cure==='poison'&&clearPlayerDebuff('poison'))cured=1;
+ if(c.cureAll)cured=Math.max(cured,clearPlayerDebuffs());
+ if(c.hp)hpGain=Math.min(c.hp,mx-hp);
+ if(c.hpPct)hpGain=Math.min(Math.max(0,Math.round(mx*c.hpPct)),mx-hp);
+ if(c.mp)mpGain=Math.min(c.mp,mmx-mana);
+ if(c.mpPct)mpGain=Math.min(Math.max(0,Math.round(mmx*c.mpPct)),mmx-mana);
+ if(hpGain<=0&&mpGain<=0&&cured<=0){
+  const wtxt=(c.hp&&!c.mp)?'체력이 가득 찼습니다':(c.mp&&!c.hp)?'마나가 가득 찼습니다':'이미 가득 찼고 해제할 디버프도 없습니다';
+  return silent?false:toast(c.name+' · '+wtxt);
+ }
+ hp=Math.min(mx,hp+hpGain);mana=Math.min(mmx,mana+mpGain);consN[cid]=have-1;consCd[cid]=c.cd;
+ skillFxPush(c.fx||'fxFirstAid',X,Y-58,.62,.8);
+ if(hpGain>0)effect(mpGain>0?X-26:X,Y-104,'+'+Math.round(hpGain*10)/10,c.col);
+ if(mpGain>0)effect(hpGain>0?X+26:X,Y-104,'MP+'+Math.round(mpGain*10)/10,'#8fd3ff');
+ if(cured>0)effect(X,Y-132,c.cure==='poison'?'해독':'정화','#b8ffd0');
+ const parts=[];if(hpGain>0)parts.push('HP +'+Math.round(hpGain*10)/10);if(mpGain>0)parts.push('MP +'+Math.round(mpGain*10)/10);if(cured>0)parts.push(c.cure==='poison'?'중독 해제':'디버프 '+cured+'개 해제');
+ logMsg(c.name+' 사용  ·  '+parts.join('  ·  ')+'  (남은 '+c.name+' '+consN[cid]+')',c.col,2);
+ toast(c.name+' 사용  ·  '+parts.join('  ·  '));save();return true;
+}
 function toggleAutoPotion(){
  autoPotion=!autoPotion;
  logMsg('자동 포션 '+(autoPotion?'ON':'OFF'),'#cfe0f5',1);
@@ -4133,6 +4208,7 @@ function press(action){
  if(action.startsWith('bufftip:')){const k=action.slice(8);buffTip=(buffTip===k?null:k);return}
  if(buffTip)buffTip=null;
  if(action==='noop')return;
+ if(action.startsWith('cons-'))return useConsumable(action.slice(5));
  if(action.startsWith('skill-')){const sid=action.slice(6);if(sid===QB_SIT)return command('앉기');if(sid===QB_POTION)return usePotion();return useSkill(sid)}
  if(action.startsWith('chat-')){
   const v=action.slice(5);
@@ -4450,6 +4526,7 @@ function sellPrice(it){
  if(!it)return 0
  const oc=1+overchargeRate()
  if(it.potion)return Math.max(5,Math.round(potionPrice()*.5*oc))
+ if(it.consId){const cc=CONSUMABLES[it.consId];if(cc)return consSellPrice(cc)}
  const sid=idOf(it)
  if(SHOP_BUY_PRICE[sid])return Math.floor(SHOP_BUY_PRICE[sid]*.5*oc)
  let sv=0;const st=it.st||{}
@@ -4460,9 +4537,10 @@ function shopRefresh(){const b=$('mBody');const st=b?b.scrollTop:0;openMoss('상
 function scheduleBgDraw(){if(uiOpen())setTimeout(()=>{try{draw()}catch(e){}},0);else try{draw()}catch(e){}}
 function refreshSellRowUi(id){
  const row=document.querySelector('#mBody .shoprow[data-id="'+id+'"]');if(!row)return
- const cnt=id==='potion'?potN:(itemsHeld[id]|0)
+ const cid0=consIdOfKey(id)
+ const cnt=cid0?(consN[cid0]|0):(id==='potion'?potN:(itemsHeld[id]|0))
  if(cnt<=0){row.remove();return}
- const e=id==='potion'?{id:'potion',potion:true,name:'포션',slot:'use'}:{id,it:byId(id),eq:equippedCount(id)>0}
+ const e=id==='potion'?{id:'potion',potion:true,name:'포션',slot:'use'}:cid0?{id,cons:true,cid:cid0,consId:cid0,name:CONSUMABLES[cid0].name,slot:'use'}:{id,it:byId(id),eq:equippedCount(id)>0}
  row.replaceWith(shopSellRow(e))
 }
 function updateShopSellMeta(){
@@ -4480,6 +4558,14 @@ function sellShopItem(id,all){
   logMsg('포션'+(n>1?' ×'+n:'')+' 판매  (+'+gain+' 골드)','#ffe2a0',2);toast('포션 판매  +'+gain+' 골드')
   refreshSellRowUi('potion');updateShopSellMeta();scheduleBgDraw();return
  }
+ const cidS=consIdOfKey(id)
+ if(cidS){
+  const haveC=consN[cidS]|0;if(haveC<=0)return toast('판매할 아이템이 없습니다')
+  const cS=CONSUMABLES[cidS],nS=all?haveC:1,gainC=consSellPrice(cS)*nS
+  consN[cidS]=haveC-nS;wallet+=gainC;save()
+  logMsg(cS.name+(nS>1?' ×'+nS:'')+' 판매  (+'+gainC+' 골드)','#ffe2a0',2);toast(cS.name+(nS>1?' ×'+nS:'')+' 판매  +'+gainC+' 골드')
+  refreshSellRowUi(id);updateShopSellMeta();scheduleBgDraw();return
+ }
  const it=byId(id),have=itemsHeld[id]|0,eqc=equippedCount(id),avail=Math.max(0,have-eqc)
  if(!it||have<=0)return toast('판매할 아이템이 없습니다')
  if(avail<=0)return toast('착용 중인 장비는 판매할 수 없습니다')
@@ -4490,16 +4576,16 @@ function sellShopItem(id,all){
  refreshSellRowUi(id);updateShopSellMeta();scheduleBgDraw()
 }
 function shopSellRow(e){
- const it=e.potion?{potion:true,name:'포션',slot:'use'}:e.it,id=e.id
- const unit=sellPrice(it),cnt=e.potion?potN:(itemsHeld[id]|0),eqc=e.potion?0:equippedCount(id),avail=Math.max(0,cnt-eqc)
+ const it=e.potion?{potion:true,name:'포션',slot:'use'}:e.cons?{consId:e.cid,name:CONSUMABLES[e.cid].name,slot:'use',wt:CONSUMABLES[e.cid].wt}:e.it,id=e.id
+ const unit=sellPrice(it),cnt=e.potion?potN:e.cons?(consN[e.cid]|0):(itemsHeld[id]|0),eqc=(e.potion||e.cons)?0:equippedCount(id),avail=Math.max(0,cnt-eqc)
  const d=document.createElement('div');d.className='mrow shoprow';d.dataset.id=id
- const ic=document.createElement('div');ic.className='ic';const cv=document.createElement('canvas');cv.width=80;cv.height=80;drawItemIcon(cv,e.potion?{potion:true}:it);ic.append(cv);d.append(ic)
+ const ic=document.createElement('div');ic.className='ic';const cv=document.createElement('canvas');cv.width=80;cv.height=80;drawItemIcon(cv,e.potion?{potion:true}:e.cons?{consId:e.cid}:it);ic.append(cv);d.append(ic)
  const tx=document.createElement('div');tx.className='tx'
  const b=document.createElement('b');b.textContent=it.name
  if(eqc>0){const sp=document.createElement('span');sp.className='mfloat warn';sp.textContent=avail>0?('착용중 '+eqc+' · 여분 '+avail):'착용중';b.append(' ',sp)}
  if(cnt>1){const sp=document.createElement('span');sp.className='mfloat cnt';sp.textContent='×'+cnt;b.append(' ',sp)}
  tx.append(b)
- const sm=document.createElement('small');sm.innerHTML=(e.potion?'소비 · HP +40 회복':slotLabelOf(it)+' · '+statLine(it))+' · 무게 '+itemWt(it);tx.append(sm)
+ const sm=document.createElement('small');sm.innerHTML=(e.potion?'소비 · HP +40 회복':e.cons?'소비 · '+CONSUMABLES[e.cid].effect:slotLabelOf(it)+' · '+statLine(it))+' · 무게 '+itemWt(it);tx.append(sm)
  const sm2=document.createElement('small');sm2.className='spr';sm2.innerHTML='판매가 <b>'+unit.toLocaleString('ko-KR')+' 골드</b>';tx.append(sm2)
  d.append(tx)
  const bs=document.createElement('div');bs.className='sbtns'
@@ -4590,6 +4676,10 @@ function openMoss(mk,fromMerchant){
    if(shopTab==='sell'){renderShopSell(body,head);
    }else{
   const pp=potionPrice();mRowUi(body,{iconSrc:ITEM_ICON_SRC.potion,title:'포션  ·  보유 ×'+potN,desc:'사용하면 HP 40 회복 (재사용 1.2초).  퀵바의 [포션] 약병 또는 E 키 · 약병의 [자동] 배지로 자동 사용 ON/OFF.'+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(30-pp)+' 골드':''),btn:pp+' 골드 구매',btnPri:wallet>=pp,disabled:wallet<pp,action:()=>{if(wallet<pp)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+POTION_WT>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=pp;potN++;save();logMsg('포션 구입  −'+pp+' 골드  (보유 ×'+potN+')','#ffdf8c',2);openMoss('상점')}});
+  for(const cid of CONSUMABLE_ORDER){const c=CONSUMABLES[cid],cp=consBuyPrice(c),cn=consN[cid]|0;
+   const dsc=c.effect+'  (재사용 '+c.cd.toFixed(1)+'초 · 무게 '+c.wt+')'+(cid==='antidote'?'  중독(독 기운) 상태일 때 사용':cid==='elixir'?'  중독·둔화·출혈 모두 해제':'')+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(c.buy-cp)+' 골드':'');
+   mRowUi(body,{iconSrc:ITEM_ICON_SRC[c.iconKey],title:c.name+'  ·  보유 ×'+cn,desc:dsc,btn:cp+' 골드 구매',btnPri:wallet>=cp,disabled:wallet<cp,action:()=>{if(wallet<cp)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+c.wt>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=cp;consN[cid]=(consN[cid]|0)+1;save();logMsg(c.name+' 구입  −'+cp+' 골드  (보유 ×'+consN[cid]+')','#ffdf8c',2);openMoss('상점')}});
+  }
   note('보유 골드 '+wallet.toLocaleString('ko-KR')+' 골드  ·  몬스터를 처치하면 경험치와 골드를 얻습니다.');
   [['pistol0',60],['rifle0',60],['pistol1',90],['pistol2',120],['pistol3',150],['rifle1',120],['bow0',60],['staff0',60]].forEach(([wid,basePrice])=>{const price=shopBuyPrice(basePrice);const it=byId(wid);if(!it)return;mRowUi(body,{title:it.name+'  ·  보유 ×'+(itemsHeld[wid]|0),desc:it.desc+'  ·  '+statLine(it).replace(/<[^>]+>/g,''),btn:price+' 골드 구매',btnPri:wallet>=price,disabled:wallet<price,action:()=>{if(wallet<price)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+itemWt(it)>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=price;itemsHeld[wid]=(itemsHeld[wid]|0)+1;save();logMsg(it.name+' 구입  −'+price+' 골드  (보유 ×'+itemsHeld[wid]+')','#ffdf8c',2);openMoss('상점')}})});
    }
@@ -4760,7 +4850,7 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
 // ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
 //   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
 //   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
-const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231npc4items6',mpPotion:'assets/items/item_mana_potion.webp?v=20261231npc4items6',antidote:'assets/items/item_antidote.webp?v=20261231npc4items6',whitePotion:'assets/items/item_white_potion.webp?v=20261231npc4items6',elixir:'assets/items/item_elixir.webp?v=20261231npc4items6',herb:'assets/items/item_herb.webp?v=20261231npc4items6'};
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231items6full',mpPotion:'assets/items/item_mana_potion.webp?v=20261231items6full',antidote:'assets/items/item_antidote.webp?v=20261231items6full',whitePotion:'assets/items/item_white_potion.webp?v=20261231items6full',elixir:'assets/items/item_elixir.webp?v=20261231items6full',herb:'assets/items/item_herb.webp?v=20261231items6full'};
 const ITEM_ICON={};
 function drawItemBitmap(q,im,x,y,w,h){if(!im||!(im.naturalWidth||im.width))return false;q.drawImage(im,x,y,w,h);return true}
 function drawItemIcon(cv,it){
@@ -4768,6 +4858,7 @@ function drawItemIcon(cv,it){
  q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W0,H0);
  q.save();q.translate(W0/2,H0*.52);
  if(it&&it.potion){if(!drawItemBitmap(q,ITEM_ICON.potion,-W0/2,-H0/2,W0,H0))drawGearGlyph(q,'potion',0,0,H0*.64);q.restore();return}
+ if(it&&it.consId){const cc=CONSUMABLES[it.consId];if(cc&&drawItemBitmap(q,ITEM_ICON[cc.iconKey],-W0/2,-H0/2,W0,H0)){q.restore();return}}
  if(it&&it.etc==='stone'){drawGearGlyph(q,'stone',0,0,H0*.64);q.restore();return}
  if(it&&it.etc==='holywater'){drawGearGlyph(q,'holywater',0,0,H0*.64);q.restore();return}
  if(!it){drawGearGlyph(q,'armor',0,0,H0*.64);q.restore();return}
@@ -4844,11 +4935,12 @@ function renderEquipTab(body){
 function bagEntries(){
  const list=[];
  if(potN>0)list.push({id:'potion',potion:true,name:'포션',count:potN,wt:POTION_WT,slot:'use'});
+ for(const cid of CONSUMABLE_ORDER){const n=consN[cid]|0;if(n>0){const c=CONSUMABLES[cid];list.push({id:QB_CONS_PREFIX+cid,cons:true,cid,consId:cid,name:c.name,count:n,wt:c.wt,slot:'use'})}}
  for(const id in itemsHeld){const n=itemsHeld[id]|0;if(n>0){const it=byId(id);if(it)list.push({id,name:it.name,it,count:n,wt:itemWt(it),slot:slotOf(it),eq:isEquipped(id)})}}
  if(bagSorted)list.sort(bagSortCmp);
  return list;
 }
-function catOf(e){return e.potion?'use':(e.slot?'gear':'etc')}
+function catOf(e){return (e.potion||e.cons)?'use':(e.slot?'gear':'etc')}
 // ── 2026-12-26: 가방 자동 정리 — 장비 → 소비 → 기타/재료 · 장비(슬롯→등급→이름) · 소비·기타(ID→이름) ──
 function bagSlotOrder(slot){const s=slot==='acc'?'acc1':slot;const i=SLOT_KEYS.indexOf(s);return i<0?99:i}
 function bagGradeOf(e){return Number(e&&e.it&&e.it.i)||0}
@@ -4861,7 +4953,7 @@ function bagSortCmp(a,b){
 function bagSortMeta(id){const it=byId(id);return {id,it,name:it.name,slot:slotOf(it)}}
 function autoSortBag(){
  const merged={};
- for(const e of bagEntries()){if(e.potion)continue;const it=byId(e.id);if(!it)continue;const n=e.count|0;if(n>0)merged[e.id]=(merged[e.id]|0)+n}
+ for(const e of bagEntries()){if(e.potion||e.cons)continue;const it=byId(e.id);if(!it)continue;const n=e.count|0;if(n>0)merged[e.id]=(merged[e.id]|0)+n}
  const keys=Object.keys(merged);
  keys.sort((ia,ib)=>bagSortCmp(bagSortMeta(ia),bagSortMeta(ib)));
  const next={};for(const id of keys)next[id]=merged[id];
@@ -4906,6 +4998,25 @@ function fillPotionDetail(detail){
  disc.onclick=()=>{if(lockerPending!=='potion'){lockerPending='potion';renderLocker();return}if(potN>0){potN--;save();toast('포션 버리기  ×'+potN)}lockerPending=null;renderLocker()};
  btns.append(disc);detail.append(btns);
 }
+function fillConsDetail(detail,cid){
+ const c=CONSUMABLES[cid];if(!c)return;
+ detail.replaceChildren();
+ const head=document.createElement('div');head.className='bdhead';
+ const cv=document.createElement('canvas');cv.width=92;cv.height=92;drawItemIcon(cv,{consId:cid});
+ const info=document.createElement('div');info.innerHTML='<div class="bdname">'+c.name+'</div><div class="bdsub">소비  ·  무게 '+c.wt+'  ·  보유 ×'+(consN[cid]|0)+'</div>';
+ head.append(cv,info);detail.append(head);
+ const st=document.createElement('div');st.className='bdstats';st.innerHTML=c.effect.replace(/(\+[0-9]+%?|[0-9]+개)/g,'<span>$1</span>');detail.append(st);
+ const ds=document.createElement('div');ds.className='bddesc';ds.textContent='재사용 대기 '+c.cd.toFixed(1)+'초. '+(cid==='antidote'?'중독(독 기운) 상태일 때 사용하면 중독을 즉시 해제하고 체력을 10 회복합니다.':cid==='elixir'?'최대 HP·MP의 50%를 각각 회복하고 중독·둔화·출혈 디버프를 모두 해제합니다.':'사용하면 '+c.effect+'합니다. 퀵바에 등록해 탭·단축키로 쓸 수 있습니다.');detail.append(ds);
+ const wl=document.createElement('div');wl.className='bdsub';wl.textContent='판매가 '+consSellPrice(c).toLocaleString('ko-KR')+' 골드  ·  현재 무게 '+bagWeight()+' / '+maxWeight();detail.append(wl);
+ const btns=document.createElement('div');btns.className='bdbtns';
+ const use=document.createElement('button');use.className='mbtn pri';use.id='consUseBtn';use.textContent='사용';use.onclick=()=>{const ok=useConsumable(cid);if(ok&&(consN[cid]|0)<=0)lockerSel=null;lockerPending=null;renderLocker()};btns.append(use);
+ const qk=QB_CONS_PREFIX+cid;
+ const qbB=document.createElement('button');qbB.className='mbtn';qbB.id='consQbBtn';qbB.textContent=qb.indexOf(qk)>=0?'퀵바 해제':'퀵바 등록';
+ qbB.onclick=()=>{if(qb.indexOf(qk)>=0){removeQuick(qk);renderLocker()}else startQuickPlace(qk)};btns.append(qbB);
+ const disc=document.createElement('button');disc.className='mbtn';disc.id='consDiscardBtn';disc.textContent=lockerPending===qk?'한 번 더 누르면 버림':'버리기';
+ disc.onclick=()=>{if(lockerPending!==qk){lockerPending=qk;renderLocker();return}if((consN[cid]|0)>0){consN[cid]--;save();toast(c.name+' 버리기  ×'+consN[cid])}lockerPending=null;if((consN[cid]|0)<=0)lockerSel=null;renderLocker()};
+ btns.append(disc);detail.append(btns);
+}
 function renderBagTab(body){
  const ws=weightState();
  const wrap=document.createElement('div');wrap.className='bagwrap';
@@ -4934,13 +5045,14 @@ function renderBagTab(body){
   b.append(ic,nm);
   if(e.count>1){const c=document.createElement('span');c.className='cnt';c.textContent='×'+e.count;b.append(c)}
   if(e.eq){const q2=document.createElement('span');q2.className='eql';q2.textContent='E';b.append(q2)}
-  if(e.potion)drawItemIcon(ic,{potion:true});else drawItemIcon(ic,e.it);
+  if(e.potion)drawItemIcon(ic,{potion:true});else if(e.cons)drawItemIcon(ic,{consId:e.cid});else drawItemIcon(ic,e.it);
   b.onclick=()=>{lockerSel=e.id;lockerPending=null;renderLocker()};
   grid.append(b);
  }
  left.append(grid);
  const detail=document.createElement('div');detail.className='bagdetail';detail.id='bagDetail';
  if(lockerSel==='potion')fillPotionDetail(detail);
+ else if(lockerSel&&consIdOfKey(lockerSel))fillConsDetail(detail,consIdOfKey(lockerSel));
  else if(lockerSel&&byId(lockerSel)&&(itemsHeld[lockerSel]|0)>0)fillBagDetail(detail,byId(lockerSel));
  else detail.innerHTML='<div class="mnote">아이템을 누르면 상세 정보와 장착·사용·버리기 버튼이 나타납니다.<br><br>· 무게 50% 이상: 자연회복 절반<br>· 무게 90% 이상: 자연회복 1/4<br>· 무게 100%: 자연회복 정지<br>· 무게 100% 초과: 장착·줍기 불가<br>· 최대 무게 = 200 + STR×10 (+배낭 +50)</div>';
  wrap.append(left,detail);body.append(wrap);
@@ -5113,13 +5225,13 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231npc4items6','assets/grandcity/chunk-7.webp?v=20261231npc4items6'];
+ const core=['assets/grandcity/overview.webp?v=20261231items6full','assets/grandcity/chunk-7.webp?v=20261231items6full'];
  // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231npc4items6','assets/npc/npc-006-merchant-talk.webp?v=20261231npc4items6','assets/npc/npc-012-guard-walk.webp?v=20261231npc4items6',
-  'assets/npc/npc-001-guide-idle.webp?v=20261231npc4items6','assets/npc/npc-001-guide-talk.webp?v=20261231npc4items6',
-  'assets/npc/npc-002-receptionist-idle.webp?v=20261231npc4items6','assets/npc/npc-002-receptionist-talk.webp?v=20261231npc4items6',
-  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231npc4items6','assets/npc/npc-005-blacksmith-talk.webp?v=20261231npc4items6',
-  'assets/npc/npc-032-village_chief-idle.webp?v=20261231npc4items6','assets/npc/npc-032-village_chief-talk.webp?v=20261231npc4items6'];
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231items6full','assets/npc/npc-006-merchant-talk.webp?v=20261231items6full','assets/npc/npc-012-guard-walk.webp?v=20261231items6full',
+  'assets/npc/npc-001-guide-idle.webp?v=20261231items6full','assets/npc/npc-001-guide-talk.webp?v=20261231items6full',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20261231items6full','assets/npc/npc-002-receptionist-talk.webp?v=20261231items6full',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231items6full','assets/npc/npc-005-blacksmith-talk.webp?v=20261231items6full',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20261231items6full','assets/npc/npc-032-village_chief-talk.webp?v=20261231items6full'];
  const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
@@ -5149,7 +5261,7 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20261231npc4items6').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20261231items6full').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)
