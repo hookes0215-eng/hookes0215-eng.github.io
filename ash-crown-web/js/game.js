@@ -391,7 +391,7 @@ goal=enemy=null;walk=0;selectBody(!male);save();toast((male?'남성':'여성')+'
 
 
 const items=[{"title":"한손검","group":"sword","type":0,"i":0,"name":"커틀러스","file":"atlas/sword_01.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":1,"name":"플람베르그","file":"atlas/sword_02.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":2,"name":"엑스칼리버","file":"atlas/sword_03.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":3,"name":"발뭉","file":"atlas/sword_04.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":4,"name":"영광의검","file":"atlas/sword_05.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":5,"name":"바스타드소드","file":"atlas/sword_06.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":6,"name":"엣지","file":"atlas/sword_07.png","anchor":[128,212],"scale":1.8},{"title":"한손검","group":"sword","type":0,"i":7,"name":"무라마사","file":"atlas/sword_08.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":0,"name":"망고슈","file":"atlas/dagger_01.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":1,"name":"다마스커스","file":"atlas/dagger_02.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":2,"name":"글라디우스","file":"atlas/dagger_03.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":3,"name":"포이즌나이프","file":"atlas/dagger_04.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":4,"name":"카운터단검","file":"atlas/dagger_05.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":5,"name":"나이프","file":"atlas/dagger_06.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":6,"name":"바제랄드","file":"atlas/dagger_07.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":7,"name":"포춘소드","file":"atlas/dagger_08.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":8,"name":"아수라","file":"atlas/dagger_09.png","anchor":[128,212],"scale":1.8},{"title":"단검","group":"dagger","type":1,"i":9,"name":"스틸레토","file":"atlas/dagger_10.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":0,"name":"묠니르","file":"atlas/mace_01.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":1,"name":"메이스","file":"atlas/mace_02.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":2,"name":"스터너","file":"atlas/mace_03.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":3,"name":"스파이크","file":"atlas/mace_04.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":4,"name":"골든메이스","file":"atlas/mace_05.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":5,"name":"그랜드크로스","file":"atlas/mace_06.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":6,"name":"클럽","file":"atlas/mace_07.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":7,"name":"쿼드릴","file":"atlas/mace_08.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":8,"name":"모닝스타","file":"atlas/mace_09.png","anchor":[128,212],"scale":1.8},{"title":"둔기","group":"mace","type":2,"i":9,"name":"대지파괴자","file":"atlas/mace_10.png","anchor":[128,212],"scale":1.8},{"title":"방패","group":"shield","type":3,"i":0,"name":"가드","file":"atlas/shield_01.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":1,"name":"버클러","file":"atlas/shield_02.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":2,"name":"실드","file":"atlas/shield_03.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":3,"name":"미러실드","file":"atlas/shield_04.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":4,"name":"발키리의실드","file":"atlas/shield_05.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":5,"name":"스톤버클러","file":"atlas/shield_06.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":6,"name":"가시나무실드","file":"atlas/shield_07.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":7,"name":"크로스실드","file":"atlas/shield_08.png","anchor":[128,128],"scale":2.5},{"title":"방패","group":"shield","type":3,"i":8,"name":"성스러운실드","file":"atlas/shield_09.png","anchor":[128,128],"scale":2.5},{"title":"투구","group":"head","type":4,"i":0,"name":"크라운","file":"atlas/head_01.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":1,"name":"티아라","file":"atlas/head_02.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":2,"name":"황금관","file":"atlas/head_03.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":3,"name":"서클릿","file":"atlas/head_04.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":4,"name":"발키리서클릿","file":"atlas/head_05.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":5,"name":"토끼머리띠","file":"atlas/head_06.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":6,"name":"고양이귀","file":"atlas/head_07.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":7,"name":"리본","file":"atlas/head_08.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":8,"name":"새싹머리끈","file":"atlas/head_09.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":9,"name":"월계관","file":"atlas/head_10.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":10,"name":"화관","file":"atlas/head_11.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":11,"name":"천사링","file":"atlas/head_12.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":12,"name":"발키리헬름","file":"atlas/head_13.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":13,"name":"페더베레모","file":"atlas/head_14.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":14,"name":"천사의날개","file":"atlas/head_15.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":15,"name":"악마의날개","file":"atlas/head_16.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":16,"name":"사과모자","file":"atlas/head_17.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":17,"name":"삿갓","file":"atlas/head_18.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":18,"name":"위저드햇","file":"atlas/head_19.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":19,"name":"실크햇","file":"atlas/head_20.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":20,"name":"산타모자","file":"atlas/head_21.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":21,"name":"꽃머리띠","file":"atlas/head_22.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":22,"name":"판다모자","file":"atlas/head_23.png","anchor":[128,140],"scale":1.9},{"title":"투구","group":"head","type":4,"i":23,"name":"장미머리핀","file":"atlas/head_24.png","anchor":[128,140],"scale":1.9}];const c=document.getElementById('c');let g=c.getContext('2d');const pi=Math.PI,{sin,cos}=Math,gear=[false,true,true],btn=[...document.querySelectorAll('footer button')],atlas={}
-let X=CITY_SPAWN.x,Y=CITY_SPAWN.y,d=1,t=0,a=10,walk=0,auto=false,z=0.72,target,drag,held=false,keys={},last=0,autoPotion=true,casting=false,castT=0
+let X=CITY_SPAWN.x,Y=CITY_SPAWN.y,d=1,t=0,a=10,walk=0,auto=false,z=0.72,target,drag,held=false,keys={},last=0,autoPotion=true,casting=false,castT=0,atkReadyAt=0
 const paths=new Map();function shape(path,col,line='#4a2924',width=2){let v=paths.get(path);if(!v){v=new Path2D(path);paths.set(path,v)}g.fillStyle=col;g.fill(v);if(line){g.strokeStyle=line;g.lineWidth=width;g.stroke(v)}}
 function grad(x,w,...colors){let l=g.createLinearGradient(x,0,x+w,0);colors.forEach((v,i)=>l.addColorStop(i/(colors.length-1),v));return l}
 function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
@@ -1957,7 +1957,7 @@ sk({id:'sp-recovery',ro:'MG_SRECOVERY',cls:'mage',name:'SP 회복력 향상',typ
 sk({id:'sight',ro:'MG_SIGHT',cls:'mage',name:'사이트',type:'active',kind:'buff',max:1,tier:1,pos:1,base:1,job:1,icon:'icSight',desc:'10초간 주변 은신을 감지하고 화염 구슬로 주변 적에게 소량의 화속성 피해를 줍니다.',mp:10,cd:12,cast:0,range:0,motion:null,dur:10,buff:lv=>({detect:1}),buffTxt:()=>'은신 감지 · 주변 화염 구슬 (10초)',burst:{radius:160,pow:lv=>Math.max(1,Math.round(derived().MATK.total*.8)),type:'magic'}});
 sk({id:'napalm-beat',ro:'MG_NAPALMBEAT',cls:'mage',name:'네이팜 비트',type:'active',kind:'damage',dmgType:'magic',max:10,tier:2,pos:3,base:1,job:2,icon:'icNapalmBeat',desc:'염속성 마법 구체를 쏘아 대상과 주변 80 거리의 몬스터를 함께 공격합니다.',mp:lv=>14+lv,cd:lv=>Math.max(.7,1.6-.07*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,aoe:80,pow:magicP(50,8),onTxt:()=>'대상 주변 80 범위 분산 피해'});
 sk({id:'soul-strike',ro:'MG_SOULSTRIKE',cls:'mage',name:'소울 스트라이크',type:'active',kind:'damage',dmgType:'magic',max:10,tier:3,pos:2,base:1,job:4,icon:'icSoulStrike',req:[['napalm-beat',4]],desc:'영혼 화살을 1~5히트 연타로 날립니다. 레벨이 오를수록 히트 수가 늘어납니다.',mp:lv=>16+Math.round(1.6*lv),cd:lv=>Math.max(.8,2-.08*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,hits:lv=>Math.min(5,Math.max(1,Math.ceil(lv/2))),pow:magicP(78,11),onTxt:lv=>'히트 '+Math.min(5,Math.max(1,Math.ceil(lv/2)))+'회'});
-sk({id:'safety-wall',ro:'MG_SAFETYWALL',cls:'mage',name:'세이프티 월',type:'active',kind:'special',max:10,tier:3,pos:3,base:1,job:5,icon:'icSafetyWall',req:[['napalm-beat',7],['soul-strike',5]],desc:'자신 앞에 마력 방어막을 세워 근접 물리 공격을 정해진 횟수만큼 막아냅니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(8,30-2*lv),cast:0,range:0,motion:null,spTxt:lv=>'근접 물리 피해 '+(lv+1)+'회 흡수 · '+(10+lv)+'초',exec:(lv)=>{safetyWall={charges:lv+1,t:10+lv,dur:10+lv};pushSkillFx('safety-wall','castFx',X,Y-40);toast('세이프티 월  ·  근접 공격 '+(lv+1)+'회 흡수');logMsg('세이프티 월  ·  설치 ('+(lv+1)+'회 흡수 · '+(10+lv)+'초)','#9fe6ff',1);return true}});
+sk({id:'safety-wall',ro:'MG_SAFETYWALL',cls:'mage',name:'세이프티 월',type:'active',kind:'special',max:10,tier:3,pos:3,base:1,job:5,icon:'icSafetyWall',req:[['napalm-beat',7],['soul-strike',5]],desc:'자신 앞에 마력 방어막을 세워 근접 물리 공격을 정해진 횟수만큼 막아냅니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(8,30-2*lv),cast:0,range:0,motion:null,spTxt:lv=>'근접 물리 피해 '+(lv+1)+'회 흡수 · '+(10+lv)+'초',exec:(lv)=>{safetyWall={charges:lv+1,t:10+lv,dur:10+lv,rip:0};pushSkillFx('safety-wall','castFx',X,Y-40);toast('세이프티 월  ·  근접 공격 '+(lv+1)+'회 흡수');logMsg('세이프티 월  ·  설치 ('+(lv+1)+'회 흡수 · '+(10+lv)+'초)','#9fe6ff',1);return true}});
 sk({id:'cold-bolt',ro:'MG_COLDBOLT',cls:'mage',name:'콜드 볼트',type:'active',kind:'damage',dmgType:'magic',max:10,tier:1,pos:2,base:1,job:1,icon:'icColdBolt',desc:'얼음 화살을 연속으로 쏘아 대상을 공격하고 이동속도를 낮춥니다.',mp:lv=>12+lv,cd:lv=>Math.max(.9,2.2-.1*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,hits:lv=>Math.min(5,1+Math.floor(lv/2)),pow:magicP(66,9),onHit:(e,lv)=>{monSetStatus(e,'slow',2+.25*lv)},onTxt:lv=>'이동속도 −60% ('+(2+.25*lv).toFixed(1)+'초)'});
 sk({id:'frost-diver',ro:'MG_FROSTDIVER',cls:'mage',name:'프로스트 다이버',type:'active',kind:'damage',dmgType:'magic',max:10,tier:2,pos:0,base:1,job:4,icon:'icFrostDiver',req:[['cold-bolt',5]],desc:'얼음 가시를 쏘아 큰 마법 피해를 입히고 확률로 대상을 빙결(행동 정지)시킵니다.',mp:lv=>20+2*lv,cd:lv=>Math.max(2,6-.3*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,pow:magicP(110,14),onHit:(e,lv)=>{monSetStatus(e,'slow',3);if(e.hp>0&&Math.random()*100<25+3*lv){const fr=2+.2*lv;monSetStatus(e,'stun',fr);monSetStatus(e,'freeze',fr);effect(e.x,e.y-70,'빙결','#9fe6ff')}},onTxt:lv=>'빙결 확률 '+(25+3*lv)+'% · 이동속도 −60%'});
 sk({id:'stone-curse',ro:'MG_STONECURSE',cls:'mage',name:'스톤 커스',type:'active',kind:'damage',dmgType:'magic',max:10,tier:3,pos:3,base:1,job:4,icon:'icStoneCurse',desc:'대상을 석화시켜 행동을 멈추게 하고 지속 피해를 입힙니다.',mp:lv=>15+lv,cd:lv=>Math.max(1.5,4-.2*lv),cast:'dyn',range:330,motion:'시전',needTarget:true,pow:magicP(30,4),onHit:(e,lv)=>{if(e.hp>0){const st=2+.3*lv;monSetStatus(e,'stun',st);monSetStatus(e,'stoneCurse',st);monSetStatus(e,'dot',6+lv);e.dotDmg=Math.max(e.dotDmg||0,6+lv);e.dotTick=0}},onTxt:lv=>'석화 '+(2+.3*lv).toFixed(1)+'초 · 지속 피해 '+(6+lv)+' × '+(6+lv)+'초'});
@@ -2672,7 +2672,7 @@ function skillWorldTick(dt){
   const sb=passiveBonus(),moving=(walk||0)>0;
   if(!moving||skillLv('moving-recovery')>0)hp=Math.min(hpMax(),hp+(1+Math.max(0,sb.regen||0))*weightRegenFactor()*dt);
  }
- if(safetyWall){safetyWall.t-=dt;if(safetyWall.t<=0){safetyWall=null}}
+ if(safetyWall){safetyWall.t-=dt;if(safetyWall.rip>0)safetyWall.rip=Math.max(0,safetyWall.rip-dt);if(safetyWall.t<=0){safetyWall=null}}
  if(pneuma){pneuma.t-=dt;if(pneuma.t<=0)pneuma=null}
  if(warpPortal){
   const wp=warpPortal;wp.t-=dt;
@@ -2908,6 +2908,17 @@ if(act==='돌던지기'&&!stoneShot&&stoneTarget&&elapsed>=STONE_RELEASE){let e=
 if(stoneShot){let s=stoneShot;s.t+=dt;if(s.target&&s.target.hp>0){s.tx=s.target.x;s.ty=s.target.y-46}
 if(s.t>=s.dur){stoneShot=null;skillFxPush('fxStoneFling',s.tx,s.ty-28,.86,.6);if(s.target&&s.target.hp>0){hitMonster(s.target,Math.round(stoneDamage()),'phys');if(s.target.hp>0){if(Math.random()<.25){monSetStatus(s.target,'stun',.8);effect(s.target.x,s.target.y-70,'기절','#ffe08a')}else if(Math.random()<.25){monSetStatus(s.target,'blind',4);effect(s.target.x,s.target.y-70,'암흑','#b39ddb')}}}}}
 const staffCycle=act==='시전'&&castKind==='basic';
+/* 2026-12-31 v1.25: 자동사냥 이동속도 저하 수정 — 공격 판정(impact)이 끝났고 사거리 안에 살아있는 다음 대상이 없으면
+   남은 스윙/기본시전 후딜(a<duration)을 기다리지 않고 바로 다음 몬스터로 향한다. 공격 주기(ASPD)는 atkReadyAt으로 그대로 유지. */
+if((!act||staffCycle)&&!impact&&a<duration()){
+ const _nt=(enemy&&enemy.hp>0)?enemy:(enemy?null:goal)
+ let _in=false
+ if(_nt){const _rg=enemy?approachRange():(_nt.id?39:_nt.collect?60:5);_in=dist(_nt)<=_rg&&clear(X,Y,_nt.x,_nt.y)}
+ if(!_in){
+  atkReadyAt=t+(duration()-a)/Math.max(.05,attackRate());a=duration()
+  if(staffCycle&&act){act='';casting=false;castT=0;pendingCast=null;castKind=''}
+ }
+}
 if(act&&act!=='앉기'&&!(feign&&act==='죽음')&&(staffCycle?a>=duration():elapsed>=times[act].at(-1))){const wasCast=casting;act='';casting=false;castT=0;pendingCast=null;castKind='';if(wasCast&&enemy&&enemy.hp>0)face(enemy.x,enemy.y)}
 let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+(joy?.dx||0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+(joy?.dy||0)
 if(dx||dy){
@@ -2921,10 +2932,11 @@ let obj=enemy||goal
 if(obj){
 const rangedGun=enemy&&jobClass==="gunner"&&gear[1]&&attackHitType()==="projectile";let range=enemy?approachRange():(obj.id?39:obj.collect?60:5)
 if(dist(obj)<=range&&clear(X,Y,obj.x,obj.y)){face(obj.x,obj.y)
-if(enemy&&jobClass==='gunner'&&gear[1]&&kind===10&&gunReload>0){walk=0}
+if(enemy&&t<atkReadyAt){walk=0}
+else if(enemy&&jobClass==='gunner'&&gear[1]&&kind===10&&gunReload>0){walk=0}
 else if(enemy){if(attackHitType()==='magic'){begin('시전');castKind='basic';impact=obj;a=carry;elapsed=a*times[act].at(-1)/duration();walk=0}else{a=carry;impact=obj;if(jobClass==='gunner'&&gear[1]){gunSide^=1;gunShotDir=d;}walk=0}}
 else{if(obj.collect){southCollect();goal=null}else if(obj.id){picking=obj;begin('줍기')}else if(obj.shop){goal=null;shopTab='buy';openMoss('상점',true)}else if(obj.guard){const near=guardNear();goal=null;if(near){GUARD.greet=GUARD.greetMax;toast('성문 경비 중입니다.');logMsg('성문 경비병  ·  성문 경비 중입니다.','#cfe0f5',1)}else goal={x:GUARD.x,y:GUARD.y+44,guard:true}}goal=null}}
-else{let [u,v]=route(X,Y,obj.x,obj.y);dx=u-X;dy=v-Y;if(rangedGun&&u===obj.x&&v===obj.y&&dist(obj)>range){const fraction=(dist(obj)-range+.001)/dist(obj);dx*=fraction;dy*=fraction}}}
+else{let [u,v]=route(X,Y,obj.x,obj.y);dx=u-X;dy=v-Y;if(rangedGun&&u===obj.x&&v===obj.y&&dist(obj)>range){const fraction=Math.min(1,178*buffBonus().moveMul*dt/Math.max(.001,dist(obj)-range+.001));dx*=fraction;dy*=fraction}}}
 if(dx||dy){face(X+dx,Y+dy);let speed=Math.min(obj?1:Infinity,178*buffBonus().moveMul*dt/Math.hypot(dx,dy*1.28))
 let [u,v]=move(X,Y,X+dx*speed,Y+dy*speed);walk=jobClass==="novice"?walk+((u===X&&v===Y)?0:dt):((u===X&&v===Y)?0:walk+Math.hypot(u-X,(v-Y)*1.28)/178);X=u;Y=v}
 else walk=0}
@@ -2947,7 +2959,7 @@ m.facing=monDir(X-m.x,Y-m.y,m.facing);m.moving=false
 if((m.delay-=dt)<=0){m.delay=1.65*(1+(m.atkSlow>0?(m.atkSlowPct||0):0));m.atk=.6;m.elapsed=0
 if(!rollHit(monsterHitChance(m))){effect(X,Y-100,'MISS','#cfd8e6');logMsg(m.name+(monStat(m).atkType==='magic'?'의 마법 공격':'의 공격')+'  ·  회피!','#cfe0f5',1)}
 else{const ms=monStat(m),magic=ms.atkType==='magic';
-if(!magic&&safetyWall&&safetyWall.t>0&&safetyWall.charges>0){safetyWall.charges--;effect(X,Y-100,'세이프티 월','#9fe6ff');logMsg('세이프티 월  ·  '+m.name+'의 근접 공격 흡수 (남은 '+safetyWall.charges+'회)','#9fe6ff',1);if(safetyWall.charges<=0){safetyWall=null;logMsg('세이프티 월  ·  방어막 소진','#cfe0f5',1)}}
+if(!magic&&safetyWall&&safetyWall.t>0&&safetyWall.charges>0){safetyWall.charges--;safetyWall.rip=.5;effect(X,Y-100,'세이프티 월','#9fe6ff');logMsg('세이프티 월  ·  '+m.name+'의 근접 공격 흡수 (남은 '+safetyWall.charges+'회)','#9fe6ff',1);if(safetyWall.charges<=0){safetyWall=null;logMsg('세이프티 월  ·  방어막 소진','#cfe0f5',1)}}
 else if(magic&&pneuma&&pneuma.t>0&&Math.hypot(X-pneuma.x,(Y-pneuma.y)*1.28)<=pneuma.r){effect(X,Y-100,'뉴마','#bfe9ff');logMsg('뉴마  ·  '+m.name+'의 원거리 공격 차단','#bfe9ff',1)}
 else{const dmg=magic?takenMagicDamage(m):takenDamage(m);hp=Math.max(0,hp-dmg);logMsg(m.name+(magic?'의 마법 공격':'의 공격')+'  ·  HP −'+dmg,'#ffb4a8',1);effect(X,Y-100,'−'+dmg,'#ff967c')
 if(!hp){downPlayer();return}
@@ -3324,11 +3336,56 @@ function drawTownWarpGate(w){
  g.textAlign='center';g.fillStyle='#ffe6a3';g.strokeStyle='#08152a';g.lineWidth=2.2*k;g.strokeText(sub,bcx,py+32*k);g.fillText(sub,bcx,py+32*k);
  g.restore();
 }
+// ── 2026-12-31 v1.25: 세이프티 월 유지 이펙트 — 바닥 마법진(캐릭터 뒤) + 크리스탈 기둥·빛결·상승 입자(캐릭터 앞) ──
+function swPulse(sw){const left=sw.t,rush=left<=3,w=rush?7.5:2.0+Math.min(1.4,(sw.dur-left)*.12),p=.5+.5*Math.sin(t*w);return rush?(.35+.65*p):(.55+.45*p)}
+function swPillar(px,py,h,w,lit,alpha){
+ const grd=g.createLinearGradient(0,py,0,py-h);
+ grd.addColorStop(0,'rgba(255,194,230,'+(.40*alpha).toFixed(3)+')');
+ grd.addColorStop(.42,'rgba(159,230,255,'+(.30*alpha).toFixed(3)+')');
+ grd.addColorStop(1,'rgba(159,230,255,0)');
+ g.fillStyle=grd;g.beginPath();g.moveTo(px-w,py);g.lineTo(px-w*.72,py-h*.88);g.lineTo(px,py-h);g.lineTo(px+w*.72,py-h*.88);g.lineTo(px+w,py);g.closePath();g.fill();
+ g.strokeStyle='rgba(214,245,255,'+(.58*alpha*lit).toFixed(3)+')';g.lineWidth=1.1;g.beginPath();g.moveTo(px-w,py);g.lineTo(px-w*.12,py-h*.92);g.stroke();
+ g.strokeStyle='rgba(255,214,240,'+(.50*alpha*(1.15-.5*lit)).toFixed(3)+')';g.lineWidth=1.1;g.beginPath();g.moveTo(px+w,py);g.lineTo(px+w*.12,py-h*.9);g.stroke();
+}
+function drawSafetyWallBack(sw){
+ const cx=X,cy=Y-3,rx=46,ry=19,p=swPulse(sw);
+ g.save();g.translate(cx,cy);
+ g.globalAlpha=.14+.07*p;g.fillStyle='#8fd8ff';g.beginPath();g.ellipse(0,0,rx*1.06,ry*1.06,0,0,7);g.fill();
+ g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
+ g.globalAlpha=.52+.22*p;g.strokeStyle='#9fe6ff';g.lineWidth=2.2;g.beginPath();g.ellipse(0,0,rx,ry,0,0,7);g.stroke();
+ g.globalAlpha=.40+.18*p;g.strokeStyle='#ffc2e6';g.lineWidth=1.5;g.beginPath();g.ellipse(0,0,rx*.78,ry*.78,0,0,7);g.stroke();
+ const rot=t*.55;
+ for(let i=0;i<3;i++){const a0=rot+i*2.0944;g.globalAlpha=.46+.2*p;g.strokeStyle=i%2?'#d9b8ff':'#ffc2e6';g.lineWidth=1.9;g.beginPath();g.ellipse(0,0,rx*.9,ry*.9,0,a0,a0+.7);g.stroke()}
+ const r6=-t*.32,hrx=rx*.62,hry=ry*.62;
+ g.globalAlpha=.46+.2*p;g.strokeStyle='#bfeeff';g.lineWidth=1.2;g.beginPath();
+ for(let i=0;i<=6;i++){const a=r6+i*1.0472,px=Math.cos(a)*hrx,py=Math.sin(a)*hry;i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();
+ for(let i=0;i<6;i++){const a=r6+i*1.0472,px=Math.cos(a)*hrx,py=Math.sin(a)*hry;g.globalAlpha=.6+.25*p;g.fillStyle=i%2?'#ffd4ef':'#c8f2ff';g.beginPath();g.moveTo(px,py-4.4);g.lineTo(px+2.6,py);g.lineTo(px,py+4.4);g.lineTo(px-2.6,py);g.closePath();g.fill()}
+ for(let i=0;i<6;i++){const th=t*.22+i*1.0472,sn=Math.sin(th);if(sn>=-0.08)continue;
+  const px=Math.cos(th)*rx*.9,py=sn*ry*.9,lit=.45+.55*Math.max(0,Math.cos(th-t*1.7));
+  swPillar(px,py,96+Math.sin(i*1.7)*6,5.4+.9*Math.max(0,-sn),lit,.42+.3*p)}
+ g.restore();
+}
+function drawSafetyWallFront(sw){
+ const cx=X,cy=Y-3,rx=46,ry=19,p=swPulse(sw),rip=sw.rip||0;
+ g.save();g.translate(cx,cy);
+ g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
+ for(let i=0;i<6;i++){const th=t*.22+i*1.0472,sn=Math.sin(th);if(sn<-0.08)continue;
+  const px=Math.cos(th)*rx*.9,py=sn*ry*.9,lit=.45+.55*Math.max(0,Math.cos(th-t*1.7));
+  swPillar(px,py,96+Math.sin(i*1.7)*6,5.4-.9*Math.max(0,sn),lit,.5+.32*p)}
+ g.globalAlpha=.28+.16*p;g.strokeStyle='#bfeeff';g.lineWidth=1.5;g.beginPath();g.ellipse(0,-98,rx*.86,ry*.86,0,0,7);g.stroke();
+ g.globalAlpha=.15+.08*p;g.strokeStyle='#ffc2e6';g.lineWidth=1.1;g.beginPath();g.ellipse(0,-104,rx*.68,ry*.68,0,0,7);g.stroke();
+ for(let k=0;k<2;k++){const bx=(k?-1:1)*rx*.5;
+  g.globalAlpha=(.2+.14*p)*(k?.8:1);g.strokeStyle=k?'#ffd0ee':'#c9f3ff';g.lineWidth=1.4;g.beginPath();
+  for(let j=0;j<=10;j++){const u=j/10,xx=bx+Math.sin(u*3.4+t*1.6+k*1.9)*5*(.35+u),yy=-u*92;j?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}
+ for(let i=0;i<12;i++){const sp=.34+(i%3)*.05,u=(t*sp+i*.173)%1,a=i*2.3999+t*.18,px=Math.cos(a)*rx*(.45+.4*u),py=-u*104+Math.sin(a)*ry*.4,al=Math.sin(Math.PI*u)*(.5+.35*p);
+  if(i%3===0){g.globalAlpha=al;g.strokeStyle=i%2?'#ffe2f4':'#d6f5ff';g.lineWidth=1.25;g.beginPath();g.moveTo(px-3.4,py);g.lineTo(px+3.4,py);g.moveTo(px,py-3.4);g.lineTo(px,py+3.4);g.stroke()}
+  else{g.globalAlpha=al*.85;g.fillStyle=i%2?'#ffd0ee':'#c9f3ff';g.beginPath();g.arc(px,py,1.4+u*.9,0,7);g.fill()}}
+ if(rip>0){const k=1-rip/.5;g.globalAlpha=(1-k)*.75;g.strokeStyle='#ffffff';g.lineWidth=2.0;g.beginPath();g.ellipse(0,-4,rx*(1+k*.5),ry*(1+k*.5),0,0,7);g.stroke();
+  g.globalAlpha=(1-k)*.45;g.strokeStyle='#bfeeff';g.lineWidth=1.4;g.beginPath();g.ellipse(0,-4,rx*(.7+k*.7),ry*(.7+k*.7),0,0,7);g.stroke()}
+ g.restore();
+}
 function drawFields(){
- if(safetyWall&&safetyWall.t>0){
-  g.save();g.globalAlpha=.65;g.strokeStyle='#9fe6ff';g.lineWidth=3;g.beginPath();g.ellipse(X,Y-34,46,18,0,0,7);g.stroke();
-  g.globalAlpha=.25;g.fillStyle='#9fe6ff';g.beginPath();g.ellipse(X,Y-34,46,18,0,0,7);g.fill();g.restore();
- }
+ if(safetyWall&&safetyWall.t>0)drawSafetyWallFront(safetyWall);
  if(pneuma&&pneuma.t>0){
   g.save();g.globalAlpha=.32;g.fillStyle='#d9f4ff';g.beginPath();g.ellipse(pneuma.x,pneuma.y-30,pneuma.r,pneuma.r*.55,0,0,7);g.fill();
   g.globalAlpha=.8;g.strokeStyle='#bfe9ff';g.lineWidth=2.5;g.beginPath();g.ellipse(pneuma.x,pneuma.y-30,pneuma.r,pneuma.r*.55,0,0,7);g.stroke();g.restore();
@@ -3355,6 +3412,7 @@ if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.p
 for(const wg of activeGates())if(visible(wg.x,wg.y,200,300))queue.push([wg.y-2,()=>drawTownWarpGate(wg)])
  if(isFieldMap()&&visible(SOUTH_FIELD.boss.x,SOUTH_FIELD.boss.y,470,470))queue.push([SOUTH_FIELD.boss.y-449,()=>drawSouthBossZone()])
 if(warpPortal&&warpPortal.t>0)queue.push([warpPortal.y,()=>drawWarpPortal()])
+if(safetyWall&&safetyWall.t>0)queue.push([Y-.01,()=>drawSafetyWallBack(safetyWall)])
 for(let [,fn] of queue.sort((a,b)=>a[0]-b[0]))fn()
 for(let o of drops)if(visible(o.x,o.y,100,90))loot(o)
 drawNamePlates(namePlates)
@@ -4933,7 +4991,7 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231southfield','assets/grandcity/chunk-7.webp?v=20261231southfield'];
+ const core=['assets/grandcity/overview.webp?v=20261231autohuntfix','assets/grandcity/chunk-7.webp?v=20261231autohuntfix'];
  const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261230npcv3','assets/npc/npc-006-merchant-talk.webp?v=20261230npcv3','assets/npc/npc-012-guard-walk.webp?v=20261230npcv3'];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
@@ -4963,7 +5021,7 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20261231southfield').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20261231autohuntfix').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  for(let gi=0;gi<gunKeys.length;gi++){const im=imgs[p++];if(im)gunArt[gunKeys[gi]]=im}
