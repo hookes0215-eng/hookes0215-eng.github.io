@@ -340,3 +340,24 @@ dialog.moss::backdrop{background:#0b0f1fab}
 #stage.compact .npctalk{min-height:40px;padding:3px 7px 3px 4px;gap:6px}
 #stage.compact .npctalk .npcav{width:36px;height:36px}
 #stage.compact .npctalk .npctxt span{font-size:11px}
+
+/* 2026-12-31(npcmodals · v1.29): 대장장이 제련 · 길드 접수원 모달 */
+#moss[data-kind="대장간"] .mcard,#moss[data-kind="모험가 길드"] .mcard{width:min(690px,calc(var(--stage-w,100vw)*.94))}
+#moss[data-kind="대장간"] .mbody>*,#moss[data-kind="모험가 길드"] .mbody>*{flex:0 0 auto}
+#moss[data-kind="모험가 길드"] .mbody{gap:5px}
+#moss[data-kind="모험가 길드"] .gcard{gap:4px;padding:7px 10px}
+#moss[data-kind="모험가 길드"] .mnote{padding:0 5px;line-height:1.3}
+.rfrow .mfloat.rf{background:#6d5210;color:#fff3c4}
+.rfrow .mfloat.rf.on{background:#a2761a;color:#fffbe8}
+.rfrow .mfloat.eq{background:#1e5caf}
+.rfrow small.spr b{color:#8a5a12}
+.gcard{display:flex;flex-direction:column;gap:5px;background:#ffffffd9;border:1.2px solid #c9a45a;border-radius:14px;padding:8px 10px}
+.gcard .gt{font-size:13.5px;font-weight:800;color:#5b3a12}
+.gcard .gs{font-size:11.5px;color:#4a5d76;font-weight:600;line-height:1.35}
+.gcard .gin{display:flex;gap:6px;align-items:center}
+.gcard .ginp{flex:1;min-width:0;height:32px;border-radius:10px;border:1px solid #8095ad;padding:4px 10px;font:700 13px inherit;color:#142134;background:#fff;outline:none}
+.gcard .ginp:focus{border-color:#225283;box-shadow:0 0 0 2px #4574ae44}
+#stage.compact .gcard{padding:6px 8px;gap:3px}
+#stage.compact .gcard .gt{font-size:12.5px}
+#stage.compact .gcard .gs{font-size:11px}
+#stage.compact .gcard .ginp{height:28px;font-size:12px}
