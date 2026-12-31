@@ -1596,7 +1596,13 @@ const NPC_ART={
  guideIdle:{im:null,cols:4,frames:4,scale:0.45555,base:246},guideTalk:{im:null,cols:4,frames:4,scale:0.45555,base:246},
  receptionistIdle:{im:null,cols:4,frames:4,scale:0.45517,base:246},receptionistTalk:{im:null,cols:4,frames:4,scale:0.45574,base:246},
  blacksmithIdle:{im:null,cols:4,frames:4,scale:0.48908,base:246},blacksmithTalk:{im:null,cols:4,frames:4,scale:0.48965,base:246},
- village_chiefIdle:{im:null,cols:4,frames:4,scale:0.43021,base:246},village_chiefTalk:{im:null,cols:4,frames:4,scale:0.43078,base:246}
+ village_chiefIdle:{im:null,cols:4,frames:4,scale:0.43021,base:246},village_chiefTalk:{im:null,cols:4,frames:4,scale:0.43078,base:246},
+ // 2026-12-31(v1.31): 전직 교관 5종 — npc-batch3 QA 실측 1× 배율 ÷ S0(0.5248598) · base 246
+ leonIdle:{im:null,cols:4,frames:4,scale:0.47670,base:246},leonTalk:{im:null,cols:4,frames:4,scale:0.48051,base:246},
+ mirielIdle:{im:null,cols:4,frames:4,scale:0.45612,base:246},mirielTalk:{im:null,cols:4,frames:4,scale:0.45593,base:246},
+ robinIdle:{im:null,cols:4,frames:4,scale:0.45345,base:246},robinTalk:{im:null,cols:4,frames:4,scale:0.45384,base:246},
+ nickIdle:{im:null,cols:4,frames:4,scale:0.46508,base:246},nickTalk:{im:null,cols:4,frames:4,scale:0.46546,base:246},
+ veraIdle:{im:null,cols:4,frames:4,scale:0.45593,base:246},veraTalk:{im:null,cols:4,frames:4,scale:0.45574,base:246}
 }
 function npcSheetRow(d){return (8-(d&7))&7}
 function npcSheetDraw(art,x,y,row,frame){
@@ -1620,7 +1626,18 @@ const NPC4=[
  {id:'NPC_005',key:'blacksmith',name:'대장장이',sub:'대장간',tint:'#ff9f6a',idleKey:'blacksmithIdle',talkKey:'blacksmithTalk',talk:false,x:1404,y:3396,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
   bubble:'칼날에 잔금이 보이는군요.',lines:['칼날에 잔금이 보이는군요. 수리든 강화든 망치부터 대 보게요.','수리 견적은 파벨, 강화 확률은 아델에게 물어보게.','광맥에서 캔 돌은 오웬이도 좋아하지.']},
  {id:'NPC_032',key:'village_chief',name:'마을 촌장',sub:'마을 촌장',tint:'#b8ffb0',idleKey:'village_chiefIdle',talkKey:'village_chiefTalk',talk:false,x:4440,y:3180,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
-  bubble:'길 잃으면 분수를 찾게.',lines:['이 마을은 네 성문이 모두 같은 얼굴이지. 길 잃으면 분수를 찾게.','성문 밖은 저마다 다른 들판으로 이어지네. 남문 밖 이슬꽃 들판부터 다녀오게.','대장간은 서쪽, 거래소는 동쪽, 여관 거리는 남서쪽에 있네.']}
+  bubble:'길 잃으면 분수를 찾게.',lines:['이 마을은 네 성문이 모두 같은 얼굴이지. 길 잃으면 분수를 찾게.','성문 밖은 저마다 다른 들판으로 이어지네. 남문 밖 이슬꽃 들판부터 다녀오게.','대장간은 서쪽, 거래소는 동쪽, 여관 거리는 남서쪽에 있네.']},
+ // 2026-12-31(v1.31): 전직 교관 5종(배치3) — AC-NPC41.csv 역할·대사 톤 참고 · 002 길드 접수원/전직 모달과 연결
+ {id:'NPC_003',key:'leon',name:'레온',sub:'검사 전직 교관',tint:'#8fd0ff',idleKey:'leonIdle',talkKey:'leonTalk',talk:false,x:3480,y:2848,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'검끝을 들기 전에 발부터 고정하세요.',lines:['검끝을 들기 전에 발부터 고정하세요. 검사 전직은 노비스 Job Lv.10을 채운 뒤 길드 접수원의 전직 창에서 받습니다.','방패를 들면 피해를 버티는 힘이 붙습니다. 매그넘 브레이크와 인듀어는 방패 훈련의 기본이지요.','서문 밖 바람결 참나무숲은 Lv.8부터 올라갑니다. 수련을 마치면 그쪽 참나무길부터 다녀오세요.']},
+ {id:'NPC_004',key:'miriel',name:'미리엘',sub:'마법사 전직 교관',tint:'#c9a4ff',idleKey:'mirielIdle',talkKey:'mirielTalk',talk:false,x:3850,y:2980,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'불꽃이 흔들리면 숨을 고르세요.',lines:['불꽃이 흔들리면 숨을 고르세요. 마법사 전직은 노비스 Job Lv.10을 채운 뒤 길드 접수원의 전직 창에서 접수합니다.','지팡이는 MATK로 불꽃을 키웁니다. 시전 연습은 허수아비 대신 낮은 레벨 들판에서 시작하세요.','마나가 마르면 마나 포션이나 숙성 치즈 한 조각을 챙기세요.']},
+ {id:'NPC_007',key:'robin',name:'로빈',sub:'궁수 전직 교관',tint:'#b8ffb0',idleKey:'robinIdle',talkKey:'robinTalk',talk:false,x:1900,y:2350,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'바람이 멎는 한순간을 기다려요.',lines:['바람이 멎는 한순간을 기다려요. 궁수 전직은 노비스 Job Lv.10을 채운 뒤 길드 접수원의 전직 창에서 받을 수 있어요.','활은 사거리가 길어요. 표적을 향해 물러나며 쏘는 연습을 먼저 해 보세요.','바람결 장궁은 참나무숲 꽃선인장 자리에서 드물게 나온답니다.']},
+ {id:'NPC_008',key:'nick',name:'니크',sub:'도둑 전직 교관',tint:'#a7b8d8',idleKey:'nickIdle',talkKey:'nickTalk',talk:false,x:1768,y:5472,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'발소리가 셋이면 한 번은 들킨 거야.',lines:['발소리가 셋이면 한 번은 들킨 거야. 도둑 전직은 노비스 Job Lv.10을 채운 뒤 길드 접수원의 전직 창에서 해.','단검은 빠르고 명중이 높아. 회피 시험은 남문 밖보다 서문 밖 참나무숲 어둑한 길에서 해 보지.','여기 여관 거리 골목은 눈치 빠른 친구들이 모이는 곳이야.']},
+ {id:'NPC_009',key:'vera',name:'베라',sub:'상인 전직 교관',tint:'#ffcf6a',idleKey:'veraIdle',talkKey:'veraTalk',talk:false,x:7350,y:3480,talkR:96,row:0,frame:0,frameT:0,greet:0,greetMax:2.6,
+  bubble:'첫 거래는 장부에 직접 써 봐요.',lines:['첫 거래는 장부에 직접 써 봐요. 상인 전직은 노비스 Job Lv.10을 채운 뒤 길드 접수원의 전직 창에서 받아요.','카트를 몰면 짐이 무거워도 멀리 갈 수 있어요. 무게 한도와 할인 스킬을 먼저 챙기세요.','동부 거래소 안쪽 상점에서 사과·버터빵·숙성 치즈·구운 고기를 팔고 있답니다.']}
 ]
 for(const N of NPC4)cityAddSolid(N.x,N.y+2,22,12)
 function npc4Near(N){return Math.hypot(N.x-X,(N.y-Y)*1.28)<=N.talkR}
@@ -1647,21 +1664,24 @@ function tapNpc4(N){npc4Talk(N)}
 const TOWN_MAP_FLAGS={id:'iseulflower_grandcity',safeTown:true,spawnEnabled:false}; // 마을 맵 속성
 const TOWN_SAFE=TOWN_MAP_FLAGS.safeTown,TOWN_SPAWN_ENABLED=TOWN_MAP_FLAGS.spawnEnabled;
 // 2026-12-31(southfield): 마을 ↔ 남녘 들판(ac_s01) — 현재 맵 속성에 따라 안전지대(마을) / 사냥터(필드)가 바뀐다
-const MAP_TOWN='iseulflower_grandcity',MAP_SOUTH='ac_s01';
+const MAP_TOWN='iseulflower_grandcity',MAP_SOUTH='ac_s01',MAP_WEST='ac_w01';
 const MAP_FLAGS={
  iseulflower_grandcity:{id:'iseulflower_grandcity',title:'이슬꽃 그랜드시티',safeTown:true,spawnEnabled:false,w:9216,h:6144},
- ac_s01:{id:'ac_s01',title:'이슬꽃 남녘 들판',safeTown:false,spawnEnabled:true,w:9216,h:6144}
+ ac_s01:{id:'ac_s01',title:'이슬꽃 남녘 들판',safeTown:false,spawnEnabled:true,w:9216,h:6144},
+ ac_w01:{id:'ac_w01',title:'바람결 참나무숲',safeTown:false,spawnEnabled:true,w:9216,h:6144}
 };
-let curMap=MAP_TOWN,southBg=null,mapFade=null,fieldGateLock=false,southMonsters=null;
-function isFieldMap(){return curMap===MAP_SOUTH}
+let curMap=MAP_TOWN,southBg=null,westBg=null,mapFade=null,fieldGateLock=false,southMonsters=null,westMonsters=null;
+function isFieldMap(){return curMap!==MAP_TOWN}
+function isSouthMap(){return curMap===MAP_SOUTH}
+function isWestMap(){return curMap===MAP_WEST}
 function mapFlags(){return MAP_FLAGS[curMap]||MAP_FLAGS[MAP_TOWN]}
-function mapSpawn(){return isFieldMap()?{x:SOUTH_FIELD.spawn[0],y:SOUTH_FIELD.spawn[1]}:CITY_SPAWN}
+function mapSpawn(){if(isFieldMap()){const d=fieldDef();return {x:d.spawn[0],y:d.spawn[1]}}return CITY_SPAWN}
 function monsterSpawnOn(){return mapFlags().spawnEnabled}
 // 다음 필드 맵 패키지가 오면 WARP_MAP_REGISTRY[destMap]={enter(g){...}} 한 줄로 연결한다.
 const TOWN_WARP_DIR_NAME={N:'북쪽',W:'서쪽',E:'동쪽',S:'남쪽'};
 const TOWN_WARP_GATES=[
  {id:'warp-north',dir:'N',x:3020,y:140,radius:96,label:'북문',destMap:'field_north',destX:0,destY:0},
- {id:'warp-west',dir:'W',x:165,y:1565,radius:96,label:'서문',destMap:'field_west',destX:0,destY:0},
+ {id:'warp-west',dir:'W',x:165,y:1565,radius:96,label:'서문',destMap:'field_west',destX:0,destY:0,sub:'▼ 바람결 참나무숲'},
  {id:'warp-east',dir:'E',x:9050,y:5840,radius:96,label:'동문',destMap:'field_east',destX:0,destY:0},
  {id:'warp-south',dir:'S',x:4604,y:5960,radius:96,label:'남문',destMap:'field_south',destX:0,destY:0,sub:'▼ 이슬꽃 남녘 들판'}
 ];
@@ -1691,11 +1711,42 @@ const SOUTH_FIELD={
  }
 };
 const SOUTH_GATE={id:'field-return',dir:'N',x:4608,y:240,radius:74,label:'귀환문',sub:'▲ 그랜드시티 남문 귀환',destMap:'town',badge:{dx:150,dy:-64}};
-function activeGates(){return isFieldMap()?[SOUTH_GATE]:TOWN_WARP_GATES}
-function southInGate(){return Math.hypot(X-SOUTH_GATE.x,Y-SOUTH_GATE.y)<=SOUTH_GATE.radius}
+// ── 2026-12-31(v1.31): ac_w01 '바람결 참나무숲' — ChatGPT AC-West-01 · manifest.json · AC-West-Spawns/Drops/Gathers.csv ──
+const WEST_FIELD={
+ mapId:'ac_w01',title:'바람결 참나무숲',w:9216,h:6144,spawn:[8704,3072],safeRadius:540,
+ gate:{x:8976,y:3072,radius:74},returnTown:{x:165,y:1565},
+ bridges:[[4960,1760],[4360,4312]],
+ rows:[
+  {zone:'W1',kindIndex:2,name:'잎사귀 장수풍뎅이',lv:8,hp:267,atk:20,base:25,job:15,respawn:14,cx:7552,cy:2976,r:720,aggro:false},
+  {zone:'W2',kindIndex:3,name:'이슬꼬리여우',lv:9,hp:301,atk:22,base:27,job:17,respawn:16,cx:7336,cy:1344,r:750,aggro:false},
+  {zone:'W3',kindIndex:8,name:'줄무늬멧돼지',lv:10,hp:365,atk:25,base:30,job:19,respawn:18,cx:6736,cy:4624,r:808,aggro:true},
+  {zone:'W4',kindIndex:6,name:'꽃선인장',lv:11,hp:393,atk:26,base:32,job:20,respawn:19,cx:5752,cy:2384,r:670,aggro:false},
+  {zone:'W5',kindIndex:5,name:'진주해파리',lv:12,hp:437,atk:29,base:34,job:21,respawn:20,cx:3488,cy:4520,r:770,aggro:true},
+  {zone:'W6',kindIndex:7,name:'고블린주술사',lv:13,hp:482,atk:32,base:36,job:23,respawn:22,cx:2904,cy:2880,r:900,aggro:true},
+  {zone:'W7',kindIndex:1,name:'빨간 아기 드래곤',lv:14,hp:552,atk:35,base:39,job:24,respawn:24,cx:1328,cy:3736,r:805,aggro:true},
+  {zone:'W8',kindIndex:0,name:'바위골렘',lv:15,hp:695,atk:36,base:42,job:26,respawn:26,cx:1728,cy:1440,r:920,aggro:true}
+ ],
+ drops:{
+  W1:[['stone0',30,1],['shield1',0.32,1]],
+  W2:[['stone0',12,1],['shoes1',0.32,1]],
+  W3:[['stone0',24,1],['armor1',0.4,1]],
+  W4:[['stone0',15,1],['bow1',0.28,1]],
+  W5:[['stone0',14,1],['acc2',0.29,1]],
+  W6:[['stone0',18,1],['staff1',0.28,1]],
+  W7:[['stone0',20,1],['cape1',0.26,1]],
+  W8:[['stone0',45,2],['mace1',0.3,1]]
+ }
+};
+const WEST_GATE={id:'field-return-west',dir:'E',x:8976,y:3072,radius:74,label:'귀환문',sub:'▶ 그랜드시티 서문 귀환',destMap:'town',badge:{dx:-170,dy:-64}};
+function fieldDef(){return isWestMap()?WEST_FIELD:SOUTH_FIELD}
+function fieldGateDef(){return isWestMap()?WEST_GATE:SOUTH_GATE}
+function fieldApi(){return isWestMap()?((typeof ACWest!=='undefined')?ACWest:null):((typeof ACSouth!=='undefined')?ACSouth:null)}
+function fieldBg(){const b=isWestMap()?westBg:southBg;return b&&b.complete&&b.naturalWidth?b:null}
+function activeGates(){return isFieldMap()?[fieldGateDef()]:TOWN_WARP_GATES}
+function southInGate(){const gt=fieldGateDef();return Math.hypot(X-gt.x,Y-gt.y)<=gt.radius}
 function southPreload(x,y){
- if(typeof ACSouth==='undefined')return;
- try{const cv0=document.createElement('canvas');cv0.width=cv0.height=2;const q0=cv0.getContext('2d');ACSouth.draw(q0,Math.max(0,x-2500),Math.max(0,y-1800),5000,3600,[])}catch(e){}
+ const api=fieldApi();if(!api||typeof api.draw!=='function')return;
+ try{const cv0=document.createElement('canvas');cv0.width=cv0.height=2;const q0=cv0.getContext('2d');api.draw(q0,Math.max(0,x-2500),Math.max(0,y-1800),5000,3600,[])}catch(e){}
 }
 function buildSouthMonsters(){
  const data=(typeof ACSouth!=='undefined'&&ACSouth.data)?ACSouth.data:null;const out=[];
@@ -1710,47 +1761,65 @@ function buildSouthMonsters(){
  }
  southMonsters=out;return out;
 }
+function buildWestMonsters(){
+ const api=(typeof ACWest!=='undefined')?ACWest:null;const out=[];
+ if(api&&api.data&&api.data.zones&&api.createRoster){
+  let i=0;
+  for(const r of api.createRoster()){
+   const z=api.data.zones.find(o=>o.zone===r.zone);
+   out.push({x:r.x,y:r.y,x0:r.x0,y0:r.y0,i:i++,kind:r.kind,name:(monsterKinds[r.kind]&&monsterKinds[r.kind][1])||r.sprite,hp:r.maxHp,max:r.maxHp,atkBase:r.atk,respawn:r.respawnSec,gainX:r.baseExp,gainJ:r.jobExp,zone:r.zone,zoneLv:r.level,cx:z?z.x:r.x0,cy:z?z.y:r.y0,zr:z?z.radius:900,aggro:!!r.aggressive,aggroR:240,debuffCfg:null,wait:0,hit:0,rage:false,delay:1,facing:0,elapsed:0,moving:false,dying:0,atk:0,drop:null});
+  }
+ }
+ westMonsters=out;return out;
+}
 function mapClearTransient(){
  goal=enemy=impact=picking=null;pendingCast=null;stoneTarget=stoneShot=null;auto=false;feign=false;casting=false;act='';a=5;elapsed=0;walk=0;
  fireWalls=[];pneuma=null;safetyWall=null;warpPortal=null;skillFx=[];skillShots=[];arrows=[];fx=[];drops.length=0;clearPlayerDebuffs();msg='';until=0;
 }
-function enterSouthField(){
- if(isFieldMap())return true;
- curMap=MAP_SOUTH;
+function enterField(mapId){
+ if(curMap===mapId)return true;
+ if(mapId!==MAP_SOUTH&&mapId!==MAP_WEST)return false;
+ curMap=mapId;
  for(const k in warpGateState)delete warpGateState[k];
  mapClearTransient();
- if(!southMonsters)buildSouthMonsters();
- monsters.splice(0,monsters.length,...southMonsters);
- X=SOUTH_FIELD.spawn[0];Y=SOUTH_FIELD.spawn[1];d=0;
+ if(mapId===MAP_SOUTH){if(!southMonsters)buildSouthMonsters();monsters.splice(0,monsters.length,...southMonsters)}
+ else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20261231v131').then(im=>{if(im)westBg=im})}
+ const fd=fieldDef();
+ X=fd.spawn[0];Y=fd.spawn[1];d=0;
  fieldGateLock=false;
  mapFade={t:0,dur:.62};
  southPreload(X,Y);
- logMsg('이슬꽃 남녘 들판에 들어섰습니다 · 북쪽 귀환문으로 마을로 돌아갑니다','#9fe6ff',3);
- toast('이슬꽃 남녘 들판');
+ logMsg(mapId===MAP_WEST?'바람결 참나무숲에 들어섰습니다 · 동쪽 귀환문으로 마을 서문으로 돌아갑니다':'이슬꽃 남녘 들판에 들어섰습니다 · 북쪽 귀환문으로 마을로 돌아갑니다','#9fe6ff',3);
+ toast(fd.title);
  save();
  return true;
 }
+function enterSouthField(){return enterField(MAP_SOUTH)}
 function returnToTown(){
  if(!isFieldMap())return true;
+ const from=curMap,fb=from===MAP_WEST;
  curMap=MAP_TOWN;
  monsters.splice(0,monsters.length,...JSON.parse(cleanMonsters));
  clearTownSpawn();
  for(const k in warpGateState)delete warpGateState[k];
  mapClearTransient();
- X=SOUTH_FIELD.returnTown.x;Y=SOUTH_FIELD.returnTown.y;d=4;
+ X=fb?WEST_FIELD.returnTown.x:SOUTH_FIELD.returnTown.x;Y=fb?WEST_FIELD.returnTown.y:SOUTH_FIELD.returnTown.y;d=4;
+ // 2026-12-31(v1.31): 서부 귀환문 반환점은 마을 서문 중심(165,1565) 반경 96 안 — rearmAfterExit: 반경을 완전히 벗어날 때까지 재진입 금지
+ if(fb)warpGateState['warp-west']={inside:true,nextAt:0,rearm:true};
  fieldGateLock=false;
  mapFade={t:0,dur:.62};
- try{if(typeof ACSouth!=='undefined'&&ACSouth.release)ACSouth.release()}catch(e){}
- logMsg('이슬꽃 그랜드시티 남문으로 돌아왔습니다 · 마을은 안전 지대입니다','#9fe6ff',3);
- toast('이슬꽃 그랜드시티 · 남문');
+ try{const api=fb?((typeof ACWest!=='undefined')?ACWest:null):((typeof ACSouth!=='undefined')?ACSouth:null);if(api&&api.release)api.release()}catch(e){}
+ logMsg(fb?'이슬꽃 그랜드시티 서문으로 돌아왔습니다 · 마을은 안전 지대입니다':'이슬꽃 그랜드시티 남문으로 돌아왔습니다 · 마을은 안전 지대입니다','#9fe6ff',3);
+ toast(fb?'이슬꽃 그랜드시티 · 서문':'이슬꽃 그랜드시티 · 남문');
  save();
  return true;
 }
 function southCollect(){
- if(!isFieldMap()||typeof ACSouth==='undefined'||!ACSouth.gather)return false;
- const res=ACSouth.gather(X,Y,Date.now());
+ const api=fieldApi();
+ if(!isFieldMap()||!api||!api.gather)return false;
+ const res=api.gather(X,Y,Date.now());
  if(!res){
-  const near=(ACSouth.data.objects||[]).find(o=>o.reward&&Math.hypot(X-o.x,Y-o.y)<=96);
+  const near=(api.data.objects||[]).find(o=>o.reward&&Math.hypot(X-o.x,Y-o.y)<=96);
   toast(near?'아직 채집할 수 없습니다 · 잠시 후 다시':'채집물에 더 가까이 가세요');
   return false;
  }
@@ -1784,20 +1853,21 @@ function drawSouthBossZone(){
  g.restore();
 }
 function rollSouthDrops(zone){
- const rows=SOUTH_FIELD.drops[zone]||[],out=[];
+ const rows=(fieldDef().drops||{})[zone]||[],out=[];
  for(const [id,pct,qty] of rows){if(Math.random()*100<pct){for(let i=0;i<(qty||1);i++)out.push(id)}}
  return out;
 }
-WARP_MAP_REGISTRY.field_south={enter(g){return enterSouthField()}};
+WARP_MAP_REGISTRY.field_south={target:MAP_SOUTH,enter(g){return enterField(MAP_SOUTH)}};
+WARP_MAP_REGISTRY.field_west={target:MAP_WEST,enter(g){return enterField(MAP_WEST)}};
 const warpGateState={};
 function warpGateLinked(g){return !!(g&&WARP_MAP_REGISTRY[g.destMap])}
-function warpGateMsg(g){return warpGateLinked(g)?'이슬꽃 남녘 들판으로 이동':(TOWN_WARP_DIR_NAME[g.dir]+' 필드 · 연결 준비 중')}
+function warpGateMsg(g){const mp=WARP_MAP_REGISTRY[g.destMap];if(mp&&mp.target){const fd=MAP_FLAGS[mp.target];return (fd?fd.title:'필드')+'으로 이동'}return (TOWN_WARP_DIR_NAME[g.dir]||'')+' 필드 · 연결 준비 중'}
 function inWarpGate(g){return Math.hypot(X-g.x,(Y-g.y)*1.28)<=g.radius}
 function travelWarpGate(g){const mp=WARP_MAP_REGISTRY[g.destMap];if(mp&&typeof mp.enter==='function'){mp.enter(g);return true}return false}
 function warpGateUse(g){
  if(!g||dead||feign||isFieldMap())return false;
  const st=warpGateState[g.id]||(warpGateState[g.id]={inside:false,nextAt:0});
- if(t<st.nextAt)return false;
+ if(st.rearm||t<st.nextAt)return false;
  st.inside=true;st.nextAt=t+2.2;
  if(warpGateLinked(g)&&travelWarpGate(g))return true;
  const m=warpGateMsg(g);toast(m);logMsg(g.label+' 워프게이트  ·  '+m,'#9fe6ff',1);
@@ -1817,7 +1887,7 @@ function warpGateTick(){
  }
  for(const g of TOWN_WARP_GATES){
   const st=warpGateState[g.id]||(warpGateState[g.id]={inside:false,nextAt:0});
-  if(!inWarpGate(g)){st.inside=false;continue}
+  if(!inWarpGate(g)){st.inside=false;st.rearm=false;continue}
   if(st.inside){continue}
   warpGateUse(g);
  }
@@ -1855,16 +1925,24 @@ function cityRelocate(x,y){
  const k=cityNearestWalk(x*2/3,y*2/3);
  return k<0?[CITY_SPAWN.x,CITY_SPAWN.y]:[k%CITY_GW*CITY_CELL,Math.floor(k/CITY_GW)*CITY_CELL]
 }
-function valid(x,y){return isFieldMap()?ACSouth.free(x,y):cityFree(x,y)}
-function clear(x,y,X,Y){return isFieldMap()?ACSouth.line(x,y,X,Y):cityLine(x,y,X,Y)}
-function route(x,y,u,v){return isFieldMap()?ACSouth.route(x,y,u,v):cityRoute(x,y,u,v)}
+function valid(x,y){const a=fieldApi();return isFieldMap()&&a?a.free(x,y):cityFree(x,y)}
+function clear(x,y,X,Y){const a=fieldApi();return isFieldMap()&&a?a.line(x,y,X,Y):cityLine(x,y,X,Y)}
+function route(x,y,u,v){const a=fieldApi();return isFieldMap()&&a?a.route(x,y,u,v):cityRoute(x,y,u,v)}
 // 2026-12-31(mapmove): 이동 불가 좌표 → 가장 가까운 이동 가능 좌표(유효하면 그대로) · 경로 캐시 초기화
 function nearestWalkable(x,y){
  if(valid(x,y))return [x,y];
- const fn=isFieldMap()?(ACSouth.nearestWalkable||null):(typeof findNearestWalkable==='function'?findNearestWalkable:null);
+ if(isFieldMap()){
+  const a=fieldApi();
+  if(a&&a.nearestWalkable){const r=a.nearestWalkable(x,y);if(r)return r}
+  // 2026-12-31(v1.31): 서부 필드(ACWest)는 nearestWalkable 미노출 — 8px 격자 링 탐색으로 가장 가까운 통행 칸을 찾는다
+  const gx=Math.round(x/8),gy=Math.round(y/8);
+  for(let R=1;R<=72;R++)for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){if(Math.max(Math.abs(i),Math.abs(j))!==R)continue;const px=(gx+i)*8,py=(gy+j)*8;if(valid(px,py))return [px,py]}
+  return null;
+ }
+ const fn=(typeof findNearestWalkable==='function')?findNearestWalkable:null;
  return fn?fn(x,y):null
 }
-function resetRouteCache(){if(isFieldMap()){if(ACSouth.resetRoute)ACSouth.resetRoute()}else if(typeof cityRouteReset==='function')cityRouteReset()}
+function resetRouteCache(){if(isFieldMap()){const a=fieldApi();if(a&&a.resetRoute)a.resetRoute()}else if(typeof cityRouteReset==='function')cityRouteReset()}
 function move(x,y,u,v){
 u=clamp(u,bounds[0],bounds[2]);v=clamp(v,bounds[1],bounds[3])
 if(clear(x,y,u,v))return [u,v]
@@ -1873,7 +1951,7 @@ if(clear(x,y,x,v))return [x,v]
 return [x,y]}
 const $=id=>document.getElementById(id),bag=$('locker'),saveKey=demoGear?'ash-fitting':'ash.glade.61.v1'
 let bg,S,ox,oy,W,H,ROT=false,hp=100,cd=0,kills=0,itemsHeld={},drops=[],fx=[],goal=null,enemy=null,picking=null,impact=null,joy=null,msg='',until=0,dead=false,storageOK=true,monsterPics=[],feign=false,healCd=0,stoneCd=0,skillFx=[],stoneShot=null,stoneTarget=null,skillImgs={},skillShots=[],arrows=[],castKind='',cartStage=1,autoBerserk=false,safetyWall=null,pneuma=null,warpPortal=null,warpMemos=[],fireWalls=[]
-let starterGone={},wallet=0,potN=8,consN={herb:0,mpPotion:0,antidote:0,whitePotion:0,elixir:0},consCd={},expCur=0,lvBase=1,lvJob=1,expJob=0,mana=100,qRows=1,showNames=true,alwaysHp=false,chatCh=0,chatOpen=1,chatOff=0,chatLog=[],potCd=0,uiMin=false,ptr=null,taps={},mm=$('moss'),modalKind='',openLocker=()=>{},skills={},qb=['first-aid','play-dead',null,null,null,null,null,null,'__sit__','__potion__',null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],skillCds={},buffs={},pendingCast=null,qbDrag=null,qbPlace=null,skillViewCls=null,skillSel='first-aid'
+let starterGone={},wallet=0,potN=8,consN={herb:0,mpPotion:0,antidote:0,whitePotion:0,elixir:0,apple:0,bread:0,cheese:0,meat:0},consCd={},expCur=0,lvBase=1,lvJob=1,expJob=0,mana=100,qRows=1,showNames=true,alwaysHp=false,chatCh=0,chatOpen=1,chatOff=0,chatLog=[],potCd=0,uiMin=false,ptr=null,taps={},mm=$('moss'),modalKind='',openLocker=()=>{},skills={},qb=['first-aid','play-dead',null,null,null,null,null,null,'__sit__','__potion__',null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],skillCds={},buffs={},pendingCast=null,qbDrag=null,qbPlace=null,skillViewCls=null,skillSel='first-aid'
 const idOf=o=>o.group+o.i, byId=id=>items.find(o=>idOf(o)===id), dist=o=>Math.hypot(o.x-X,(o.y-Y)*1.28),nearest=list=>list.slice().sort((u,v)=>dist(u)-dist(v))[0],clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
 const monsterKinds=[["rock-golem","바위골렘",79,81],["red-baby-dragon","빨간 아기 드래곤",89,78],["leaf-beetle","잎사귀 장수풍뎅이",86,77],["dew-tail-fox","이슬꼬리여우",90,90],["honey-bell-bee","꿀방울벌",81,90],["pearl-jellyfish","진주해파리",85,84],["flower-cactus","꽃선인장",87,89],["goblin-shaman","고블린주술사",91,91],["striped-boar","줄무늬멧돼지",91,91],["clover-rabbit","네잎클로버 토끼",85,85]]
 const MONSTER_SIZE=100,MONSTER_HP=65,MONSTER_ATK=9,MONSTER_SPEED=78,MONSTER_RESPAWN=8,DEATH_TIME=1.5,MAX_DROPS=20
@@ -1943,8 +2021,13 @@ const CONSUMABLES={
  antidote:{id:'antidote',name:'해독제',short:'해독제',iconKey:'antidote',effect:'중독 즉시 해제 · HP +10',hp:10,cure:'poison',cd:2.0,wt:1,buy:45,sell:27,fx:'fxCure',col:'#b8ffd0'},
  whitePotion:{id:'whitePotion',name:'흰 포션',short:'흰포션',iconKey:'whitePotion',effect:'HP +140 회복',hp:140,cd:1.5,wt:2,buy:95,sell:57,fx:'fxHeal',col:'#b8ffb0'},
  elixir:{id:'elixir',name:'엘릭서',short:'엘릭서',iconKey:'elixir',effect:'HP·MP +50% 회복 · 디버프 전체 해제',hpPct:.5,mpPct:.5,cureAll:true,cd:5.0,wt:2,buy:240,sell:144,fx:'fxBlessing',col:'#ffe9a8'},
+ // 2026-12-31(v1.31): 신규 소비 아이템 4종(07~10) — 사과·버터빵·숙성 치즈·구운 고기. 밸런스 수치는 이 테이블만 고치면 된다.
+ apple:{id:'apple',name:'사과',short:'사과',iconKey:'apple',effect:'HP +35 회복',hp:35,cd:1.0,wt:.5,buy:18,sell:11,fx:'fxHeal',col:'#ffd2b0'},
+ bread:{id:'bread',name:'버터빵',short:'버터빵',iconKey:'bread',effect:'HP +70 회복',hp:70,cd:1.2,wt:1,buy:40,sell:24,fx:'fxHeal',col:'#ffe2a8'},
+ cheese:{id:'cheese',name:'숙성 치즈',short:'치즈',iconKey:'cheese',effect:'HP +60 · MP +20 회복',hp:60,mp:20,cd:1.5,wt:1,buy:55,sell:33,fx:'fxHeal',col:'#ffe9a8'},
+ meat:{id:'meat',name:'구운 고기',short:'고기',iconKey:'meat',effect:'HP +120 회복',hp:120,cd:1.8,wt:1.5,buy:85,sell:51,fx:'fxHeal',col:'#ffc98f'},
 };
-const CONSUMABLE_ORDER=['herb','mpPotion','antidote','whitePotion','elixir'];
+const CONSUMABLE_ORDER=['herb','mpPotion','antidote','whitePotion','elixir','apple','bread','cheese','meat'];
 const QB_CONS_PREFIX='__cons:';
 function consKey(cid){return QB_CONS_PREFIX+cid}
 function consIdOfKey(k){if(typeof k!=='string'||k.indexOf(QB_CONS_PREFIX)!==0)return null;const cid=k.slice(QB_CONS_PREFIX.length);return CONSUMABLES[cid]?cid:null}
@@ -2311,7 +2394,7 @@ function openWarpModal(lv){
  const draw=()=>{
   const q=cv.getContext('2d'),sx=cw/CITY_W,sy=ch/CITY_H;
   q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,cv.width,cv.height);q.scale(2,2);
-  {const wb=isFieldMap()?(southBg&&southBg.complete&&southBg.naturalWidth?southBg:null):(bg&&bg.complete&&bg.naturalWidth?bg:null);if(wb)q.drawImage(wb,0,0,cw,ch);else{q.fillStyle=isFieldMap()?'#6f8f38':'#20301c';q.fillRect(0,0,cw,ch)}}
+  {const wb=isFieldMap()?fieldBg():(bg&&bg.complete&&bg.naturalWidth?bg:null);if(wb)q.drawImage(wb,0,0,cw,ch);else{q.fillStyle=isFieldMap()?'#6f8f38':'#20301c';q.fillRect(0,0,cw,ch)}}
   q.save();q.beginPath();q.rect(0,0,cw,ch);q.rect(bounds[0]*sx,bounds[1]*sy,(bounds[2]-bounds[0])*sx,(bounds[3]-bounds[1])*sy);q.fillStyle='rgba(7,12,22,.52)';q.fill('evenodd');q.restore();
   q.strokeStyle='rgba(255,255,255,.14)';q.lineWidth=1;for(let i=1;i<8;i++){q.beginPath();q.moveTo(cw*i/8,0);q.lineTo(cw*i/8,ch);q.moveTo(0,ch*i/5);q.lineTo(cw,ch*i/5);q.stroke()}
   q.strokeStyle='#9fe6ff';q.lineWidth=1.4;q.setLineDash([5,4]);q.strokeRect(bounds[0]*sx,bounds[1]*sy,(bounds[2]-bounds[0])*sx,(bounds[3]-bounds[1])*sy);q.setLineDash([]);
@@ -2351,7 +2434,7 @@ function openWarpModal(lv){
    if(del!=null){const d=document.createElement('button');d.type='button';d.id=id+'Del';d.className='wpdel';d.setAttribute('aria-label','메모 삭제');d.textContent='×';d.onclick=()=>{warpMemos.splice(del,1);save();rebuild();sync();draw();toast('워프 메모 삭제')};row.append(d)}
    list.append(row);
   };
-  addRow('warpQuickSpawn','스폰('+(isFieldMap()?'들판 입구':'남문')+') · ('+mapSpawn().x+', '+mapSpawn().y+')',mapSpawn().x,mapSpawn().y,null);
+  addRow('warpQuickSpawn','스폰('+(isFieldMap()?'필드 입구':'남문')+') · ('+mapSpawn().x+', '+mapSpawn().y+')',mapSpawn().x,mapSpawn().y,null);
   warpMemos.forEach((m,i)=>addRow('warpMemo'+i,'메모 '+(i+1)+' · ('+Math.round(m.x)+', '+Math.round(m.y)+')',Math.round(m.x),Math.round(m.y),i));
   if(saveBtn){const full=warpMemos.length>=maxMemo;saveBtn.disabled=full;saveBtn.textContent=full?'메모 가득 참 ('+warpMemos.length+'/'+maxMemo+')':'현재 위치 메모 저장 ('+Math.round(X)+', '+Math.round(Y)+')'}
  };
@@ -2869,7 +2952,7 @@ chatLog=[];
 logMsg('이슬꽃 성곽도시에 오신 것을 환영합니다.','#9fe6ff',0);
 logMsg('몬스터를 터치하면 추적해 공격합니다.','#eef2fa',0);
 logMsg('스킬은 오른쪽 아래 퀵바 · 숫자키 1~9 · 0(10번 칸) · R 앉기 · E 포션','#eef2fa',0);
-if(mapFlags().safeTown)logMsg('마을은 안전 지대입니다 · 남문 워프게이트로 이슬꽃 남녘 들판과 왕복 연결됩니다','#9fe6ff',0);
+if(mapFlags().safeTown)logMsg('마을은 안전 지대입니다 · 남문은 이슬꽃 남녘 들판, 서문은 바람결 참나무숲으로 왕복 연결됩니다','#9fe6ff',0);
 logMsg(curClass().name+'  ·  '+(gear[1]?weaponItem().name:'맨손'),'#ffdf8c',0);
 syncQuestSkills();
 testMode=sandboxAll;
@@ -2893,7 +2976,7 @@ if(!m||m.hp<=0)return
 m.rage=true;m.hit=.16;m.hp-=n;effect(m.x,m.y-62,n,crit?'#ffd23f':'#ffef93')
 if(m.hp<=0){
 m.wait=m.respawn||MONSTER_RESPAWN;m.dying=DEATH_TIME;m.atk=0;m.rage=false;m.moving=false;clearMonsterStatus(m);kills++;
-if(m.zone&&SOUTH_FIELD.drops[m.zone]){const dr=rollSouthDrops(m.zone);m.drop=dr.length?dr:null}else m.drop=idOf(roll());
+{const fdp=fieldDef().drops||{};if(m.zone&&fdp[m.zone]){const dr=rollSouthDrops(m.zone);m.drop=dr.length?dr:null}else m.drop=idOf(roll());}
 if(enemy===m)enemy=null
 let gainG=12+m.kind*2+lvBase*2,gainX=(m.gainX!=null?m.gainX:(18+m.kind*2));wallet+=gainG;expCur+=gainX;expJob+=(m.gainJ!=null?m.gainJ:(10+m.kind))
 logMsg(m.name+' 처치  ·  경험치 +'+gainX+'  ·  '+gainG+' 골드','#ffe2a0',1)
@@ -3055,7 +3138,7 @@ if((m.wait-=dt)<=0){Object.assign(m,{x:m.x0,y:m.y0,hp:(m.max||MONSTER_HP),rage:f
 continue}
 m.hit-=dt;if(m.atk>0)m.atk-=dt;if(m.slow>0)m.slow-=dt;if(m.blind>0)m.blind-=dt;if(m.atkSlow>0)m.atkSlow-=dt;if(m.defDown>0)m.defDown-=dt;if(m.atkUp>0)m.atkUp-=dt;if(m.stoneCurse>0)m.stoneCurse-=dt;if(m.freeze>0)m.freeze-=dt;if(m.poison>0){m.poison-=dt;m.poisonTick-=dt;if(m.poisonTick<=0){m.poisonTick=1;damage(m,m.poisonDmg||1);if(m.hp<=0)continue}}if(m.dot>0){m.dot-=dt;m.dotTick-=dt;if(m.dotTick<=0){m.dotTick=1;damage(m,m.dotDmg||1);if(m.hp<=0)continue}}if(m.stun>0){m.stun-=dt;m.atk=0;m.moving=false;continue}
 let r=dist(m)
-if(isFieldMap()){const inSafe=Math.hypot(X-SOUTH_FIELD.spawn[0],Y-SOUTH_FIELD.spawn[1])<SOUTH_FIELD.safeRadius;if(m.rage&&(inSafe||Math.hypot(m.x-m.x0,m.y-m.y0)>380)){m.rage=false;m.atk=0}if(m.aggro&&!m.rage&&!dead&&!feign&&!inSafe&&r<(m.aggroR||240))m.rage=true}
+if(isFieldMap()){const fdz=fieldDef();const inSafe=Math.hypot(X-fdz.spawn[0],Y-fdz.spawn[1])<fdz.safeRadius;if(m.rage&&(inSafe||Math.hypot(m.x-m.x0,m.y-m.y0)>380)){m.rage=false;m.atk=0}if(m.aggro&&!m.rage&&!dead&&!feign&&!inSafe&&r<(m.aggroR||240))m.rage=true}
 if(r>430&&m.rage){m.rage=false;m.atk=0}
 if(!feign&&m.rage&&m.atk<=0&&r<78&&clear(m.x,m.y,X,Y)){
 m.facing=monDir(X-m.x,Y-m.y,m.facing);m.moving=false
@@ -3541,7 +3624,8 @@ let scale=c.width/W;S=Math.max(W/CITY_W,H/CITY_H,Math.min(W/990,H/535)*z);ox=cla
 g.setTransform(scale*S,0,0,scale*S,ox*scale,oy*scale);
 const vx0=-ox/S,vy0=-oy/S,vx1=(W-ox)/S,vy1=(H-oy)/S;
  if(isFieldMap()){
-  if(typeof ACSouth!=='undefined')ACSouth.draw(g,vx0,vy0,vx1-vx0,vy1-vy0,[]);else{g.fillStyle='#7fa33c';g.fillRect(vx0,vy0,vx1-vx0,vy1-vy0)}
+  const fdraw=fieldApi();
+  if(fdraw&&typeof fdraw.draw==='function')fdraw.draw(g,vx0,vy0,vx1-vx0,vy1-vy0,[]);else{g.fillStyle='#7fa33c';g.fillRect(vx0,vy0,vx1-vx0,vy1-vy0)}
  }else{
   cityChunksDraw(g,vx0,vy0,vx1,vy1);
   for(const m of monsters)if(m.hp>0&&m.x>vx0-100&&m.x<vx1+100&&m.y>vy0&&m.y<vy1+140)cityReveal(g,m.x,m.y,.49);
@@ -3556,7 +3640,7 @@ if(goal){/* 2026-12-31(mapmove): 자동이동 목적지 핀 — 금색 링 + 깃
 namePlates=[];const visible=(x,y,w,h)=>x+w>=vx0&&x-w<=vx1&&y+90>=vy0&&y-h<=vy1;let queue=[[Y,()=>{if(!dead&&(playerDebuffActive('poison')||playerDebuffActive('bleed')||playerDebuffActive('slow'))){const c=playerDebuffActive('poison')?'#8cf06a':playerDebuffActive('bleed')?'#ff9f7c':'#8ec5ff';g.save();g.strokeStyle=c;g.globalAlpha=.45+.22*Math.sin(performance.now()/230);g.lineWidth=2.2;g.beginPath();g.ellipse(X,Y,29,10.5,0,0,7);g.stroke();g.restore()}hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,90,155)).map(m=>[m.y,()=>drawMonster(m)]),...(isFieldMap()?[]:[[MERCHANT.y,()=>drawMerchant()],[GUARD.y,()=>drawGuard()],...NPC4.map(N=>[N.y,()=>drawNpc4(N)])])]
 if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y-1,wagonDraw])}
 for(const wg of activeGates())if(visible(wg.x,wg.y,200,300))queue.push([wg.y-2,()=>drawTownWarpGate(wg)])
- if(isFieldMap()&&visible(SOUTH_FIELD.boss.x,SOUTH_FIELD.boss.y,470,470))queue.push([SOUTH_FIELD.boss.y-449,()=>drawSouthBossZone()])
+ if(isSouthMap()&&visible(SOUTH_FIELD.boss.x,SOUTH_FIELD.boss.y,470,470))queue.push([SOUTH_FIELD.boss.y-449,()=>drawSouthBossZone()])
 if(warpPortal&&warpPortal.t>0)queue.push([warpPortal.y,()=>drawWarpPortal()])
 if(safetyWall&&safetyWall.t>0)queue.push([Y-.01,()=>drawSafetyWallBack(safetyWall)])
 for(let [,fn] of queue.sort((a,b)=>a[0]-b[0]))fn()
@@ -3658,7 +3742,7 @@ function miniGeom(){const s=UIS,w=Math.round(168*s),h=Math.round(148*s);let x=Ma
 function drawMiniMap(x,y,w,h,s,big){
  g.save();g.beginPath();g.roundRect(x,y,w,h,10*s);g.clip();
  g.fillStyle='#20301c';g.fillRect(x,y,w,h);
- const mb=isFieldMap()?(southBg&&southBg.complete&&southBg.naturalWidth?southBg:null):(bg&&bg.complete&&bg.naturalWidth?bg:null);
+ const mb=isFieldMap()?fieldBg():(bg&&bg.complete&&bg.naturalWidth?bg:null);
  if(mb)g.drawImage(mb,x,y,w,h);
  g.fillStyle=isFieldMap()?'#ffffff18':'#f1eba82e';g.fillRect(x,y,w,h);
  g.strokeStyle='#fffad62b';g.lineWidth=Math.max(1,1*s);
@@ -3666,8 +3750,8 @@ function drawMiniMap(x,y,w,h,s,big){
  for(let m of monsters)if(m.hp>0)mOval(x+m.x/CITY_W*w,y+m.y/CITY_H*h,2.7*s,2.7*s,'#ff645e','#602636',1);
  for(let o of drops)mOval(x+o.x/CITY_W*w,y+o.y/CITY_H*h,2.4*s,2.4*s,'#ffe08a','#7c4a17',1);
  if(isFieldMap()){
-  const gx=clamp(x+SOUTH_GATE.x/CITY_W*w,x+5.2*s,x+w-5.2*s),gy=clamp(y+SOUTH_GATE.y/CITY_H*h,y+5.2*s,y+h-5.2*s);mOval(gx,gy,4.6*s,4.6*s,'#0b2b44e6','#82f1e4',1.5*s);mOval(gx,gy,2.5*s,2.5*s,'#3fd9ff');mOval(gx,gy,1.05*s,1.05*s,'#f2ffff');
-  mOval(x+SOUTH_FIELD.boss.x/CITY_W*w,y+SOUTH_FIELD.boss.y/CITY_H*h,4.2*s,4.2*s,'#3a1210cc','#ffb36a',1.4*s);mOval(x+SOUTH_FIELD.boss.x/CITY_W*w,y+SOUTH_FIELD.boss.y/CITY_H*h,1.8*s,1.8*s,'#ff8a4a');
+  const mt=fieldGateDef();const gx=clamp(x+mt.x/CITY_W*w,x+5.2*s,x+w-5.2*s),gy=clamp(y+mt.y/CITY_H*h,y+5.2*s,y+h-5.2*s);mOval(gx,gy,4.6*s,4.6*s,'#0b2b44e6','#82f1e4',1.5*s);mOval(gx,gy,2.5*s,2.5*s,'#3fd9ff');mOval(gx,gy,1.05*s,1.05*s,'#f2ffff');
+  if(isSouthMap()){mOval(x+SOUTH_FIELD.boss.x/CITY_W*w,y+SOUTH_FIELD.boss.y/CITY_H*h,4.2*s,4.2*s,'#3a1210cc','#ffb36a',1.4*s);mOval(x+SOUTH_FIELD.boss.x/CITY_W*w,y+SOUTH_FIELD.boss.y/CITY_H*h,1.8*s,1.8*s,'#ff8a4a');}
  }else{
   for(const wg of TOWN_WARP_GATES){const gx=clamp(x+wg.x/CITY_W*w,x+5.2*s,x+w-5.2*s),gy=clamp(y+wg.y/CITY_H*h,y+5.2*s,y+h-5.2*s);mOval(gx,gy,4.6*s,4.6*s,'#0b2b44e6','#82f1e4',1.5*s);mOval(gx,gy,2.5*s,2.5*s,'#3fd9ff');mOval(gx,gy,1.05*s,1.05*s,'#f2ffff')}
   mOval(x+MERCHANT.x/CITY_W*w,y+MERCHANT.y/CITY_H*h,3*s,3*s,'#ffb347','#7a4110',1);mOval(x+MERCHANT.x/CITY_W*w,y+MERCHANT.y/CITY_H*h,1.2*s,1.2*s,'#fff3c4');
@@ -3686,7 +3770,7 @@ function drawMini(){
  mPane(x,y,w,h);
  mZone(x,y,w,h,'noop');
  mRect(x+2*s,y+2*s,w-4*s,22*s,8*s,'#233a59');
- mT(isFieldMap()?'이슬꽃 남녘 들판':'이슬꽃 도시',x+8*s,y+13*s,Math.max(10,isFieldMap()?12.5*s:14*s),'#fff','left',800,null,w*(isFieldMap()?.64:.55));
+ mT(isFieldMap()?fieldDef().title:'이슬꽃 도시',x+8*s,y+13*s,Math.max(10,isFieldMap()?12.5*s:14*s),'#fff','left',800,null,w*(isFieldMap()?.64:.55));
  mT(isFieldMap()?'사냥터':'토벌 '+Math.min(kills,10)+' / 10',x+w-8*s,y+13*s,Math.max(10,13*s),'#ffe6a6','right',800,null,w*(isFieldMap()?.34:.42));
  drawMiniMap(x+3*s,y+25*s,w-6*s,h-28*s,s,false);
  mZone(x,y,w,h,'ui-지도');
@@ -4272,7 +4356,7 @@ function tap(x,y){
  const hitR=Math.max(58,36/S);
  const pick=(list,off,rad)=>list.map(o=>{const dd=Math.hypot(o.x-x,o.y-y-off);return [dd,dd/rad,o]}).filter(([dd,n])=>n<1).sort((a,b)=>a[1]-b[1])[0]?.[2];
  const drop=pick(drops,22,hitR+16),m=pick(monsters.filter(o=>o.hp>0),36,hitR+10);
- const node=isFieldMap()&&typeof ACSouth!=='undefined'?pick((ACSouth.data.objects||[]).filter(o=>o.reward).map(o=>({x:o.x,y:o.y-26,o})),0,Math.max(52,hitR+18))?.o||null:null;
+ const fapi=fieldApi();const node=isFieldMap()&&fapi&&fapi.data?pick((fapi.data.objects||[]).filter(o=>o.reward).map(o=>({x:o.x,y:o.y-26,o})),0,Math.max(52,hitR+18))?.o||null:null;
  const gate=pick(activeGates().map(g0=>({x:g0.x,y:g0.y-24,gate:g0})),0,Math.max(64,hitR+26))?.gate||null;
  const npc=(!drop&&!m&&!gate&&!node&&!isFieldMap())?pick([{x:MERCHANT.x,y:MERCHANT.y-42,who:'merchant'},{x:GUARD.x,y:GUARD.y-42,who:'guard'},...NPC4.map(N=>({x:N.x,y:N.y-42,who:'npc4',npc:N}))],0,Math.max(52,hitR+10)):null;
  if(seated){
@@ -4828,9 +4912,11 @@ function renderGuildWin(body){
  mRowUi(status,{title:'모험가  ·  '+cc.name+jobTag,desc:'Base Lv.'+lvBase+' · Job Lv.'+lvJob+' / '+jobMax()+' · 토벌 '+kills.toLocaleString('ko-KR')+'마리 · 보유 골드 '+wallet.toLocaleString('ko-KR')+' 골드',btn:'전직 창',btnPri:true,action:()=>openMoss('전직')});
  const zb=SOUTH_FIELD.rows.map(r=>r.zone+' '+r.name+' Lv.'+r.lv).join(' · ');
  mRowUi(status,{title:'남녘 들판 안내  ·  '+SOUTH_FIELD.title,desc:zb+' · 보스 '+SOUTH_FIELD.boss.name+' Lv.'+SOUTH_FIELD.boss.lv});
+ const wzb=WEST_FIELD.rows.map(r=>r.zone+' '+r.name+' Lv.'+r.lv).join(' · ');
+ mRowUi(status,{title:'서부 필드 안내  ·  '+WEST_FIELD.title,desc:wzb+' · Lv.8~15 · 서문 워프게이트로 왕복'});
  body.append(status);
  const nt=document.createElement('div');nt.className='mnote';nt.id='guildNote';
- nt.textContent='남문 밖 푸른 아치(귀환문)로 그랜드시티와 오갈 수 있습니다. 전직은 노비스 Job Lv.'+NOVICE_JOB_MAX+' 달성 후 [전직] 버튼에서 접수합니다.';
+ nt.textContent='마을 남문은 이슬꽃 남녘 들판, 서문은 바람결 참나무숲으로 이어집니다. 전직은 노비스 Job Lv.'+NOVICE_JOB_MAX+' 달성 후 [전직] 버튼에서 접수합니다.';
  body.append(nt);
 }
 function openMoss(mk,fromMerchant){
@@ -4941,14 +5027,16 @@ function openMoss(mk,fromMerchant){
    const chh=Math.round(Math.min(413,H*.62)),cw=Math.round(chh*CITY_W/CITY_H);
    const cv=document.createElement('canvas');cv.id='bigMap';cv.width=cw*2;cv.height=chh*2;cv.style.cssText='flex:0 0 auto;width:'+cw+'px;height:'+chh+'px;border-radius:12px;display:block;border:2px solid #526375;background:'+(fm?'#6f8f38':'#20301c')+';touch-action:none';
    const q=cv.getContext('2d');q.scale(2,2);
-   const mapBase=fm?(southBg&&southBg.complete&&southBg.naturalWidth?southBg:null):(bg&&bg.complete&&bg.naturalWidth?bg:null);
+   const mapBase=fm?fieldBg():(bg&&bg.complete&&bg.naturalWidth?bg:null);
    if(mapBase)q.drawImage(mapBase,0,0,cw,chh);else{q.fillStyle=fm?'#6f8f38':'#2a221c';q.fillRect(0,0,cw,chh)}
    q.strokeStyle='#fffad633';q.lineWidth=1;for(let i=1;i<3;i++){q.beginPath();q.moveTo(cw*i/3,0);q.lineTo(cw*i/3,chh);q.moveTo(0,chh*i/3);q.lineTo(cw,chh*i/3);q.stroke()}
    q.font='bold 10px "Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';
    if(fm){
-    for(const row of SOUTH_FIELD.rows){const mx=row.cx/CITY_W*cw,my=row.cy/CITY_H*chh;q.beginPath();q.arc(mx,my,3.3,0,7);q.fillStyle='#ffd27a';q.fill();q.strokeStyle='#6d4a12';q.lineWidth=1.1;q.stroke();q.lineWidth=2.8;q.strokeStyle='#12202e';q.strokeText(row.zone+' · '+row.name,mx,my-12);q.fillStyle='#fff3c4';q.fillText(row.zone+' · '+row.name,mx,my-12)}
-    const bx=SOUTH_FIELD.boss.x/CITY_W*cw,by=SOUTH_FIELD.boss.y/CITY_H*chh;q.beginPath();q.arc(bx,by,7,0,7);q.fillStyle='#3a1210cc';q.fill();q.strokeStyle='#ffb36a';q.lineWidth=1.8;q.stroke();q.beginPath();q.arc(bx,by,2.6,0,7);q.fillStyle='#ff8a4a';q.fill();q.lineWidth=2.8;q.strokeStyle='#12202e';q.strokeText('보스 구역 · '+SOUTH_FIELD.boss.name,bx,by-14);q.fillStyle='#ffd7a0';q.fillText('보스 구역 · '+SOUTH_FIELD.boss.name,bx,by-14);
-    const gx=SOUTH_GATE.x/CITY_W*cw,gy=clamp(SOUTH_GATE.y/CITY_H*chh,6,chh-12);q.beginPath();q.arc(gx,gy,5.4,0,7);q.fillStyle='#0d2b45';q.fill();q.strokeStyle='#7defe0';q.lineWidth=1.9;q.stroke();q.beginPath();q.arc(gx,gy,2.4,0,7);q.fillStyle='#3fd9ff';q.fill();q.lineWidth=2.6;q.strokeStyle='#0b1a2a';q.strokeText('귀환문',clamp(gx,18,cw-18),gy+14);q.fillStyle='#c9fbff';q.fillText('귀환문',clamp(gx,18,cw-18),gy+14);
+    const fdef=fieldDef();
+    for(const row of fdef.rows){const mx=row.cx/CITY_W*cw,my=row.cy/CITY_H*chh;q.beginPath();q.arc(mx,my,3.3,0,7);q.fillStyle='#ffd27a';q.fill();q.strokeStyle='#6d4a12';q.lineWidth=1.1;q.stroke();q.lineWidth=2.8;q.strokeStyle='#12202e';q.strokeText(row.zone+' · '+row.name,mx,my-12);q.fillStyle='#fff3c4';q.fillText(row.zone+' · '+row.name,mx,my-12)}
+    if(fdef.boss){const bx=fdef.boss.x/CITY_W*cw,by=fdef.boss.y/CITY_H*chh;q.beginPath();q.arc(bx,by,7,0,7);q.fillStyle='#3a1210cc';q.fill();q.strokeStyle='#ffb36a';q.lineWidth=1.8;q.stroke();q.beginPath();q.arc(bx,by,2.6,0,7);q.fillStyle='#ff8a4a';q.fill();q.lineWidth=2.8;q.strokeStyle='#12202e';q.strokeText('보스 구역 · '+fdef.boss.name,bx,by-14);q.fillStyle='#ffd7a0';q.fillText('보스 구역 · '+fdef.boss.name,bx,by-14);}
+    if(fdef.bridges){for(const [bx0,by0] of fdef.bridges){const mx=bx0/CITY_W*cw,my=by0/CITY_H*chh;q.beginPath();q.arc(mx,my,4,0,7);q.fillStyle='#7a5a34';q.fill();q.strokeStyle='#ffe0a8';q.lineWidth=1.3;q.stroke();q.lineWidth=2.8;q.strokeStyle='#12202e';q.strokeText('통나무 다리',clamp(mx,26,cw-26),my-10);q.fillStyle='#ffe9c4';q.fillText('통나무 다리',clamp(mx,26,cw-26),my-10);}}
+    const fgt=fieldGateDef(),gx=fgt.x/CITY_W*cw,gy=clamp(fgt.y/CITY_H*chh,6,chh-12);q.beginPath();q.arc(gx,gy,5.4,0,7);q.fillStyle='#0d2b45';q.fill();q.strokeStyle='#7defe0';q.lineWidth=1.9;q.stroke();q.beginPath();q.arc(gx,gy,2.4,0,7);q.fillStyle='#3fd9ff';q.fill();q.lineWidth=2.6;q.strokeStyle='#0b1a2a';q.strokeText('귀환문',clamp(gx,18,cw-18),gy+14);q.fillStyle='#c9fbff';q.fillText('귀환문',clamp(gx,18,cw-18),gy+14);
    }else{
     for(const [nm,px,py] of CITY_POIS){const mx=px/CITY_W*cw,my=py/CITY_H*chh;q.beginPath();q.arc(mx,my,3.1,0,7);q.fillStyle='#ffe08a';q.fill();q.strokeStyle='#6d4a12';q.lineWidth=1.1;q.stroke()}
     for(const wg of TOWN_WARP_GATES){const gx=wg.x/CITY_W*cw,gy=clamp(wg.y/CITY_H*chh,6,chh-12);q.beginPath();q.arc(gx,gy,5.4,0,7);q.fillStyle='#0d2b45';q.fill();q.strokeStyle='#7defe0';q.lineWidth=1.9;q.stroke();q.beginPath();q.arc(gx,gy,2.4,0,7);q.fillStyle='#3fd9ff';q.fill();q.lineWidth=2.6;q.strokeStyle='#0b1a2a';q.strokeText(wg.label,clamp(gx,16,cw-16),gy+(wg.dir==='N'?14:-12));q.fillStyle='#c9fbff';q.fillText(wg.label,clamp(gx,16,cw-16),gy+(wg.dir==='N'?14:-12))}
@@ -4980,7 +5068,7 @@ function openMoss(mk,fromMerchant){
    const side=document.createElement('div');side.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:5px';
    const pw=document.createElement('div');pw.id='gpoiList';pw.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px';
    if(fm){
-    for(const z of SOUTH_FIELD.rows){
+    for(const z of fieldDef().rows){
      const b=document.createElement('button');b.type='button';b.className='mbtn';b.dataset.poi=z.zone;b.dataset.x=String(z.cx);b.dataset.y=String(z.cy);b.style.cssText='min-height:24px;padding:2px 3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
      b.textContent=z.zone+' · '+z.name+' Lv.'+z.lv;
      b.onclick=()=>{if(goSpot(z.cx,z.cy,z.zone+' 사냥터로 이동'))logMsg('길찾기  ·  '+z.zone+' '+z.name,'#9fe6ff',1)};
@@ -4995,7 +5083,7 @@ function openMoss(mk,fromMerchant){
     }
    }
    const nt=document.createElement('div');nt.className='mnote';nt.id='bigMapNote';nt.style.cssText='padding:0 2px;font-size:11px';
-   nt.textContent=fm?('노란 화살표 = 내 위치 · 빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+' · 금색 점 = 떨어진 장비 '+drops.length+' · 청록 원 = 귀환문(그랜드시티 남문) · 주황 원 = 보스 구역(원화 준비 중). 지도를 누르면 바로 걸어갑니다. 장애물을 눌러도 가장 가까운 이동 가능한 곳으로 걷습니다.'):('노란 화살표 = 내 위치 · 빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+' · 금색 점 = 떨어진 장비 '+drops.length+' · 주황 점 = 잡화상 · 파란 점 = 성문 경비병 · 청록 원 = 워프게이트(북·서·동·남). 지점 이름이나 지도를 누르면 바로 걸어갑니다. 장애물을 눌러도 가장 가까운 이동 가능한 곳으로 걷습니다.');
+   nt.textContent=fm?('노란 화살표 = 내 위치 · 빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+' · 금색 점 = 떨어진 장비 '+drops.length+' · 청록 원 = 귀환문('+(isWestMap()?'그랜드시티 서문':'그랜드시티 남문')+')'+(isSouthMap()?' · 주황 원 = 보스 구역(원화 준비 중)':' · ▲ 8구역 W1~W8 (Lv.8~15) · 통나무 다리 2곳')+'. 지도를 누르면 바로 걸어갑니다. 장애물을 눌러도 가장 가까운 이동 가능한 곳으로 걷습니다.'):('노란 화살표 = 내 위치 · 빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+' · 금색 점 = 떨어진 장비 '+drops.length+' · 주황 점 = 잡화상 · 파란 점 = 성문 경비병 · 청록 원 = 워프게이트(북·서·동·남). 지점 이름이나 지도를 누르면 바로 걸어갑니다. 장애물을 눌러도 가장 가까운 이동 가능한 곳으로 걷습니다.');
    side.append(pw,nt);
    const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:7px;align-items:stretch';wrap.append(cv,side);
    body.append(wrap);
@@ -5083,7 +5171,7 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
 // ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
 //   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
 //   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
-const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231refinedestroy',mpPotion:'assets/items/item_mana_potion.webp?v=20261231refinedestroy',antidote:'assets/items/item_antidote.webp?v=20261231refinedestroy',whitePotion:'assets/items/item_white_potion.webp?v=20261231refinedestroy',elixir:'assets/items/item_elixir.webp?v=20261231refinedestroy',herb:'assets/items/item_herb.webp?v=20261231refinedestroy'};
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20261231v131',mpPotion:'assets/items/item_mana_potion.webp?v=20261231v131',antidote:'assets/items/item_antidote.webp?v=20261231v131',whitePotion:'assets/items/item_white_potion.webp?v=20261231v131',elixir:'assets/items/item_elixir.webp?v=20261231v131',herb:'assets/items/item_herb.webp?v=20261231v131',apple:'assets/items/item_apple.webp?v=20261231v131',bread:'assets/items/item_bread.webp?v=20261231v131',cheese:'assets/items/item_cheese.webp?v=20261231v131',meat:'assets/items/item_meat.webp?v=20261231v131'};
 const ITEM_ICON={};
 function drawItemBitmap(q,im,x,y,w,h){if(!im||!(im.naturalWidth||im.width))return false;q.drawImage(im,x,y,w,h);return true}
 function drawItemIcon(cv,it){
@@ -5458,14 +5546,19 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231refinedestroy','assets/grandcity/chunk-7.webp?v=20261231refinedestroy'];
+ const core=['assets/grandcity/overview.webp?v=20261231v131','assets/grandcity/chunk-7.webp?v=20261231v131'];
  // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231refinedestroy','assets/npc/npc-006-merchant-talk.webp?v=20261231refinedestroy','assets/npc/npc-012-guard-walk.webp?v=20261231refinedestroy',
-  'assets/npc/npc-001-guide-idle.webp?v=20261231refinedestroy','assets/npc/npc-001-guide-talk.webp?v=20261231refinedestroy',
-  'assets/npc/npc-002-receptionist-idle.webp?v=20261231refinedestroy','assets/npc/npc-002-receptionist-talk.webp?v=20261231refinedestroy',
-  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231refinedestroy','assets/npc/npc-005-blacksmith-talk.webp?v=20261231refinedestroy',
-  'assets/npc/npc-032-village_chief-idle.webp?v=20261231refinedestroy','assets/npc/npc-032-village_chief-talk.webp?v=20261231refinedestroy'];
- const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb];
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261231v131','assets/npc/npc-006-merchant-talk.webp?v=20261231v131','assets/npc/npc-012-guard-walk.webp?v=20261231v131',
+  'assets/npc/npc-001-guide-idle.webp?v=20261231v131','assets/npc/npc-001-guide-talk.webp?v=20261231v131',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20261231v131','assets/npc/npc-002-receptionist-talk.webp?v=20261231v131',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20261231v131','assets/npc/npc-005-blacksmith-talk.webp?v=20261231v131',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20261231v131','assets/npc/npc-032-village_chief-talk.webp?v=20261231v131',
+  'assets/npc/npc-003-leon-idle.webp?v=20261231v131','assets/npc/npc-003-leon-talk.webp?v=20261231v131',
+  'assets/npc/npc-004-miriel-idle.webp?v=20261231v131','assets/npc/npc-004-miriel-talk.webp?v=20261231v131',
+  'assets/npc/npc-007-robin-idle.webp?v=20261231v131','assets/npc/npc-007-robin-talk.webp?v=20261231v131',
+  'assets/npc/npc-008-nick-idle.webp?v=20261231v131','assets/npc/npc-008-nick-talk.webp?v=20261231v131',
+  'assets/npc/npc-009-vera-idle.webp?v=20261231v131','assets/npc/npc-009-vera-talk.webp?v=20261231v131'];
+ const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb,ITEM_ICON_SRC.apple,ITEM_ICON_SRC.bread,ITEM_ICON_SRC.cheese,ITEM_ICON_SRC.meat];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
  const sheetUrls=Array.from({length:10},(_,i)=>'assets/sheet_'+i+'.webp');
@@ -5494,12 +5587,17 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20261231refinedestroy').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20261231v131').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)
  NPC_ART.blacksmithIdle.im=imgs[p++]||null;NPC_ART.blacksmithTalk.im=imgs[p++]||null;NPC_ART.village_chiefIdle.im=imgs[p++]||null;NPC_ART.village_chiefTalk.im=imgs[p++]||null;
+ // 2026-12-31(v1.31): 전직 교관 5종(003 레온·004 미리엘·007 로빈·008 니크·009 베라) Idle/Talk
+ NPC_ART.leonIdle.im=imgs[p++]||null;NPC_ART.leonTalk.im=imgs[p++]||null;NPC_ART.mirielIdle.im=imgs[p++]||null;NPC_ART.mirielTalk.im=imgs[p++]||null;
+ NPC_ART.robinIdle.im=imgs[p++]||null;NPC_ART.robinTalk.im=imgs[p++]||null;NPC_ART.nickIdle.im=imgs[p++]||null;NPC_ART.nickTalk.im=imgs[p++]||null;
+ NPC_ART.veraIdle.im=imgs[p++]||null;NPC_ART.veraTalk.im=imgs[p++]||null;
  ITEM_ICON.potion=imgs[p++]||null;ITEM_ICON.mpPotion=imgs[p++]||null;ITEM_ICON.antidote=imgs[p++]||null;ITEM_ICON.whitePotion=imgs[p++]||null;ITEM_ICON.elixir=imgs[p++]||null;ITEM_ICON.herb=imgs[p++]||null; // 2026-12-31(items6)
+ ITEM_ICON.apple=imgs[p++]||null;ITEM_ICON.bread=imgs[p++]||null;ITEM_ICON.cheese=imgs[p++]||null;ITEM_ICON.meat=imgs[p++]||null; // 2026-12-31(v1.31 items 07~10)
  for(let gi=0;gi<gunKeys.length;gi++){const im=imgs[p++];if(im)gunArt[gunKeys[gi]]=im}
  sheets=imgs.slice(p,p+10).map(im=>im||BLANK);p+=10;
  sheets.push(imgs[p++]||BLANK);
