@@ -51,6 +51,14 @@ function cityNearestWalk(x,y){
    if(cityGrid[gy*CITY_GW+gx]===1){bd=dd;best=gy*CITY_GW+gx}}}
  return best;
 }
+// 2026-12-31(mapmove): 맵 클릭 좌표가 이동 불가면 가장 가까운 이동 가능 칸(8px 중심)으로 자동 스냅
+function findNearestWalkable(x,y){
+ if(!cityGrid)cityGridBuild();
+ if(cityFree(x,y))return [x,y];
+ const k=cityNearestWalk(x,y);
+ return k<0?null:[(k%CITY_GW)*CITY_CELL,Math.floor(k/CITY_GW)*CITY_CELL];
+}
+function cityRouteReset(){cityRouteCache.path=null;cityRouteCache.ei=-1;cityRouteCache.k=0}
 function cityBfs(si,ei){
  const N=CITY_GW*CITY_GH,g=cityGrid,vis=cityVis,prev=cityPrev,q=cityQBuf,gen=++cityGen;
  let qh=0,qt=0;q[qt++]=si;vis[si]=gen;prev[si]=si;
@@ -134,6 +142,6 @@ function gather(x,y,now=Date.now()){
 let o=data.objects.find(o=>o.reward&&Math.hypot(x-o.x,y-o.y)<=96&&(cd.get(o.id)||0)<=now)
 if(o){cd.set(o.id,now+1000*o.cooldown);return {node:o.id,itemId:o.reward,qty:o.quantity}}
 }
-globalThis.ACSouth={data,draw,free:cityFree,line:cityLine,route:cityRoute,gather,exit:(x,y)=>Math.hypot(x-4608,y-240)<=74?data.gate:null,release:()=>cache.clear()}
+globalThis.ACSouth={data,draw,free:cityFree,line:cityLine,route:cityRoute,nearestWalkable:findNearestWalkable,resetRoute:cityRouteReset,gather,exit:(x,y)=>Math.hypot(x-4608,y-240)<=74?data.gate:null,release:()=>cache.clear()}
 
 })();

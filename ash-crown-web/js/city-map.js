@@ -60,6 +60,14 @@ function cityNearestWalk(x,y){
    if(cityGrid[gy*CITY_GW+gx]===1){bd=dd;best=gy*CITY_GW+gx}}}
  return best;
 }
+// 2026-12-31(mapmove): 맵 클릭 좌표가 이동 불가면 가장 가까운 이동 가능 칸(8px 중심)으로 자동 스냅
+function findNearestWalkable(x,y){
+ if(!cityGrid)cityGridBuild();
+ if(cityFree(x,y))return [x,y];
+ const k=cityNearestWalk(x,y);
+ return k<0?null:[(k%CITY_GW)*CITY_CELL,Math.floor(k/CITY_GW)*CITY_CELL];
+}
+function cityRouteReset(){cityRouteCache.path=null;cityRouteCache.ei=-1;cityRouteCache.k=0}
 function cityBfs(si,ei){
  const N=CITY_GW*CITY_GH,g=cityGrid,vis=cityVis,prev=cityPrev,q=cityQBuf,gen=++cityGen;
  let qh=0,qt=0;q[qt++]=si;vis[si]=gen;prev[si]=si;
@@ -114,7 +122,7 @@ function cityRoute(x,y,u,v){
 }
 // ── 그리기: 3×3 청크(원본 1536×1024 → 3,072×2,048) · 가시 영역만 잘라 그리고 먼 청크는 해제 ──
 const cityChunks=new Map();
-const CITY_CHUNK_VER='?v=20261231autohuntfix';
+const CITY_CHUNK_VER='?v=20261231mapmove';
 function cityChunkLoad(i){
  let a=cityChunks.get(i);
  if(!a){a=new Image();a.decoding='async';a.ready=false;a.onload=()=>{a.ready=true};a.src='assets/grandcity/chunk-'+i+'.webp'+CITY_CHUNK_VER;cityChunks.set(i,a)}

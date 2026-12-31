@@ -1803,6 +1803,13 @@ function cityRelocate(x,y){
 function valid(x,y){return isFieldMap()?ACSouth.free(x,y):cityFree(x,y)}
 function clear(x,y,X,Y){return isFieldMap()?ACSouth.line(x,y,X,Y):cityLine(x,y,X,Y)}
 function route(x,y,u,v){return isFieldMap()?ACSouth.route(x,y,u,v):cityRoute(x,y,u,v)}
+// 2026-12-31(mapmove): 이동 불가 좌표 → 가장 가까운 이동 가능 좌표(유효하면 그대로) · 경로 캐시 초기화
+function nearestWalkable(x,y){
+ if(valid(x,y))return [x,y];
+ const fn=isFieldMap()?(ACSouth.nearestWalkable||null):(typeof findNearestWalkable==='function'?findNearestWalkable:null);
+ return fn?fn(x,y):null
+}
+function resetRouteCache(){if(isFieldMap()){if(ACSouth.resetRoute)ACSouth.resetRoute()}else if(typeof cityRouteReset==='function')cityRouteReset()}
 function move(x,y,u,v){
 u=clamp(u,bounds[0],bounds[2]);v=clamp(v,bounds[1],bounds[3])
 if(clear(x,y,u,v))return [u,v]
@@ -2870,6 +2877,7 @@ function wagonStep(dt){
  w.x=X;w.y=Y+20;w.dir=angle;
 }
 
+let goalStuckRef=null,goalStuckT=0,goalStuckTries=0,goalWatchX=0,goalWatchY=0;
 function step(dt){
 if(uiOpen())return
 if(mapFade){mapFade.t+=dt;if(mapFade.t>=mapFade.dur)mapFade=null}
@@ -2880,7 +2888,8 @@ skillShots=skillShots.filter(s=>(!s.owner||s.owner===pendingCast)&&(s.t+=dt)<s.d
 if(dead){arrows=[];auto=false;return}
 for(const s of arrows){s.t+=dt;if(s.t>=s.dur){if(s.target&&s.target.hp>0){if(s.hit){hitMonster(s.target,s.raw,'phys',s.crit);skillFxPush('fxImpact',s.target.x,s.target.y-46,.72,.55)}else{effect(s.target.x,s.target.y-62,'MISS','#cfd8e6');logMsg((s.bullet?'총탄':'화살')+'  ·  '+s.target.name+'에게 빗나감','#cfd8e6',1)}}}}
 arrows=arrows.filter(s=>s.t<s.dur)
-if(auto){if(feign)auto=false;else{
+if(auto){if(feign)auto=false;else if(goal&&goal.mapMove){/* 2026-12-31(mapmove): 맵 목적지에 도착할 때까지 자동사냥·자동줍기가 목표를 덮어쓰지 않는다 (도착 후 자동 재개) */}
+else{
  if(goal&&goal.id&&(!drops.includes(goal)||!lootCarryOK(byId(goal.id))))goal=null
  const ld=autoLootTarget()
  if(ld){goal=ld;enemy=null}
@@ -2935,11 +2944,22 @@ if(dist(obj)<=range&&clear(X,Y,obj.x,obj.y)){face(obj.x,obj.y)
 if(enemy&&t<atkReadyAt){walk=0}
 else if(enemy&&jobClass==='gunner'&&gear[1]&&kind===10&&gunReload>0){walk=0}
 else if(enemy){if(attackHitType()==='magic'){begin('시전');castKind='basic';impact=obj;a=carry;elapsed=a*times[act].at(-1)/duration();walk=0}else{a=carry;impact=obj;if(jobClass==='gunner'&&gear[1]){gunSide^=1;gunShotDir=d;}walk=0}}
-else{if(obj.collect){southCollect();goal=null}else if(obj.id){picking=obj;begin('줍기')}else if(obj.shop){goal=null;shopTab='buy';openMoss('상점',true)}else if(obj.guard){const near=guardNear();goal=null;if(near){GUARD.greet=GUARD.greetMax;toast('성문 경비 중입니다.');logMsg('성문 경비병  ·  성문 경비 중입니다.','#cfe0f5',1)}else goal={x:GUARD.x,y:GUARD.y+44,guard:true}}goal=null}}
+else{if(obj.mapMove){if(auto){toast('목적지 도착  ·  자동 전투 재개');logMsg('맵 자동이동 완료  ·  자동 전투 재개','#9fe6ff',1)}else toast('목적지에 도착했습니다')}else if(obj.collect){southCollect();goal=null}else if(obj.id){picking=obj;begin('줍기')}else if(obj.shop){goal=null;shopTab='buy';openMoss('상점',true)}else if(obj.guard){const near=guardNear();goal=null;if(near){GUARD.greet=GUARD.greetMax;toast('성문 경비 중입니다.');logMsg('성문 경비병  ·  성문 경비 중입니다.','#cfe0f5',1)}else goal={x:GUARD.x,y:GUARD.y+44,guard:true}}goal=null}}
 else{let [u,v]=route(X,Y,obj.x,obj.y);dx=u-X;dy=v-Y;if(rangedGun&&u===obj.x&&v===obj.y&&dist(obj)>range){const fraction=Math.min(1,178*buffBonus().moveMul*dt/Math.max(.001,dist(obj)-range+.001));dx*=fraction;dy*=fraction}}}
 if(dx||dy){face(X+dx,Y+dy);let speed=Math.min(obj?1:Infinity,178*buffBonus().moveMul*dt/Math.hypot(dx,dy*1.28))
 let [u,v]=move(X,Y,X+dx*speed,Y+dy*speed);walk=jobClass==="novice"?walk+((u===X&&v===Y)?0:dt):((u===X&&v===Y)?0:walk+Math.hypot(u-X,(v-Y)*1.28)/178);X=u;Y=v}
-else walk=0}
+else walk=0
+/* 2026-12-31(mapmove): 자동이동 정체 감지 — 0.6초 이상 제자리면 경로 캐시 재탐색·이동칸 스냅, 2회 연속 막히면 갈 수 있는 곳까지 도착 처리 */
+if(goal&&!enemy&&goal.mapMove){
+ if(goalStuckRef!==goal){goalStuckRef=goal;goalStuckT=0;goalStuckTries=0;goalWatchX=X;goalWatchY=Y}
+ else if(Math.hypot(X-goalWatchX,(Y-goalWatchY)*1.28)>1.2){goalWatchX=X;goalWatchY=Y;goalStuckT=0;goalStuckTries=0}
+ else if((goalStuckT+=dt)>=0.6){
+  goalStuckT=0;goalStuckTries++
+  if(goalStuckTries===1){resetRouteCache();if(!valid(X,Y)){const s=nearestWalkable(X,Y);if(s){X=s[0];Y=s[1]}}goalWatchX=X;goalWatchY=Y}
+  else{const s=!valid(X,Y)?nearestWalkable(X,Y):null;if(s){X=s[0];Y=s[1];resetRouteCache();goalStuckTries=0;goalWatchX=X;goalWatchY=Y}else{goal=null;toast('갈 수 있는 곳까지 이동했습니다');logMsg('맵 자동이동  ·  갈 수 있는 곳까지 이동','#cfd8e6',1)}}
+ }
+}
+}
 wagonStep(dt);
 warpGateTick();
 for(let m of monsters){
@@ -3406,7 +3426,12 @@ const vx0=-ox/S,vy0=-oy/S,vx1=(W-ox)/S,vy1=(H-oy)/S;
   for(const m of monsters)if(m.hp>0&&m.x>vx0-100&&m.x<vx1+100&&m.y>vy0&&m.y<vy1+140)cityReveal(g,m.x,m.y,.49);
   cityReveal(g,X,Y,.78);
  }
-if(goal) {ellipse(goal.x,goal.y,20,8,'#fff9');ellipse(goal.x,goal.y,14,5,'#789766')}
+if(goal){/* 2026-12-31(mapmove): 자동이동 목적지 핀 — 금색 링 + 깃발 기둥 + '목적지' 라벨 */
+ const gp=.5+.5*Math.sin(t*4.4),bob=Math.sin(t*3.2)*3;
+ ellipse(goal.x,goal.y,32+8*gp,14+3.4*gp,'#ffe08a2e');ellipse(goal.x,goal.y,26,11,'#ffe08a99');ellipse(goal.x,goal.y,17,7,'#ffe08a');ellipse(goal.x,goal.y,7,3,'#fffbe0');
+ g.save();g.strokeStyle='rgba(255,224,138,'+(.7+.25*gp).toFixed(2)+')';g.lineWidth=4.2;g.lineCap='round';g.beginPath();g.moveTo(goal.x,goal.y-6);g.lineTo(goal.x,goal.y-98+bob);g.stroke();
+ g.fillStyle='#ffe08a';g.strokeStyle='#6d4a12';g.lineWidth=2.8;g.lineJoin='round';g.beginPath();g.moveTo(goal.x,goal.y-100+bob);g.lineTo(goal.x+46,goal.y-86+bob);g.lineTo(goal.x,goal.y-70+bob);g.closePath();g.fill();g.stroke();g.restore();
+ label(goal.x,goal.y-120+bob,'목적지','#fff3b0',20)}
 namePlates=[];const visible=(x,y,w,h)=>x+w>=vx0&&x-w<=vx1&&y+90>=vy0&&y-h<=vy1;let queue=[[Y,()=>{if(!dead&&(playerDebuffActive('poison')||playerDebuffActive('bleed')||playerDebuffActive('slow'))){const c=playerDebuffActive('poison')?'#8cf06a':playerDebuffActive('bleed')?'#ff9f7c':'#8ec5ff';g.save();g.strokeStyle=c;g.globalAlpha=.45+.22*Math.sin(performance.now()/230);g.lineWidth=2.2;g.beginPath();g.ellipse(X,Y,29,10.5,0,0,7);g.stroke();g.restore()}hero();if(!dead){g.fillStyle='#282833';g.fillRect(X-32,Y+6,64,7);g.fillStyle='#7df1a3';g.fillRect(X-30,Y+8,60*clamp(hp/hpMax(),0,1),3)}}],...props.filter(o=>visible(o[1],o[2],o[5]*.65,o[5]*1.2)).map(o=>[o[2],()=>prop(o)]),...monsters.filter(m=>(m.hp>0||m.dying>0)&&visible(m.x,m.y,90,155)).map(m=>[m.y,()=>drawMonster(m)]),...(isFieldMap()?[]:[[MERCHANT.y,()=>drawMerchant()],[GUARD.y,()=>drawGuard()]])]
 if(jobClass==="merchant"&&skillLv("push-cart")>0){if(!wagon)wagonStep(0);queue.push([wagon.y-1,wagonDraw])}
 for(const wg of activeGates())if(visible(wg.x,wg.y,200,300))queue.push([wg.y-2,()=>drawTownWarpGate(wg)])
@@ -3527,6 +3552,7 @@ function drawMiniMap(x,y,w,h,s,big){
   mOval(x+MERCHANT.x/CITY_W*w,y+MERCHANT.y/CITY_H*h,3*s,3*s,'#ffb347','#7a4110',1);mOval(x+MERCHANT.x/CITY_W*w,y+MERCHANT.y/CITY_H*h,1.2*s,1.2*s,'#fff3c4');
   mOval(x+GUARD.x/CITY_W*w,y+GUARD.y/CITY_H*h,2.8*s,2.8*s,'#5fb8ff','#1c4e7a',1);mOval(x+GUARD.x/CITY_W*w,y+GUARD.y/CITY_H*h,1.1*s,1.1*s,'#e6f5ff');
  }
+ if(goal){const gx=clamp(x+goal.x/CITY_W*w,x+4*s,x+w-4*s),gy=clamp(y+goal.y/CITY_H*h,y+4*s,y+h-4*s),gp=.5+.5*Math.sin(performance.now()/210);mOval(gx,gy,(4.4+1.4*gp)*s,(4.4+1.4*gp)*s,null,'#ffe08a',1.6*s);mOval(gx,gy,2.1*s,2.1*s,'#fff3b0','#7a4b10',1*s)}
  g.save();g.translate(x+X/CITY_W*w,y+Y/CITY_H*h);g.rotate((2-d)*Math.PI/4);g.scale(s,s);
  g.beginPath();g.moveTo(12,0);g.lineTo(-8,8);g.lineTo(-5,0);g.lineTo(-8,-8);g.closePath();g.fillStyle='#fff791';g.fill();g.strokeStyle='#192034';g.lineWidth=1.7;g.stroke();
  g.restore();g.restore();
@@ -4015,7 +4041,7 @@ function toggleAutoPotion(){
 }
 function toggleAuto(){
  if(dead)return toast('쓰러진 상태에서는 자동 전투를 켤 수 없습니다');
- auto=!auto;goal=null;
+ auto=!auto;if(!(goal&&goal.mapMove&&!auto))goal=null;
  if(auto&&act==='앉기')begin('일어나기');
  if(!auto){if(enemy&&enemy.hp<=0)enemy=null;logMsg('자동 전투 종료','#cfe0f5',1);toast('자동 전투 종료')}
  else if(!monsters.some(m=>m.hp>0)){enemy=null;logMsg('자동 전투 ON  ·  사냥할 몬스터가 없습니다','#cfe0f5',1);toast('자동 전투 ON  ·  사냥할 몬스터가 없습니다')}
@@ -4506,6 +4532,7 @@ function openMoss(mk,fromMerchant){
   mRowUi(body,{title:'장비 · 가방 열기',desc:'10슬롯 장비를 갈아 입고 가방을 엽니다.',btn:'열기',action:()=>{closeMoss();openLocker('bag')}});
  }else if(mk==='지도'){
    // 2026-12-31(southfield): 마을 지도(그랜드시티) / 남녘 들판 지도(ac_s01) — 지도 탭으로 자동 길찾기(BFS)
+   $('mTitle').textContent=mapFlags().title+' 지도';
    const fm=isFieldMap();
    const chh=Math.round(Math.min(413,H*.62)),cw=Math.round(chh*CITY_W/CITY_H);
    const cv=document.createElement('canvas');cv.id='bigMap';cv.width=cw*2;cv.height=chh*2;cv.style.cssText='flex:0 0 auto;width:'+cw+'px;height:'+chh+'px;border-radius:12px;display:block;border:2px solid #526375;background:'+(fm?'#6f8f38':'#20301c')+';touch-action:none';
@@ -4527,8 +4554,16 @@ function openMoss(mk,fromMerchant){
    }
    for(let m of monsters)if(m.hp>0){q.beginPath();q.ellipse(m.x/CITY_W*cw,m.y/CITY_H*chh,4,4,0,0,7);q.fillStyle='#ff645e';q.fill();q.strokeStyle='#602636';q.lineWidth=1.2;q.stroke()}
    for(let o of drops){q.beginPath();q.ellipse(o.x/CITY_W*cw,o.y/CITY_H*chh,3.6,3.6,0,0,7);q.fillStyle='#ffe08a';q.fill();q.strokeStyle='#7c4a17';q.lineWidth=1;q.stroke()}
+   if(goal){const gx=goal.x/CITY_W*cw,gy=goal.y/CITY_H*chh;q.beginPath();q.arc(gx,gy,5.4,0,7);q.strokeStyle='#fff3b0';q.lineWidth=2;q.stroke();q.beginPath();q.arc(gx,gy,2.4,0,7);q.fillStyle='#ffe08a';q.fill()}
    q.save();q.translate(X/CITY_W*cw,Y/CITY_H*chh);q.rotate((2-d)*Math.PI/4);q.beginPath();q.moveTo(14,0);q.lineTo(-9,9);q.lineTo(-6,0);q.lineTo(-9,-9);q.closePath();q.fillStyle='#fff791';q.fill();q.strokeStyle='#192034';q.lineWidth=2;q.stroke();q.restore();
-   const goSpot=(x,y)=>{if(dead||feign)return;if(act==='앉기'){begin('일어나기');toast('일어나서 이동합니다');return}enemy=null;impact=null;goal={x,y};closeMoss()};
+   // 2026-12-31(mapmove): 맵 클릭·지점 버튼 공통 — 이동 불가 지점은 가장 가까운 이동 가능 칸으로 자동 스냅,
+   //   앉아 있어도 일어나서 목적지까지 이동, 자동 전투 중에도 도착할 때까지 목표(mapMove)를 유지한다.
+   const goSpot=(x,y,okMsg)=>{if(dead||feign)return false;const sn=nearestWalkable(x,y);if(!sn){toast('이곳은 지나갈 수 없습니다');return false}
+    const snapped=Math.hypot(sn[0]-x,(sn[1]-y)*1.28)>1;const wasSit=act==='앉기';
+    if(wasSit)begin('일어나기');else if(castInProgress())cancelCast('이동');
+    enemy=null;impact=null;goal={x:sn[0],y:sn[1],mapMove:true};closeMoss();
+    const base=okMsg||(snapped?'가까운 이동 가능한 곳으로 이동':'선택한 곳으로 이동');
+    toast(wasSit?'일어나서 이동합니다':base+(snapped&&okMsg?'  ·  가까운 곳으로':''));return true};
    cv.addEventListener('pointerdown',e=>{
     e.preventDefault();
     const r=cv.getBoundingClientRect();
@@ -4536,7 +4571,7 @@ function openMoss(mk,fromMerchant){
     let lx,ly;
     if(rot){lx=e.clientY-r.top;ly=r.left+chh-e.clientX}else{lx=e.clientX-r.left;ly=e.clientY-r.top}
     const wx=clamp(lx,0,cw)/cw*CITY_W,wy=clamp(ly,0,chh)/chh*CITY_H;
-    if(valid(wx,wy)){goSpot(wx,wy);toast('선택한 곳으로 이동')}else toast('이곳은 지나갈 수 없습니다');
+    goSpot(wx,wy);
    });
    const side=document.createElement('div');side.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:5px';
    const pw=document.createElement('div');pw.id='gpoiList';pw.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px';
@@ -4544,19 +4579,19 @@ function openMoss(mk,fromMerchant){
     for(const z of SOUTH_FIELD.rows){
      const b=document.createElement('button');b.type='button';b.className='mbtn';b.dataset.poi=z.zone;b.dataset.x=String(z.cx);b.dataset.y=String(z.cy);b.style.cssText='min-height:24px;padding:2px 3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
      b.textContent=z.zone+' · '+z.name+' Lv.'+z.lv;
-     b.onclick=()=>{if(dead||feign)return;if(act==='앉기'){begin('일어나기');toast('일어나서 이동합니다');return}enemy=null;impact=null;goal={x:z.cx,y:z.cy};closeMoss();toast(z.zone+' 사냥터로 이동');logMsg('길찾기  ·  '+z.zone+' '+z.name,'#9fe6ff',1)};
+     b.onclick=()=>{if(goSpot(z.cx,z.cy,z.zone+' 사냥터로 이동'))logMsg('길찾기  ·  '+z.zone+' '+z.name,'#9fe6ff',1)};
      pw.append(b);
     }
    }else{
     for(const [nm,px,py] of CITY_POIS){
      const b=document.createElement('button');b.type='button';b.className='mbtn';b.dataset.poi=nm;b.dataset.x=String(px);b.dataset.y=String(py);b.style.cssText='min-height:24px;padding:2px 3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
      b.textContent=nm;
-     b.onclick=()=>{if(dead||feign)return;if(act==='앉기'){begin('일어나기');toast('일어나서 이동합니다');return}enemy=null;impact=null;goal={x:px,y:py};closeMoss();toast(nm+'로 이동');logMsg('길찾기  ·  '+nm,'#9fe6ff',1)};
+     b.onclick=()=>{if(goSpot(px,py,nm+'로 이동'))logMsg('길찾기  ·  '+nm,'#9fe6ff',1)};
      pw.append(b);
     }
    }
    const nt=document.createElement('div');nt.className='mnote';nt.id='bigMapNote';nt.style.cssText='padding:0 2px;font-size:11px';
-   nt.textContent=fm?('노란 화살표 = 내 위치 · 빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+' · 금색 점 = 떨어진 장비 '+drops.length+' · 청록 원 = 귀환문(그랜드시티 남문) · 주황 원 = 보스 구역(원화 준비 중). 지도를 누르면 바로 걸어갑니다.'):('노란 화살표 = 내 위치 · 빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+' · 금색 점 = 떨어진 장비 '+drops.length+' · 주황 점 = 잡화상 · 파란 점 = 성문 경비병 · 청록 원 = 워프게이트(북·서·동·남). 지점 이름이나 지도를 누르면 바로 걸어갑니다.');
+   nt.textContent=fm?('노란 화살표 = 내 위치 · 빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+' · 금색 점 = 떨어진 장비 '+drops.length+' · 청록 원 = 귀환문(그랜드시티 남문) · 주황 원 = 보스 구역(원화 준비 중). 지도를 누르면 바로 걸어갑니다. 장애물을 눌러도 가장 가까운 이동 가능한 곳으로 걷습니다.'):('노란 화살표 = 내 위치 · 빨간 점 = 몬스터 '+monsters.filter(m=>m.hp>0).length+' · 금색 점 = 떨어진 장비 '+drops.length+' · 주황 점 = 잡화상 · 파란 점 = 성문 경비병 · 청록 원 = 워프게이트(북·서·동·남). 지점 이름이나 지도를 누르면 바로 걸어갑니다. 장애물을 눌러도 가장 가까운 이동 가능한 곳으로 걷습니다.');
    side.append(pw,nt);
    const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:7px;align-items:stretch';wrap.append(cv,side);
    body.append(wrap);
@@ -4991,7 +5026,7 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20261231autohuntfix','assets/grandcity/chunk-7.webp?v=20261231autohuntfix'];
+ const core=['assets/grandcity/overview.webp?v=20261231mapmove','assets/grandcity/chunk-7.webp?v=20261231mapmove'];
  const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20261230npcv3','assets/npc/npc-006-merchant-talk.webp?v=20261230npcv3','assets/npc/npc-012-guard-walk.webp?v=20261230npcv3'];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
@@ -5021,7 +5056,7 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20261231autohuntfix').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20261231mapmove').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  for(let gi=0;gi<gunKeys.length;gi++){const im=imgs[p++];if(im)gunArt[gunKeys[gi]]=im}
