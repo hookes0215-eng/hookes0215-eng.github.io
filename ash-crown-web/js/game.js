@@ -1799,7 +1799,7 @@ function enterField(mapId){
  for(const k in warpGateState)delete warpGateState[k];
  mapClearTransient();
  if(mapId===MAP_SOUTH){if(!southMonsters)buildSouthMonsters();monsters.splice(0,monsters.length,...southMonsters)}
- else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20270101opfix').then(im=>{if(im)westBg=im})}
+ else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20270101v135').then(im=>{if(im)westBg=im})}
  const fd=fieldDef();
  X=fd.spawn[0];Y=fd.spawn[1];d=0;
  fieldGateLock=false;
@@ -1967,7 +1967,7 @@ if(clear(x,y,x,v))return [x,v]
 return [x,y]}
 const $=id=>document.getElementById(id),bag=$('locker'),saveKey=demoGear?'ash-fitting':'ash.glade.61.v1'
 let bg,S,ox,oy,W,H,ROT=false,hp=100,cd=0,kills=0,itemsHeld={},drops=[],fx=[],goal=null,enemy=null,picking=null,impact=null,joy=null,msg='',until=0,dead=false,storageOK=true,monsterPics=[],feign=false,healCd=0,stoneCd=0,skillFx=[],stoneShot=null,stoneTarget=null,skillImgs={},skillShots=[],arrows=[],castKind='',cartStage=1,autoBerserk=false,safetyWall=null,pneuma=null,warpPortal=null,warpMemos=[],fireWalls=[]
-let starterGone={},wallet=0,potN=8,consN={herb:0,mpPotion:0,antidote:0,whitePotion:0,elixir:0,apple:0,bread:0,cheese:0,meat:0},consCd={},expCur=0,lvBase=1,lvJob=1,expJob=0,mana=100,qRows=1,showNames=true,alwaysHp=false,chatCh=0,chatOpen=1,chatOff=0,chatLog=[],potCd=0,uiMin=false,ptr=null,taps={},mm=$('moss'),modalKind='',openLocker=()=>{},skills={},qb=['first-aid','play-dead',null,null,null,null,null,null,'__sit__','__potion__',null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],skillCds={},buffs={},pendingCast=null,qbDrag=null,qbPlace=null,skillViewCls=null,skillSel='first-aid'
+let starterGone={},wallet=0,potN=8,consN={herb:0,mpPotion:0,antidote:0,whitePotion:0,elixir:0,apple:0,bread:0,cheese:0,meat:0,honey:0,soup:0},consCd={},expCur=0,lvBase=1,lvJob=1,expJob=0,mana=100,qRows=1,showNames=true,alwaysHp=false,chatCh=0,chatOpen=1,chatOff=0,chatLog=[],potCd=0,uiMin=false,ptr=null,taps={},mm=$('moss'),modalKind='',openLocker=()=>{},skills={},qb=['first-aid','play-dead',null,null,null,null,null,null,'__sit__','__potion__',null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],skillCds={},buffs={},pendingCast=null,qbDrag=null,qbPlace=null,skillViewCls=null,skillSel='first-aid'
 const idOf=o=>o.group+o.i, byId=id=>items.find(o=>idOf(o)===id), dist=o=>Math.hypot(o.x-X,(o.y-Y)*1.28),nearest=list=>list.slice().sort((u,v)=>dist(u)-dist(v))[0],clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
 const monsterKinds=[["rock-golem","바위골렘",79,81],["red-baby-dragon","빨간 아기 드래곤",89,78],["leaf-beetle","잎사귀 장수풍뎅이",86,77],["dew-tail-fox","이슬꼬리여우",90,90],["honey-bell-bee","꿀방울벌",81,90],["pearl-jellyfish","진주해파리",85,84],["flower-cactus","꽃선인장",87,89],["goblin-shaman","고블린주술사",91,91],["striped-boar","줄무늬멧돼지",91,91],["clover-rabbit","네잎클로버 토끼",85,85]]
 const MONSTER_SIZE=100,MONSTER_HP=65,MONSTER_ATK=9,MONSTER_SPEED=78,MONSTER_RESPAWN=8,DEATH_TIME=1.5,MAX_DROPS=20
@@ -2050,8 +2050,11 @@ const CONSUMABLES={
  bread:{id:'bread',name:'버터빵',short:'버터빵',iconKey:'bread',effect:'HP +70 회복',hp:70,cd:1.2,wt:1,buy:40,sell:24,fx:'fxHeal',col:'#ffe2a8'},
  cheese:{id:'cheese',name:'숙성 치즈',short:'치즈',iconKey:'cheese',effect:'HP +60 · MP +20 회복',hp:60,mp:20,cd:1.5,wt:1,buy:55,sell:33,fx:'fxHeal',col:'#ffe9a8'},
  meat:{id:'meat',name:'구운 고기',short:'고기',iconKey:'meat',effect:'HP +120 회복',hp:120,cd:1.8,wt:1.5,buy:85,sell:51,fx:'fxHeal',col:'#ffc98f'},
+ // 2027-01-01(v1.35): 신규 소비 아이템 2종(11~12) — 벌꿀·버섯 수프. 밸런스 수치는 이 테이블만 고치면 된다.
+ honey:{id:'honey',name:'벌꿀',short:'벌꿀',iconKey:'honey',effect:'HP +90 · MP +30 회복',hp:90,mp:30,cd:1.2,wt:.8,buy:65,sell:39,fx:'fxHeal',col:'#ffe2a0'},
+ soup:{id:'soup',name:'버섯 수프',short:'버섯수프',iconKey:'soup',effect:'HP +160 · MP +40 회복',hp:160,mp:40,cd:2.0,wt:1.2,buy:120,sell:72,fx:'fxHeal',col:'#ffd9a8'},
 };
-const CONSUMABLE_ORDER=['herb','mpPotion','antidote','whitePotion','elixir','apple','bread','cheese','meat'];
+const CONSUMABLE_ORDER=['herb','mpPotion','antidote','whitePotion','elixir','apple','bread','cheese','meat','honey','soup'];
 const QB_CONS_PREFIX='__cons:';
 function consKey(cid){return QB_CONS_PREFIX+cid}
 function consIdOfKey(k){if(typeof k!=='string'||k.indexOf(QB_CONS_PREFIX)!==0)return null;const cid=k.slice(QB_CONS_PREFIX.length);return CONSUMABLES[cid]?cid:null}
@@ -3376,7 +3379,7 @@ function drawNpc4(N){
 }
 function loot(o){
 let it=o&&byId(o.id);if(!it)return;g.save();g.translate(o.x,o.y);ellipse(0,0,29,9,'#935a2455');ellipse(0,0,23,6,'#ffee8d');g.translate(0,-22+sin(t*4)*3);circle(0,0,22,'#fff5daed');g.save()
-if(it.type===-1){drawGearGlyph(g,it.slot||it.etc||'armor',0,6,40,it);g.restore();label(0,-30,it.name,'#fff5a2',16);g.restore();return}
+if(it.type===-1){const ek=etcIconKey(it);if(!(ek&&drawItemBitmap(g,ITEM_ICON[ek],-21,-21,42,42)))drawGearGlyph(g,it.slot||it.etc||'armor',0,6,40,it);g.restore();label(0,-30,it.name,'#fff5a2',16);g.restore();return}
 if(it.type>=5){fieldWeapon(g,it.type-2,-8,10,.72,.23,it.i);g.restore();label(0,-30,it.name,'#fff5a2',16);g.restore();return}if(it.type<3){g.rotate(.78);g.translate(0,10)}
 let h=[.18,.27,.22,.23,.23][it.type];g.scale(h,h);blit(g,it.img[0],-it.anchor[0],-it.anchor[1]);g.restore()
 label(0,-30,it.name,'#fff5a2',16);g.restore()}
@@ -5199,8 +5202,10 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
 // ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
 //   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
 //   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
-const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20270101opfix',mpPotion:'assets/items/item_mana_potion.webp?v=20270101opfix',antidote:'assets/items/item_antidote.webp?v=20270101opfix',whitePotion:'assets/items/item_white_potion.webp?v=20270101opfix',elixir:'assets/items/item_elixir.webp?v=20270101opfix',herb:'assets/items/item_herb.webp?v=20270101opfix',apple:'assets/items/item_apple.webp?v=20270101opfix',bread:'assets/items/item_bread.webp?v=20270101opfix',cheese:'assets/items/item_cheese.webp?v=20270101opfix',meat:'assets/items/item_meat.webp?v=20270101opfix'};
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20270101v135',mpPotion:'assets/items/item_mana_potion.webp?v=20270101v135',antidote:'assets/items/item_antidote.webp?v=20270101v135',whitePotion:'assets/items/item_white_potion.webp?v=20270101v135',elixir:'assets/items/item_elixir.webp?v=20270101v135',herb:'assets/items/item_herb.webp?v=20270101v135',apple:'assets/items/item_apple.webp?v=20270101v135',bread:'assets/items/item_bread.webp?v=20270101v135',cheese:'assets/items/item_cheese.webp?v=20270101v135',meat:'assets/items/item_meat.webp?v=20270101v135',honey:'assets/items/item_honey.webp?v=20270101v135',soup:'assets/items/item_soup.webp?v=20270101v135',stone0:'assets/items/item_stone0.webp?v=20270101v135',holywater0:'assets/items/item_holywater0.webp?v=20270101v135'};
 const ITEM_ICON={};
+// 2027-01-01(v1.35): 기타 아이템(돌·성수) → 아이콘 키 매핑
+function etcIconKey(it){return !it||!it.etc?null:it.etc==='stone'?'stone0':it.etc==='holywater'?'holywater0':null}
 function drawItemBitmap(q,im,x,y,w,h){if(!im||!(im.naturalWidth||im.width))return false;q.drawImage(im,x,y,w,h);return true}
 function drawItemIcon(cv,it){
  const q=cv.getContext('2d'),W0=cv.width,H0=cv.height;
@@ -5208,6 +5213,8 @@ function drawItemIcon(cv,it){
  q.save();q.translate(W0/2,H0*.52);
  if(it&&it.potion){if(!drawItemBitmap(q,ITEM_ICON.potion,-W0/2,-H0/2,W0,H0))drawGearGlyph(q,'potion',0,0,H0*.64);q.restore();return}
  if(it&&it.consId){const cc=CONSUMABLES[it.consId];if(cc&&drawItemBitmap(q,ITEM_ICON[cc.iconKey],-W0/2,-H0/2,W0,H0)){q.restore();return}}
+ // 2027-01-01(v1.35): 돌·성수는 실제 256×256 WebP 아이콘 — 없을 때만 기존 벡터 글리프로 폴백
+ if(it&&it.etc){const ek=etcIconKey(it);if(ek&&drawItemBitmap(q,ITEM_ICON[ek],-W0/2,-H0/2,W0,H0)){q.restore();return}}
  if(it&&it.etc==='stone'){drawGearGlyph(q,'stone',0,0,H0*.64);q.restore();return}
  if(it&&it.etc==='holywater'){drawGearGlyph(q,'holywater',0,0,H0*.64);q.restore();return}
  if(!it){drawGearGlyph(q,'armor',0,0,H0*.64);q.restore();return}
@@ -5570,23 +5577,24 @@ async function loadImg(src,timeoutMs=15000){
 function gunReady(){const s=male?0:1;for(const k of ['w'+s,'p'+s,'r'+s,'a'+s,'s'+s,'b'+s,'t'+s,'f0']){const im=gunArt[k];if(!im||!(im.naturalWidth||im.width))return false}return true}
 async function boot(){
  const busyEl=$('busy');
+ {const tipEl=$('bootTip');if(tipEl){const TIPS=['TIP. 마을 안내원에게 말을 걸면 첫 퀘스트를 받을 수 있어요.','TIP. 상점에서 회복 아이템을 사 두면 모험에 든든해요.','TIP. 남문 밖 남녘 들판에는 몬스터가 살고 있어요.','TIP. 가방이 무거우면 상점에 여분 장비를 팔 수 있어요.'];tipEl.textContent=TIPS[Math.floor(Math.random()*TIPS.length)]}}
  const saved=(()=>{try{const m=JSON.parse(localStorage.getItem(saveKey));return m&&CLASSES[m.jobClass]?{job:m.jobClass,male:m.male!==false}:null}catch(e){return null}})();
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20270101opfix','assets/grandcity/chunk-7.webp?v=20270101opfix'];
+ const core=['assets/grandcity/overview.webp?v=20270101v135','assets/grandcity/chunk-7.webp?v=20270101v135'];
  // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20270101opfix','assets/npc/npc-006-merchant-talk.webp?v=20270101opfix','assets/npc/npc-012-guard-walk.webp?v=20270101opfix',
-  'assets/npc/npc-001-guide-idle.webp?v=20270101opfix','assets/npc/npc-001-guide-talk.webp?v=20270101opfix',
-  'assets/npc/npc-002-receptionist-idle.webp?v=20270101opfix','assets/npc/npc-002-receptionist-talk.webp?v=20270101opfix',
-  'assets/npc/npc-005-blacksmith-idle.webp?v=20270101opfix','assets/npc/npc-005-blacksmith-talk.webp?v=20270101opfix',
-  'assets/npc/npc-032-village_chief-idle.webp?v=20270101opfix','assets/npc/npc-032-village_chief-talk.webp?v=20270101opfix',
-  'assets/npc/npc-003-leon-idle.webp?v=20270101opfix','assets/npc/npc-003-leon-talk.webp?v=20270101opfix',
-  'assets/npc/npc-004-miriel-idle.webp?v=20270101opfix','assets/npc/npc-004-miriel-talk.webp?v=20270101opfix',
-  'assets/npc/npc-007-robin-idle.webp?v=20270101opfix','assets/npc/npc-007-robin-talk.webp?v=20270101opfix',
-  'assets/npc/npc-008-nick-idle.webp?v=20270101opfix','assets/npc/npc-008-nick-talk.webp?v=20270101opfix',
-  'assets/npc/npc-009-vera-idle.webp?v=20270101opfix','assets/npc/npc-009-vera-talk.webp?v=20270101opfix'];
- const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb,ITEM_ICON_SRC.apple,ITEM_ICON_SRC.bread,ITEM_ICON_SRC.cheese,ITEM_ICON_SRC.meat];
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20270101v135','assets/npc/npc-006-merchant-talk.webp?v=20270101v135','assets/npc/npc-012-guard-walk.webp?v=20270101v135',
+  'assets/npc/npc-001-guide-idle.webp?v=20270101v135','assets/npc/npc-001-guide-talk.webp?v=20270101v135',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20270101v135','assets/npc/npc-002-receptionist-talk.webp?v=20270101v135',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20270101v135','assets/npc/npc-005-blacksmith-talk.webp?v=20270101v135',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20270101v135','assets/npc/npc-032-village_chief-talk.webp?v=20270101v135',
+  'assets/npc/npc-003-leon-idle.webp?v=20270101v135','assets/npc/npc-003-leon-talk.webp?v=20270101v135',
+  'assets/npc/npc-004-miriel-idle.webp?v=20270101v135','assets/npc/npc-004-miriel-talk.webp?v=20270101v135',
+  'assets/npc/npc-007-robin-idle.webp?v=20270101v135','assets/npc/npc-007-robin-talk.webp?v=20270101v135',
+  'assets/npc/npc-008-nick-idle.webp?v=20270101v135','assets/npc/npc-008-nick-talk.webp?v=20270101v135',
+  'assets/npc/npc-009-vera-idle.webp?v=20270101v135','assets/npc/npc-009-vera-talk.webp?v=20270101v135'];
+ const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb,ITEM_ICON_SRC.apple,ITEM_ICON_SRC.bread,ITEM_ICON_SRC.cheese,ITEM_ICON_SRC.meat,ITEM_ICON_SRC.honey,ITEM_ICON_SRC.soup,ITEM_ICON_SRC.stone0,ITEM_ICON_SRC.holywater0];
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
  const sheetUrls=Array.from({length:10},(_,i)=>'assets/sheet_'+i+'.webp');
@@ -5598,7 +5606,9 @@ async function boot(){
   :savedJob==='mage'?['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp']:[];
  const urls=[...core,...npcUrls,...itemUrls,...gunUrls,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
  const total=urls.length;let doneCount=0;
- const progress=()=>{if(busyEl)busyEl.textContent='이슬꽃 성곽도시 불러오는 중… '+Math.round(doneCount/total*100)+'% ('+doneCount+'/'+total+')'};
+ // 2027-01-01(v1.35): 하단 스트립의 %·진행바 갱신(라벨은 고정 문구)
+ const bootPctEl=$('bootPct'),bootBarEl=$('bootBar');
+ const progress=()=>{const pc=Math.round(doneCount/total*100);if(bootPctEl)bootPctEl.textContent=pc+'%';if(bootBarEl)bootBarEl.style.width=pc+'%'};
  progress();
  const imgs=new Array(urls.length);let nextIdx=0;
  // 동시 6개(브라우저 HTTP/1.1 호스트당 연결 수) — 대기 중 요청이 연결을 못 받아 스톨 타임아웃에 걸리는 일을 막는다
@@ -5615,7 +5625,7 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20270101opfix').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20270101v135').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)
@@ -5626,6 +5636,7 @@ async function boot(){
  NPC_ART.veraIdle.im=imgs[p++]||null;NPC_ART.veraTalk.im=imgs[p++]||null;
  ITEM_ICON.potion=imgs[p++]||null;ITEM_ICON.mpPotion=imgs[p++]||null;ITEM_ICON.antidote=imgs[p++]||null;ITEM_ICON.whitePotion=imgs[p++]||null;ITEM_ICON.elixir=imgs[p++]||null;ITEM_ICON.herb=imgs[p++]||null; // 2026-12-31(items6)
  ITEM_ICON.apple=imgs[p++]||null;ITEM_ICON.bread=imgs[p++]||null;ITEM_ICON.cheese=imgs[p++]||null;ITEM_ICON.meat=imgs[p++]||null; // 2026-12-31(v1.31 items 07~10)
+ ITEM_ICON.honey=imgs[p++]||null;ITEM_ICON.soup=imgs[p++]||null;ITEM_ICON.stone0=imgs[p++]||null;ITEM_ICON.holywater0=imgs[p++]||null; // 2027-01-01(v1.35 items 11~12 · 돌 · 성수)
  for(let gi=0;gi<gunKeys.length;gi++){const im=imgs[p++];if(im)gunArt[gunKeys[gi]]=im}
  sheets=imgs.slice(p,p+10).map(im=>im||BLANK);p+=10;
  sheets.push(imgs[p++]||BLANK);
@@ -5636,7 +5647,9 @@ async function boot(){
  else if(savedJob==='mage'){wizSheets=imgs.slice(p,p+2);if(wizSheets.some(x=>!x))wizSheets=undefined;p+=2}
  let data=ashAtlasData;Object.assign(atlas,data.table);items.forEach((o,i)=>o.img=data.gearMap[i]);
  variations();prepareCrowns();femaleFrames={...atlas};manFrames=makeMan();restore();selectBody(male);setup();bind();
- if(busyEl)busyEl.remove();
+ // 2027-01-01(v1.35): 로딩 화면은 에셋 로드가 끝나면 부드럽게 페이드아웃 후 제거(게임 시작은 즉시)
+ const bootEl=$('bootLoad');
+ if(bootEl){bootEl.classList.add('bl-out');setTimeout(()=>{if(bootEl.parentNode)bootEl.remove()},520)}else if(busyEl)busyEl.remove();
  loop(0);
  cityPreloadChunks(X,Y);
  bootRest(savedJob,gunKeys).catch(e=>console.warn('[boot] 백그라운드 에셋 로드 오류',e));
