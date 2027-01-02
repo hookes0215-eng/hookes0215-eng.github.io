@@ -7,7 +7,7 @@ html,body{margin:0;position:fixed;inset:0;width:100%;height:100%;overflow:hidden
 #stage.rot dialog.moss[open]{position:fixed;left:50%;top:50%;right:auto;bottom:auto;margin:0;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
 /* ── 2027-01-01(v1.35): 로딩 일러스트 부팅 화면 — 16:9 loading_bg.webp를 cover로 꽉 채우고,
    하단 ~49px(844×390 기준, 캐릭터 발끝선 y≈341 아래) 안에만 스크림·진행바·팁을 둔다. ── */
-#bootLoad{position:absolute;inset:0;z-index:60;background:#16222f url("../assets/loading_bg.webp?v=20270102v138") center center/cover no-repeat;overflow:hidden;transition:opacity .48s ease;pointer-events:none}
+#bootLoad{position:absolute;inset:0;z-index:60;background:#16222f url("../assets/loading_bg.webp?v=20270102v139") center center/cover no-repeat;overflow:hidden;transition:opacity .48s ease;pointer-events:none}
 #bootLoad.bl-out{opacity:0}
 #bootLoad .bl-shade{position:absolute;left:0;right:0;bottom:0;height:49px;background:linear-gradient(180deg,rgba(9,14,24,0) 0%,rgba(9,14,24,.42) 42%,rgba(8,12,20,.74) 100%);pointer-events:none}
 #bootLoad .bl-bottom{position:absolute;left:0;right:0;bottom:0;height:49px;padding:0 14px 5px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;pointer-events:none}
