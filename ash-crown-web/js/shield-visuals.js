@@ -3,7 +3,7 @@
 // 메타: 방향(S/SW/W/N) · 프레임(I1/W1/W3/W5/W7/A3/A4/A5/A6)별 [cellX, cellY, anchorX, anchorY, layer] (512셀 원점 기준)
 // layer: 'F' = shield_front(몸통 앞) · 'B' = shield_back(몸통 뒤) — 셀마다 한 레이어만 채움 (F 14 / B 22)
 // anchorXY = 방패 중심(마스크 bbox 중심)이 놓이는 셀 좌표 — 검사(남) 왼손(방패 손) 리그 실측 36셀 공통(9종 동일)
-const SHIELD_VIS_VER='20270102v147';
+const SHIELD_VIS_VER='20270103v148';
 const SHIELD_VIS_IDS=['shield0','shield1','shield2','shield3','shield4','shield5','shield6','shield7','shield8'];
 const SHIELD_VIS_LAYERS=['shield_front','shield_back'];
 const SHIELD_VIS_STATES=['idle','walk','attack'];

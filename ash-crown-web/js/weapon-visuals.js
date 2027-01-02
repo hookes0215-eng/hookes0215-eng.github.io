@@ -2,7 +2,7 @@
 // P3 5차: pistol2·pistol3(청금·흑철 쌍권총) · rifle1·2·4·5·6·7·8·9(청금 장총·개척자 기병총·황동 명사수총·청람 룬 연발총·태엽 증기총·흑영 장총·백금 마도총·재의 왕관 제왕총) — 대응 리그 무기(pistol0·rifle0)와 36/36셀 좌표·깊이 완전 동일
 // 에셋: assets/weapon-visuals/{id}/{state}_{layer}.webp (무손실 WebP, 512px 셀 · 발 기준 (256,374) · 셀px = 2×월드px)
 // 메타: 방향(S/SW/W/N) · 프레임(I1/W1/W3/W5/W7/A3/A4/A5/A6)별 [cellX, cellY, gripX, gripY, depth] (512셀 원점 기준)
-const WEAPON_VIS_VER='20270102v147';
+const WEAPON_VIS_VER='20270103v148';
 const WEAPON_VIS_IDS=['sword0','dagger0','mace0','great0','pike0','bow0','staff0','pistol0','rifle0','great2','dagger8','mace8','pike2','bow4','bow6','bow9','staff3','rifle3','sword1','sword2','sword3','sword4','sword5','sword6','sword7','great1','dagger1','dagger2','dagger3','dagger4','dagger5','dagger6','dagger7','dagger9','mace1','mace2','mace3','mace4','mace5','mace6','mace7','mace9','pike1','bow1','bow2','bow3','bow5','bow7','bow8','staff1','staff2','staff4','staff5','staff6','staff7','staff8','staff9','pistol1','pistol2','pistol3','rifle1','rifle2','rifle4','rifle5','rifle6','rifle7','rifle8','rifle9'];
 const WEAPON_VIS_LAYERS=['weapon_front','weapon_back','trail_back','fx_front'];
 const WEAPON_VIS_STATES=['idle','walk','attack'];

@@ -93,6 +93,9 @@ function changeClass(id){
 }
 /* ── 2026-12-26: 운영자 모드(sandboxAll) — 전 직업·전 스킬 자유 개방 ── */
 let adminKeep=null;
+/* 2027-01-03(v1.48): 운영자 모드(sandboxAll) 전용 — 골드 9,999,999 고정 · 상점 전 아이템 판매. 일반 모드(sandboxAll OFF)는 무변경 */
+const GM_GOLD=9999999;
+function gmGoldKeep(){if(sandboxAll)wallet=GM_GOLD}
 function modeInventory(){return JSON.parse(JSON.stringify({wallet,potN,consN,kills,expCur,lvBase,statPts,baseStats,itemsHeld,starterGone,drops,eqEx,cap,buck,qb,qRows,cartStage,warpMemos,bagSorted,hp,mana,autoPotion,head:gear[0]}))}
 function checkOwnedGear(){
  const used=new Map();
@@ -160,7 +163,7 @@ function setSandboxAll(on){
  on=!!on;if(on===!!sandboxAll)return false;
  if(on){
   if(!sandboxKeep)sandboxKeep=sandboxSnapshot();
-  sandboxAll=true;testMode=true;clearModeCombat();if(adminKeep){sandboxRestore(adminKeep);adminKeep=null}pinAdminStats();checkOwnedGear();
+  sandboxAll=true;testMode=true;clearModeCombat();if(adminKeep){sandboxRestore(adminKeep);adminKeep=null}pinAdminStats();checkOwnedGear();wallet=GM_GOLD;
   hp=Math.min(hp,hpMax());mana=Math.min(mana,mpMax());
   save();
   toast('운영자 모드 ON  ·  전 직업·전 스킬 개방');logMsg('운영자 모드 ON  ·  전 직업·전 스킬 (77종) 개방','#ffe9a8',3);
@@ -1927,7 +1930,7 @@ function enterField(mapId){
  for(const k in warpGateState)delete warpGateState[k];
  mapClearTransient();
  if(mapId===MAP_SOUTH){if(!southMonsters)buildSouthMonsters();monsters.splice(0,monsters.length,...southMonsters)}
- else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20270102v147').then(im=>{if(im)westBg=im})}
+ else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20270103v148').then(im=>{if(im)westBg=im})}
  const fd=fieldDef();
  X=fd.spawn[0];Y=fd.spawn[1];d=0;
  fieldGateLock=false;
@@ -2912,7 +2915,7 @@ function useActiveSkill(s,lv){
  if(gc>wallet)return toast('골드가 부족합니다  ('+s.name+' '+gc+' 골드 필요)');
  if(id==='warp-portal'){openWarpModal(lv);return}
  const e=tchk.e||null;
- mana-=cost;if(gc)wallet-=gc;
+ mana-=cost;if(gc)wallet-=gc;gmGoldKeep();
  skillCds[id]=tv(s.cd,lv);
  const SA=skillAsset(id);
  if(s.motion){
@@ -3064,7 +3067,7 @@ function syncQuestSkills(){
  return changed;
 }
 
-function save(){loads[+swordsman]=[kind,blade,gear[1]];classLoads[jobClass]=[kind,blade,gear[1]];classJobs[jobClass]={lv:lvJob,exp:expJob,pts:skillPts};try{localStorage.setItem(saveKey,JSON.stringify({swordsman,loads,male,itemsHeld,starterGone,kills,kind,blade,cap,buck,gear,drops,wallet,potN,consN,expCur,lvBase,lvJob,expJob,mana,qRows,showNames,alwaysHp,uiMin,autoPotion,st:baseStats,statPts,skillPts,eqEx,jobClass,classLoads,offhandId,skills,qb,jobChanged,classJobs,bagSorted,cartStage,refine,guildName,cityCellVersion:8,warpMemos,sandboxAll,sandboxKeep,adminKeep}));storageOK=true}catch{storageOK=false}}
+function save(){if(sandboxAll)wallet=GM_GOLD;loads[+swordsman]=[kind,blade,gear[1]];classLoads[jobClass]=[kind,blade,gear[1]];classJobs[jobClass]={lv:lvJob,exp:expJob,pts:skillPts};try{localStorage.setItem(saveKey,JSON.stringify({swordsman,loads,male,itemsHeld,starterGone,kills,kind,blade,cap,buck,gear,drops,wallet,potN,consN,expCur,lvBase,lvJob,expJob,mana,qRows,showNames,alwaysHp,uiMin,autoPotion,st:baseStats,statPts,skillPts,eqEx,jobClass,classLoads,offhandId,skills,qb,jobChanged,classJobs,bagSorted,cartStage,refine,guildName,cityCellVersion:8,warpMemos,sandboxAll,sandboxKeep,adminKeep}));storageOK=true}catch{storageOK=false}}
 function starterGrantIds(){const a=[0,3,4,5,6].map(i=>idOf(racks[i][0]));for(const id of STARTER_EXTRA){const it=byId(id);if(it)a.push(idOf(it))}return a}
 function restore(){
  itemsHeld={};starterGone={};bagSorted=false;consN=normCons(null);consCd={};refine={};guildName='';let migrated=false,hadSave=false,purged=false;
@@ -3131,6 +3134,7 @@ if(!monsterSpawnOn()){clearTownSpawn();if(sandboxKeep&&sandboxKeep.inventory)san
 if(sandboxAll){if(!sandboxKeep)sandboxKeep=sandboxSnapshot();else if(!sandboxKeep.inventory)sandboxKeep.inventory=modeInventory()}
 else sandboxKeep=null;
 pinAdminStats();
+if(sandboxAll)wallet=GM_GOLD;
 if(purged)try{save()}catch(e){}
 }
 function roll(random=Math.random){return items[Math.floor(random()*items.length)]}
@@ -3529,6 +3533,8 @@ function loot(o){
 let it=o&&byId(o.id);if(!it)return;g.save();g.translate(o.x,o.y);ellipse(0,0,29,9,'#935a2455');ellipse(0,0,23,6,'#ffee8d');g.translate(0,-22+sin(t*4)*3);circle(0,0,22,'#fff5daed');g.save()
 // 2027-01-01(v1.36): 바닥 드롭 무기 — 실제 WebP 아이콘 우선(없을 때만 기존 아틀라스/벡터 폴백)
 const wik=it.slot==='weapon'?ITEM_ICON[o.id]:null;if(wik&&drawItemBitmap(g,wik,-21,-21,42,42)){g.restore();label(0,-30,it.name,'#fff5a2',16);g.restore();return}
+// 2027-01-03(v1.48): 바닥 드롭 방패 — 실제 WebP 아이콘 우선(없을 때만 기존 아틀라스/벡터 폴백)
+const sik=it.slot==='shield'?ITEM_ICON[idOf(it)]:null;if(sik&&drawItemBitmap(g,sik,-21,-21,42,42)){g.restore();label(0,-30,it.name,'#fff5a2',16);g.restore();return}
 if(it.type===-1){const eik=equipIconKey(it);if(eik&&drawItemBitmap(g,ITEM_ICON[eik],-21,-21,42,42)){g.restore();label(0,-30,it.name,'#fff5a2',16);g.restore();return}const ek=etcIconKey(it);if(!(ek&&drawItemBitmap(g,ITEM_ICON[ek],-21,-21,42,42)))drawGearGlyph(g,it.slot||it.etc||'armor',0,6,40,it);g.restore();label(0,-30,it.name,'#fff5a2',16);g.restore();return}
 if(it.type>=5){fieldWeapon(g,it.type-2,-8,10,.72,.23,it.i);g.restore();label(0,-30,it.name,'#fff5a2',16);g.restore();return}if(it.type<3){g.rotate(.78);g.translate(0,10)}
 let h=[.18,.27,.22,.23,.23][it.type];g.scale(h,h);blit(g,it.img[0],-it.anchor[0],-it.anchor[1]);g.restore()
@@ -4794,8 +4800,9 @@ function startNpcTalkAnim(cv,npc){
  tick();npcTalkTimer=setInterval(tick,100);
 }
 function mRowUi(body,opt){
- const d=document.createElement('div');d.className='mrow'+(opt.on?' on':'');
+ const d=document.createElement('div');d.className='mrow'+(opt.on?' on':'');if(opt.id)d.dataset.id=opt.id;
  if(opt.iconSrc){const ic=document.createElement('div');ic.className='ic';const im=document.createElement('img');im.src=opt.iconSrc;im.alt='';ic.append(im);d.append(ic)}
+ else if(opt.iconItem){const ic=document.createElement('div');ic.className='ic';const cv=document.createElement('canvas');cv.width=80;cv.height=80;drawItemIcon(cv,opt.iconItem);ic.append(cv);d.append(ic)}
  const tx=document.createElement('div');tx.className='tx';const b=document.createElement('b');b.textContent=opt.title;if(opt.badge){const sp=document.createElement('span');sp.className='mfloat';sp.textContent=opt.badge;b.append(' ',sp)}tx.append(b);
  if(opt.desc){const sm=document.createElement('small');sm.textContent=opt.desc;tx.append(sm)}
  d.append(tx);
@@ -4819,6 +4826,42 @@ function sellPrice(it){
  return Math.max(8,Math.round((6+itemWt(it)*1.0+sv*.8)*oc))
 }
 function shopRefresh(){const b=$('mBody');const st=b?b.scrollTop:0;openMoss('상점',merchantTalk);if(b)b.scrollTop=st}
+/* 2027-01-03(v1.48): 운영자 모드(sandboxAll) 전용 상점 — DB 전 아이템 판매(무기 68·방패 9·상/중/하단 투구 30·장비 17·소비 12·기타 2 = 138종) */
+const GM_SHOP_GROUPS=[['weapon','무기'],['shield','방패'],['headTop','상단 투구'],['headMid','중단 투구'],['headBot','하단 투구'],['armor','갑옷'],['cape','걸칠것'],['shoes','신발'],['acc','악세'],['etc','기타']];
+function gmShopPrice(it){
+ const id=idOf(it);
+ if(SHOP_BUY_PRICE[id])return shopBuyPrice(SHOP_BUY_PRICE[id]);
+ if(it.etc)return 10;
+ const st=it.st||{};let v=0;
+ for(const k in st){const n=Number(st[k])||0;if(n>0)v+=n*(k==='hp'?.5:k==='mp'?.5:(k==='atk'||k==='matk')?2.2:1.6)}
+ return Math.max(20,Math.round((10+itemWt(it)*2+v*2)/5)*5);
+}
+function gmBuyItem(it){
+ const id=idOf(it),price=gmShopPrice(it);
+ if(wallet<price)return toast('골드가 부족합니다');
+ if(!demoGear&&!sandboxAll&&bagWeight()+itemWt(it)>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');
+ wallet-=price;itemsHeld[id]=(itemsHeld[id]|0)+1;save();logMsg(it.name+' 구입  −'+price+' 골드  (보유 ×'+itemsHeld[id]+')','#ffdf8c',2);openMoss('상점');
+}
+function renderGmShopBuy(body){
+ const cat=(t,n)=>{const d=document.createElement('div');d.className='mnote gmshopcat';d.dataset.cat=t;d.textContent='── '+t+' · '+n+'종 ──';body.append(d)};
+ const head=document.createElement('div');head.className='mnote gmcats';head.id='gmShopNote';head.innerHTML='<b>운영자 모드 상점</b> · 골드 '+GM_GOLD.toLocaleString('ko-KR')+' 고정 · 전 아이템 '+(1+CONSUMABLE_ORDER.length+items.length)+'종 판매';
+ body.append(head);
+ cat('소비',1+CONSUMABLE_ORDER.length);
+ const pp=potionPrice();
+ mRowUi(body,{id:'potion',iconSrc:ITEM_ICON_SRC.potion,title:'포션  ·  보유 ×'+potN,desc:'사용하면 HP 40 회복 (재사용 1.2초)'+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(30-pp)+' 골드':''),btn:pp+' 골드 구매',btnPri:wallet>=pp,disabled:wallet<pp,action:()=>{if(wallet<pp)return toast('골드가 부족합니다');if(!demoGear&&!sandboxAll&&bagWeight()+POTION_WT>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=pp;potN++;save();logMsg('포션 구입  −'+pp+' 골드  (보유 ×'+potN+')','#ffdf8c',2);openMoss('상점')}});
+ for(const cid of CONSUMABLE_ORDER){const c=CONSUMABLES[cid],cp=consBuyPrice(c),cn=consN[cid]|0;
+  const dsc=c.effect+'  (재사용 '+c.cd.toFixed(1)+'초 · 무게 '+c.wt+')'+(cid==='antidote'?'  중독(독 기운) 상태일 때 사용':cid==='elixir'?'  중독·둔화·출혈 모두 해제':'')+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(c.buy-cp)+' 골드':'');
+  mRowUi(body,{id:'cons:'+cid,iconSrc:ITEM_ICON_SRC[c.iconKey],title:c.name+'  ·  보유 ×'+cn,desc:dsc,btn:cp+' 골드 구매',btnPri:wallet>=cp,disabled:wallet<cp,action:()=>{if(wallet<cp)return toast('골드가 부족합니다');if(!demoGear&&!sandboxAll&&bagWeight()+c.wt>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=cp;consN[cid]=(consN[cid]|0)+1;save();logMsg(c.name+' 구입  −'+cp+' 골드  (보유 ×'+consN[cid]+')','#ffdf8c',2);openMoss('상점')}});
+ }
+ for(const [gk,gl] of GM_SHOP_GROUPS){
+  const arr=items.filter(it=>gk==='etc'?!!it.etc:(gk==='acc'?slotOf(it)==='acc':slotOf(it)===gk));
+  if(!arr.length)continue;
+  cat(gl,arr.length);
+  for(const it of arr){const id=idOf(it),price=gmShopPrice(it),have=itemsHeld[id]|0;
+   mRowUi(body,{id,iconItem:it,title:it.name+'  ·  보유 ×'+have,desc:slotLabelOf(it)+' · '+(it.desc||'')+' · '+statLine(it).replace(/<[^>]+>/g,''),btn:price.toLocaleString('ko-KR')+' 골드 구매',btnPri:wallet>=price,disabled:wallet<price,action:()=>gmBuyItem(it)});
+  }
+ }
+}
 function scheduleBgDraw(){if(uiOpen())setTimeout(()=>{try{draw()}catch(e){}},0);else try{draw()}catch(e){}}
 function refreshSellRowUi(id){
  const row=document.querySelector('#mBody .shoprow[data-id="'+id+'"]');if(!row)return
@@ -5171,14 +5214,15 @@ function openMoss(mk,fromMerchant){
     head.insertBefore(strip,tb);startNpcTalkAnim(cv);
    }
    if(shopTab==='sell'){renderShopSell(body,head);
+   }else if(sandboxAll){renderGmShopBuy(body);
    }else{
-  const pp=potionPrice();mRowUi(body,{iconSrc:ITEM_ICON_SRC.potion,title:'포션  ·  보유 ×'+potN,desc:'사용하면 HP 40 회복 (재사용 1.2초).  퀵바의 [포션] 약병 또는 E 키 · 약병의 [자동] 배지로 자동 사용 ON/OFF.'+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(30-pp)+' 골드':''),btn:pp+' 골드 구매',btnPri:wallet>=pp,disabled:wallet<pp,action:()=>{if(wallet<pp)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+POTION_WT>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=pp;potN++;save();logMsg('포션 구입  −'+pp+' 골드  (보유 ×'+potN+')','#ffdf8c',2);openMoss('상점')}});
+  const pp=potionPrice();mRowUi(body,{iconSrc:ITEM_ICON_SRC.potion,title:'포션  ·  보유 ×'+potN,desc:'사용하면 HP 40 회복 (재사용 1.2초).  퀵바의 [포션] 약병 또는 E 키 · 약병의 [자동] 배지로 자동 사용 ON/OFF.'+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(30-pp)+' 골드':''),btn:pp+' 골드 구매',btnPri:wallet>=pp,disabled:wallet<pp,action:()=>{if(wallet<pp)return toast('골드가 부족합니다');if(!demoGear&&!sandboxAll&&bagWeight()+POTION_WT>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=pp;potN++;save();logMsg('포션 구입  −'+pp+' 골드  (보유 ×'+potN+')','#ffdf8c',2);openMoss('상점')}});
   for(const cid of CONSUMABLE_ORDER){const c=CONSUMABLES[cid],cp=consBuyPrice(c),cn=consN[cid]|0;
    const dsc=c.effect+'  (재사용 '+c.cd.toFixed(1)+'초 · 무게 '+c.wt+')'+(cid==='antidote'?'  중독(독 기운) 상태일 때 사용':cid==='elixir'?'  중독·둔화·출혈 모두 해제':'')+(skillLv('discount')?'  할인 Lv.'+skillLv('discount')+' 적용 −'+(c.buy-cp)+' 골드':'');
-   mRowUi(body,{iconSrc:ITEM_ICON_SRC[c.iconKey],title:c.name+'  ·  보유 ×'+cn,desc:dsc,btn:cp+' 골드 구매',btnPri:wallet>=cp,disabled:wallet<cp,action:()=>{if(wallet<cp)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+c.wt>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=cp;consN[cid]=(consN[cid]|0)+1;save();logMsg(c.name+' 구입  −'+cp+' 골드  (보유 ×'+consN[cid]+')','#ffdf8c',2);openMoss('상점')}});
+   mRowUi(body,{iconSrc:ITEM_ICON_SRC[c.iconKey],title:c.name+'  ·  보유 ×'+cn,desc:dsc,btn:cp+' 골드 구매',btnPri:wallet>=cp,disabled:wallet<cp,action:()=>{if(wallet<cp)return toast('골드가 부족합니다');if(!demoGear&&!sandboxAll&&bagWeight()+c.wt>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=cp;consN[cid]=(consN[cid]|0)+1;save();logMsg(c.name+' 구입  −'+cp+' 골드  (보유 ×'+consN[cid]+')','#ffdf8c',2);openMoss('상점')}});
   }
   note('보유 골드 '+wallet.toLocaleString('ko-KR')+' 골드  ·  몬스터를 처치하면 경험치와 골드를 얻습니다.');
-  [['pistol0',60],['rifle0',60],['pistol1',90],['pistol2',120],['pistol3',150],['rifle1',120],['bow0',60],['staff0',60],['bow3',150],['bow4',180],['bow5',210],['bow6',240],['bow7',270],['bow8',300],['bow9',330],['staff3',150],['staff4',180],['staff5',210],['staff6',240],['staff7',270],['staff8',300],['staff9',330],['rifle2',150],['rifle3',180],['rifle4',210],['rifle5',240],['rifle6',270],['rifle7',300],['rifle8',330],['rifle9',360]].forEach(([wid,basePrice])=>{const price=shopBuyPrice(basePrice);const it=byId(wid);if(!it)return;mRowUi(body,{iconSrc:ITEM_ICON_SRC[wid],title:it.name+'  ·  보유 ×'+(itemsHeld[wid]|0),desc:it.desc+'  ·  '+statLine(it).replace(/<[^>]+>/g,''),btn:price+' 골드 구매',btnPri:wallet>=price,disabled:wallet<price,action:()=>{if(wallet<price)return toast('골드가 부족합니다');if(!demoGear&&bagWeight()+itemWt(it)>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=price;itemsHeld[wid]=(itemsHeld[wid]|0)+1;save();logMsg(it.name+' 구입  −'+price+' 골드  (보유 ×'+itemsHeld[wid]+')','#ffdf8c',2);openMoss('상점')}})});
+  [['pistol0',60],['rifle0',60],['pistol1',90],['pistol2',120],['pistol3',150],['rifle1',120],['bow0',60],['staff0',60],['bow3',150],['bow4',180],['bow5',210],['bow6',240],['bow7',270],['bow8',300],['bow9',330],['staff3',150],['staff4',180],['staff5',210],['staff6',240],['staff7',270],['staff8',300],['staff9',330],['rifle2',150],['rifle3',180],['rifle4',210],['rifle5',240],['rifle6',270],['rifle7',300],['rifle8',330],['rifle9',360]].forEach(([wid,basePrice])=>{const price=shopBuyPrice(basePrice);const it=byId(wid);if(!it)return;mRowUi(body,{iconSrc:ITEM_ICON_SRC[wid],title:it.name+'  ·  보유 ×'+(itemsHeld[wid]|0),desc:it.desc+'  ·  '+statLine(it).replace(/<[^>]+>/g,''),btn:price+' 골드 구매',btnPri:wallet>=price,disabled:wallet<price,action:()=>{if(wallet<price)return toast('골드가 부족합니다');if(!demoGear&&!sandboxAll&&bagWeight()+itemWt(it)>maxWeight())return toast('무게가 한도를 넘어 구매할 수 없습니다');wallet-=price;itemsHeld[wid]=(itemsHeld[wid]|0)+1;save();logMsg(it.name+' 구입  −'+price+' 골드  (보유 ×'+itemsHeld[wid]+')','#ffdf8c',2);openMoss('상점')}})});
    }
  }else if(mk==='대장간'){
   renderForgeWin(body);
@@ -5353,14 +5397,17 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
 // ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
 //   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
 //   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
-const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20270102v147',mpPotion:'assets/items/item_mana_potion.webp?v=20270102v147',antidote:'assets/items/item_antidote.webp?v=20270102v147',whitePotion:'assets/items/item_white_potion.webp?v=20270102v147',elixir:'assets/items/item_elixir.webp?v=20270102v147',herb:'assets/items/item_herb.webp?v=20270102v147',apple:'assets/items/item_apple.webp?v=20270102v147',bread:'assets/items/item_bread.webp?v=20270102v147',cheese:'assets/items/item_cheese.webp?v=20270102v147',meat:'assets/items/item_meat.webp?v=20270102v147',honey:'assets/items/item_honey.webp?v=20270102v147',soup:'assets/items/item_soup.webp?v=20270102v147',stone0:'assets/items/item_stone0.webp?v=20270102v147',holywater0:'assets/items/item_holywater0.webp?v=20270102v147',// 2027-01-02(v1.45): 외형 미적용 장비 17종 WebP 아이콘
-armor0:'assets/items/equip/armor0.webp?v=20270102v147',armor1:'assets/items/equip/armor1.webp?v=20270102v147',armor2:'assets/items/equip/armor2.webp?v=20270102v147',armor3:'assets/items/equip/armor3.webp?v=20270102v147',cape0:'assets/items/equip/cape0.webp?v=20270102v147',cape1:'assets/items/equip/cape1.webp?v=20270102v147',cape2:'assets/items/equip/cape2.webp?v=20270102v147',shoes0:'assets/items/equip/shoes0.webp?v=20270102v147',shoes1:'assets/items/equip/shoes1.webp?v=20270102v147',shoes2:'assets/items/equip/shoes2.webp?v=20270102v147',acc0:'assets/items/equip/acc0.webp?v=20270102v147',acc1:'assets/items/equip/acc1.webp?v=20270102v147',acc2:'assets/items/equip/acc2.webp?v=20270102v147',acc3:'assets/items/equip/acc3.webp?v=20270102v147',acc4:'assets/items/equip/acc4.webp?v=20270102v147',acc5:'assets/items/equip/acc5.webp?v=20270102v147',acc6:'assets/items/equip/acc6.webp?v=20270102v147',sword0:'assets/items/weapons/sword0.webp?v=20270102v147',sword1:'assets/items/weapons/sword1.webp?v=20270102v147',sword2:'assets/items/weapons/sword2.webp?v=20270102v147',sword3:'assets/items/weapons/sword3.webp?v=20270102v147',sword4:'assets/items/weapons/sword4.webp?v=20270102v147',sword5:'assets/items/weapons/sword5.webp?v=20270102v147',sword6:'assets/items/weapons/sword6.webp?v=20270102v147',sword7:'assets/items/weapons/sword7.webp?v=20270102v147',dagger0:'assets/items/weapons/dagger0.webp?v=20270102v147',dagger1:'assets/items/weapons/dagger1.webp?v=20270102v147',dagger2:'assets/items/weapons/dagger2.webp?v=20270102v147',dagger3:'assets/items/weapons/dagger3.webp?v=20270102v147',dagger4:'assets/items/weapons/dagger4.webp?v=20270102v147',dagger5:'assets/items/weapons/dagger5.webp?v=20270102v147',dagger6:'assets/items/weapons/dagger6.webp?v=20270102v147',dagger7:'assets/items/weapons/dagger7.webp?v=20270102v147',dagger8:'assets/items/weapons/dagger8.webp?v=20270102v147',dagger9:'assets/items/weapons/dagger9.webp?v=20270102v147',mace0:'assets/items/weapons/mace0.webp?v=20270102v147',mace1:'assets/items/weapons/mace1.webp?v=20270102v147',mace2:'assets/items/weapons/mace2.webp?v=20270102v147',mace3:'assets/items/weapons/mace3.webp?v=20270102v147',mace4:'assets/items/weapons/mace4.webp?v=20270102v147',mace5:'assets/items/weapons/mace5.webp?v=20270102v147',mace6:'assets/items/weapons/mace6.webp?v=20270102v147',mace7:'assets/items/weapons/mace7.webp?v=20270102v147',mace8:'assets/items/weapons/mace8.webp?v=20270102v147',mace9:'assets/items/weapons/mace9.webp?v=20270102v147',great0:'assets/items/weapons/great0.webp?v=20270102v147',great1:'assets/items/weapons/great1.webp?v=20270102v147',great2:'assets/items/weapons/great2.webp?v=20270102v147',pike0:'assets/items/weapons/pike0.webp?v=20270102v147',pike1:'assets/items/weapons/pike1.webp?v=20270102v147',pike2:'assets/items/weapons/pike2.webp?v=20270102v147',bow0:'assets/items/weapons/bow0.webp?v=20270102v147',bow1:'assets/items/weapons/bow1.webp?v=20270102v147',bow2:'assets/items/weapons/bow2.webp?v=20270102v147',bow3:'assets/items/weapons/bow3.webp?v=20270102v147',bow4:'assets/items/weapons/bow4.webp?v=20270102v147',bow5:'assets/items/weapons/bow5.webp?v=20270102v147',bow6:'assets/items/weapons/bow6.webp?v=20270102v147',bow7:'assets/items/weapons/bow7.webp?v=20270102v147',bow8:'assets/items/weapons/bow8.webp?v=20270102v147',bow9:'assets/items/weapons/bow9.webp?v=20270102v147',staff0:'assets/items/weapons/staff0.webp?v=20270102v147',staff1:'assets/items/weapons/staff1.webp?v=20270102v147',staff2:'assets/items/weapons/staff2.webp?v=20270102v147',staff3:'assets/items/weapons/staff3.webp?v=20270102v147',staff4:'assets/items/weapons/staff4.webp?v=20270102v147',staff5:'assets/items/weapons/staff5.webp?v=20270102v147',staff6:'assets/items/weapons/staff6.webp?v=20270102v147',staff7:'assets/items/weapons/staff7.webp?v=20270102v147',staff8:'assets/items/weapons/staff8.webp?v=20270102v147',staff9:'assets/items/weapons/staff9.webp?v=20270102v147',pistol0:'assets/items/weapons/pistol0.webp?v=20270102v147',pistol1:'assets/items/weapons/pistol1.webp?v=20270102v147',pistol2:'assets/items/weapons/pistol2.webp?v=20270102v147',pistol3:'assets/items/weapons/pistol3.webp?v=20270102v147',rifle0:'assets/items/weapons/rifle0.webp?v=20270102v147',rifle1:'assets/items/weapons/rifle1.webp?v=20270102v147',rifle2:'assets/items/weapons/rifle2.webp?v=20270102v147',rifle3:'assets/items/weapons/rifle3.webp?v=20270102v147',rifle4:'assets/items/weapons/rifle4.webp?v=20270102v147',rifle5:'assets/items/weapons/rifle5.webp?v=20270102v147',rifle6:'assets/items/weapons/rifle6.webp?v=20270102v147',rifle7:'assets/items/weapons/rifle7.webp?v=20270102v147',rifle8:'assets/items/weapons/rifle8.webp?v=20270102v147',rifle9:'assets/items/weapons/rifle9.webp?v=20270102v147'};
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20270103v148',mpPotion:'assets/items/item_mana_potion.webp?v=20270103v148',antidote:'assets/items/item_antidote.webp?v=20270103v148',whitePotion:'assets/items/item_white_potion.webp?v=20270103v148',elixir:'assets/items/item_elixir.webp?v=20270103v148',herb:'assets/items/item_herb.webp?v=20270103v148',apple:'assets/items/item_apple.webp?v=20270103v148',bread:'assets/items/item_bread.webp?v=20270103v148',cheese:'assets/items/item_cheese.webp?v=20270103v148',meat:'assets/items/item_meat.webp?v=20270103v148',honey:'assets/items/item_honey.webp?v=20270103v148',soup:'assets/items/item_soup.webp?v=20270103v148',stone0:'assets/items/item_stone0.webp?v=20270103v148',holywater0:'assets/items/item_holywater0.webp?v=20270103v148',// 2027-01-02(v1.45): 외형 미적용 장비 17종 WebP 아이콘
+armor0:'assets/items/equip/armor0.webp?v=20270103v148',armor1:'assets/items/equip/armor1.webp?v=20270103v148',armor2:'assets/items/equip/armor2.webp?v=20270103v148',armor3:'assets/items/equip/armor3.webp?v=20270103v148',cape0:'assets/items/equip/cape0.webp?v=20270103v148',cape1:'assets/items/equip/cape1.webp?v=20270103v148',cape2:'assets/items/equip/cape2.webp?v=20270103v148',shoes0:'assets/items/equip/shoes0.webp?v=20270103v148',shoes1:'assets/items/equip/shoes1.webp?v=20270103v148',shoes2:'assets/items/equip/shoes2.webp?v=20270103v148',acc0:'assets/items/equip/acc0.webp?v=20270103v148',acc1:'assets/items/equip/acc1.webp?v=20270103v148',acc2:'assets/items/equip/acc2.webp?v=20270103v148',acc3:'assets/items/equip/acc3.webp?v=20270103v148',acc4:'assets/items/equip/acc4.webp?v=20270103v148',acc5:'assets/items/equip/acc5.webp?v=20270103v148',acc6:'assets/items/equip/acc6.webp?v=20270103v148',// 2027-01-03(v1.48): 방패 9종 WebP 아이콘(S 정면 I1 셀, 256² 무손실)
+shield0:'assets/items/shields/shield0.webp?v=20270103v148',shield1:'assets/items/shields/shield1.webp?v=20270103v148',shield2:'assets/items/shields/shield2.webp?v=20270103v148',shield3:'assets/items/shields/shield3.webp?v=20270103v148',shield4:'assets/items/shields/shield4.webp?v=20270103v148',shield5:'assets/items/shields/shield5.webp?v=20270103v148',shield6:'assets/items/shields/shield6.webp?v=20270103v148',shield7:'assets/items/shields/shield7.webp?v=20270103v148',shield8:'assets/items/shields/shield8.webp?v=20270103v148',sword0:'assets/items/weapons/sword0.webp?v=20270103v148',sword1:'assets/items/weapons/sword1.webp?v=20270103v148',sword2:'assets/items/weapons/sword2.webp?v=20270103v148',sword3:'assets/items/weapons/sword3.webp?v=20270103v148',sword4:'assets/items/weapons/sword4.webp?v=20270103v148',sword5:'assets/items/weapons/sword5.webp?v=20270103v148',sword6:'assets/items/weapons/sword6.webp?v=20270103v148',sword7:'assets/items/weapons/sword7.webp?v=20270103v148',dagger0:'assets/items/weapons/dagger0.webp?v=20270103v148',dagger1:'assets/items/weapons/dagger1.webp?v=20270103v148',dagger2:'assets/items/weapons/dagger2.webp?v=20270103v148',dagger3:'assets/items/weapons/dagger3.webp?v=20270103v148',dagger4:'assets/items/weapons/dagger4.webp?v=20270103v148',dagger5:'assets/items/weapons/dagger5.webp?v=20270103v148',dagger6:'assets/items/weapons/dagger6.webp?v=20270103v148',dagger7:'assets/items/weapons/dagger7.webp?v=20270103v148',dagger8:'assets/items/weapons/dagger8.webp?v=20270103v148',dagger9:'assets/items/weapons/dagger9.webp?v=20270103v148',mace0:'assets/items/weapons/mace0.webp?v=20270103v148',mace1:'assets/items/weapons/mace1.webp?v=20270103v148',mace2:'assets/items/weapons/mace2.webp?v=20270103v148',mace3:'assets/items/weapons/mace3.webp?v=20270103v148',mace4:'assets/items/weapons/mace4.webp?v=20270103v148',mace5:'assets/items/weapons/mace5.webp?v=20270103v148',mace6:'assets/items/weapons/mace6.webp?v=20270103v148',mace7:'assets/items/weapons/mace7.webp?v=20270103v148',mace8:'assets/items/weapons/mace8.webp?v=20270103v148',mace9:'assets/items/weapons/mace9.webp?v=20270103v148',great0:'assets/items/weapons/great0.webp?v=20270103v148',great1:'assets/items/weapons/great1.webp?v=20270103v148',great2:'assets/items/weapons/great2.webp?v=20270103v148',pike0:'assets/items/weapons/pike0.webp?v=20270103v148',pike1:'assets/items/weapons/pike1.webp?v=20270103v148',pike2:'assets/items/weapons/pike2.webp?v=20270103v148',bow0:'assets/items/weapons/bow0.webp?v=20270103v148',bow1:'assets/items/weapons/bow1.webp?v=20270103v148',bow2:'assets/items/weapons/bow2.webp?v=20270103v148',bow3:'assets/items/weapons/bow3.webp?v=20270103v148',bow4:'assets/items/weapons/bow4.webp?v=20270103v148',bow5:'assets/items/weapons/bow5.webp?v=20270103v148',bow6:'assets/items/weapons/bow6.webp?v=20270103v148',bow7:'assets/items/weapons/bow7.webp?v=20270103v148',bow8:'assets/items/weapons/bow8.webp?v=20270103v148',bow9:'assets/items/weapons/bow9.webp?v=20270103v148',staff0:'assets/items/weapons/staff0.webp?v=20270103v148',staff1:'assets/items/weapons/staff1.webp?v=20270103v148',staff2:'assets/items/weapons/staff2.webp?v=20270103v148',staff3:'assets/items/weapons/staff3.webp?v=20270103v148',staff4:'assets/items/weapons/staff4.webp?v=20270103v148',staff5:'assets/items/weapons/staff5.webp?v=20270103v148',staff6:'assets/items/weapons/staff6.webp?v=20270103v148',staff7:'assets/items/weapons/staff7.webp?v=20270103v148',staff8:'assets/items/weapons/staff8.webp?v=20270103v148',staff9:'assets/items/weapons/staff9.webp?v=20270103v148',pistol0:'assets/items/weapons/pistol0.webp?v=20270103v148',pistol1:'assets/items/weapons/pistol1.webp?v=20270103v148',pistol2:'assets/items/weapons/pistol2.webp?v=20270103v148',pistol3:'assets/items/weapons/pistol3.webp?v=20270103v148',rifle0:'assets/items/weapons/rifle0.webp?v=20270103v148',rifle1:'assets/items/weapons/rifle1.webp?v=20270103v148',rifle2:'assets/items/weapons/rifle2.webp?v=20270103v148',rifle3:'assets/items/weapons/rifle3.webp?v=20270103v148',rifle4:'assets/items/weapons/rifle4.webp?v=20270103v148',rifle5:'assets/items/weapons/rifle5.webp?v=20270103v148',rifle6:'assets/items/weapons/rifle6.webp?v=20270103v148',rifle7:'assets/items/weapons/rifle7.webp?v=20270103v148',rifle8:'assets/items/weapons/rifle8.webp?v=20270103v148',rifle9:'assets/items/weapons/rifle9.webp?v=20270103v148'};
 const ITEM_ICON={};
 // 2027-01-01(v1.36): 무기 68종 WebP 아이콘 ID — 기존 게임 무기 46종 + 신규 22종(bow3~9·staff3~9·rifle2~9)
 const WEAPON_ICON_IDS='sword0 sword1 sword2 sword3 sword4 sword5 sword6 sword7 dagger0 dagger1 dagger2 dagger3 dagger4 dagger5 dagger6 dagger7 dagger8 dagger9 mace0 mace1 mace2 mace3 mace4 mace5 mace6 mace7 mace8 mace9 great0 great1 great2 pike0 pike1 pike2 bow0 bow1 bow2 bow3 bow4 bow5 bow6 bow7 bow8 bow9 staff0 staff1 staff2 staff3 staff4 staff5 staff6 staff7 staff8 staff9 pistol0 pistol1 pistol2 pistol3 rifle0 rifle1 rifle2 rifle3 rifle4 rifle5 rifle6 rifle7 rifle8 rifle9'.split(' ');
 // 2027-01-02(v1.45): 외형 미적용 장비 17종 WebP 아이콘 ID (갑옷 4 · 걸칠것 3 · 신발 3 · 악세 7)
 const EQUIP_ICON_IDS='armor0 armor1 armor2 armor3 cape0 cape1 cape2 shoes0 shoes1 shoes2 acc0 acc1 acc2 acc3 acc4 acc5 acc6'.split(' ');
 function equipIconKey(it){if(!it||it.etc||it.slot==='weapon')return null;const id=idOf(it);return EQUIP_ICON_IDS.includes(id)?id:null}
+// 2027-01-03(v1.48): 방패 9종 WebP 아이콘 ID — 가방·장비 슬롯·상점 판매·제련·상세·바닥 드롭
+const SHIELD_ICON_IDS='shield0 shield1 shield2 shield3 shield4 shield5 shield6 shield7 shield8'.split(' ');
 // 2027-01-01(v1.35): 기타 아이템(돌·성수) → 아이콘 키 매핑
 function etcIconKey(it){return !it||!it.etc?null:it.etc==='stone'?'stone0':it.etc==='holywater'?'holywater0':null}
 function drawItemBitmap(q,im,x,y,w,h){if(!im||!(im.naturalWidth||im.width))return false;q.drawImage(im,x,y,w,h);return true}
@@ -5377,6 +5424,8 @@ function drawItemIcon(cv,it){
  if(!it){drawGearGlyph(q,'armor',0,0,H0*.64);q.restore();return}
  // 2027-01-01(v1.36): 무기 68종 — 실제 256×256 WebP 아이콘 우선(가방·장비 슬롯·상세·상점 판매·제련). 없을 때만 기존 아틀라스/벡터 폴백
  if(it.slot==='weapon'){const wi=ITEM_ICON[idOf(it)];if(wi&&drawItemBitmap(q,wi,-W0/2,-H0/2,W0,H0)){q.restore();return}}
+ // 2027-01-03(v1.48): 방패 9종 — 실제 256×256 WebP 아이콘 우선. 없을 때만 기존 아틀라스(atlas/shield_01..09.png)/벡터 폴백
+ if(it.slot==='shield'){const si=ITEM_ICON[idOf(it)];if(si&&drawItemBitmap(q,si,-W0/2,-H0/2,W0,H0)){q.restore();return}}
  // 2027-01-02(v1.45): 외형 미적용 장비 17종 — 실제 256×256 WebP 아이콘 우선. 없을 때만 기존 아틀라스/벡터 폴백
  const eik=equipIconKey(it);if(eik){const ei=ITEM_ICON[eik];if(ei&&drawItemBitmap(q,ei,-W0/2,-H0/2,W0,H0)){q.restore();return}}
  const k=W0/174;
@@ -5743,21 +5792,22 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20270102v147','assets/grandcity/chunk-7.webp?v=20270102v147'];
+ const core=['assets/grandcity/overview.webp?v=20270103v148','assets/grandcity/chunk-7.webp?v=20270103v148'];
  // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20270102v147','assets/npc/npc-006-merchant-talk.webp?v=20270102v147','assets/npc/npc-012-guard-walk.webp?v=20270102v147',
-  'assets/npc/npc-001-guide-idle.webp?v=20270102v147','assets/npc/npc-001-guide-talk.webp?v=20270102v147',
-  'assets/npc/npc-002-receptionist-idle.webp?v=20270102v147','assets/npc/npc-002-receptionist-talk.webp?v=20270102v147',
-  'assets/npc/npc-005-blacksmith-idle.webp?v=20270102v147','assets/npc/npc-005-blacksmith-talk.webp?v=20270102v147',
-  'assets/npc/npc-032-village_chief-idle.webp?v=20270102v147','assets/npc/npc-032-village_chief-talk.webp?v=20270102v147',
-  'assets/npc/npc-003-leon-idle.webp?v=20270102v147','assets/npc/npc-003-leon-talk.webp?v=20270102v147',
-  'assets/npc/npc-004-miriel-idle.webp?v=20270102v147','assets/npc/npc-004-miriel-talk.webp?v=20270102v147',
-  'assets/npc/npc-007-robin-idle.webp?v=20270102v147','assets/npc/npc-007-robin-talk.webp?v=20270102v147',
-  'assets/npc/npc-008-nick-idle.webp?v=20270102v147','assets/npc/npc-008-nick-talk.webp?v=20270102v147',
-  'assets/npc/npc-009-vera-idle.webp?v=20270102v147','assets/npc/npc-009-vera-talk.webp?v=20270102v147'];
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20270103v148','assets/npc/npc-006-merchant-talk.webp?v=20270103v148','assets/npc/npc-012-guard-walk.webp?v=20270103v148',
+  'assets/npc/npc-001-guide-idle.webp?v=20270103v148','assets/npc/npc-001-guide-talk.webp?v=20270103v148',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20270103v148','assets/npc/npc-002-receptionist-talk.webp?v=20270103v148',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20270103v148','assets/npc/npc-005-blacksmith-talk.webp?v=20270103v148',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20270103v148','assets/npc/npc-032-village_chief-talk.webp?v=20270103v148',
+  'assets/npc/npc-003-leon-idle.webp?v=20270103v148','assets/npc/npc-003-leon-talk.webp?v=20270103v148',
+  'assets/npc/npc-004-miriel-idle.webp?v=20270103v148','assets/npc/npc-004-miriel-talk.webp?v=20270103v148',
+  'assets/npc/npc-007-robin-idle.webp?v=20270103v148','assets/npc/npc-007-robin-talk.webp?v=20270103v148',
+  'assets/npc/npc-008-nick-idle.webp?v=20270103v148','assets/npc/npc-008-nick-talk.webp?v=20270103v148',
+  'assets/npc/npc-009-vera-idle.webp?v=20270103v148','assets/npc/npc-009-vera-talk.webp?v=20270103v148'];
  const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb,ITEM_ICON_SRC.apple,ITEM_ICON_SRC.bread,ITEM_ICON_SRC.cheese,ITEM_ICON_SRC.meat,ITEM_ICON_SRC.honey,ITEM_ICON_SRC.soup,ITEM_ICON_SRC.stone0,ITEM_ICON_SRC.holywater0];
  const weaponUrls=WEAPON_ICON_IDS.map(k=>ITEM_ICON_SRC[k]); // 2027-01-01(v1.36): 무기 68종 아이콘 코어 프리로드
  const equipUrls=EQUIP_ICON_IDS.map(k=>ITEM_ICON_SRC[k]); // 2027-01-02(v1.45): 외형 미적용 장비 17종 아이콘 코어 프리로드
+ const shieldUrls=SHIELD_ICON_IDS.map(k=>ITEM_ICON_SRC[k]); // 2027-01-03(v1.48): 방패 9종 WebP 아이콘 코어 프리로드
  const gunKeys=savedJob==='gunner'?gunKeysForSex(savedGunSex):[];
  const gunUrls=gunKeys.map(k=>'assets/gunner/g10-'+k+'.webp');
  const sheetUrls=Array.from({length:10},(_,i)=>'assets/sheet_'+i+'.webp');
@@ -5767,7 +5817,7 @@ async function boot(){
  const jobUrls=savedJob==='thief'?['assets/characters/thief-0.webp','assets/characters/thief-1.webp']
   :savedJob==='archer'?['assets/characters/archer-m.webp','assets/characters/archer-f.webp']
   :savedJob==='mage'?['assets/characters/wiz-m.webp','assets/characters/wiz-f.webp']:[];
- const urls=[...core,...npcUrls,...itemUrls,...weaponUrls,...equipUrls,...gunUrls,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
+ const urls=[...core,...npcUrls,...itemUrls,...weaponUrls,...equipUrls,...shieldUrls,...gunUrls,...sheetUrls,...core2,...monsterUrls,...core3,...jobUrls];
  const total=urls.length;let doneCount=0;
  // 2027-01-01(v1.35): 하단 스트립의 %·진행바 갱신(라벨은 고정 문구)
  const bootPctEl=$('bootPct'),bootBarEl=$('bootBar');
@@ -5782,13 +5832,13 @@ async function boot(){
   await Promise.all(failIdx.map(async i=>{const im=await loadImg(urls[i]);if(im)imgs[i]=im}));
  }
  const bad=urls.filter((u,i)=>!imgs[i]);
- const fatal=bad.filter(u=>core.includes(u)||core2.includes(u)||sheetUrls.includes(u)||gunUrls.includes(u)||npcUrls.includes(u)||itemUrls.includes(u)||weaponUrls.includes(u)||equipUrls.includes(u));
+ const fatal=bad.filter(u=>core.includes(u)||core2.includes(u)||sheetUrls.includes(u)||gunUrls.includes(u)||npcUrls.includes(u)||itemUrls.includes(u)||weaponUrls.includes(u)||equipUrls.includes(u)||shieldUrls.includes(u));
  if(fatal.length){const msg='에셋 로드 실패: '+fatal.join(', ');if(busyEl)busyEl.textContent=msg;console.error('[boot] '+msg);throw new Error(msg)}
  if(bad.length)console.warn('[boot] 필수 에셋 일부 누락 — 게임은 계속 진행',bad);
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20270102v147').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20270103v148').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)
@@ -5802,6 +5852,7 @@ async function boot(){
  ITEM_ICON.honey=imgs[p++]||null;ITEM_ICON.soup=imgs[p++]||null;ITEM_ICON.stone0=imgs[p++]||null;ITEM_ICON.holywater0=imgs[p++]||null; // 2027-01-01(v1.35 items 11~12 · 돌 · 성수)
  for(const k of WEAPON_ICON_IDS)ITEM_ICON[k]=imgs[p++]||null; // 2027-01-01(v1.36): 무기 68종 WebP 아이콘(가방·장비·상점·제련·상세·바닥 드롭)
  for(const k of EQUIP_ICON_IDS)ITEM_ICON[k]=imgs[p++]||null; // 2027-01-02(v1.45): 외형 미적용 장비 17종 WebP 아이콘(가방·장비 슬롯·상세·상점 판매·제련·바닥 드롭)
+ for(const k of SHIELD_ICON_IDS)ITEM_ICON[k]=imgs[p++]||null; // 2027-01-03(v1.48): 방패 9종 WebP 아이콘(가방·장비 슬롯·상세·상점 판매·제련·바닥 드롭)
  for(let gi=0;gi<gunKeys.length;gi++){const im=imgs[p++];if(im)gunArt[gunKeys[gi]]=im}
  sheets=imgs.slice(p,p+10).map(im=>im||BLANK);p+=10;
  sheets.push(imgs[p++]||BLANK);
