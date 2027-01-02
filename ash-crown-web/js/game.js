@@ -289,6 +289,13 @@ if(p1id&&WEAPON_VIS_META[p1id]&&p1dir){
  if(p1frame&&!male)p1fit=weaponVisFit('sw_f',p1id,p1dir,p1frame);
  p1=!!(p1frame&&weaponVisReady(p1id)&&(male||p1fit))
 }
+// 2027-01-02(v1.47): 방패 9종 착용 외형 — 검사(남)는 36셀 앵커 그대로(보정 없음), 여 검사는 sw_f 평행이동. 대기/보행/공격만, act·NE/NW·양손무기는 레거시 shield() 폴백
+let shId='shield'+buck,shDir=shieldVisDir(d),shFrame=null,shUse=false,shFit=null;
+if(gear[2]&&!offhandId&&!(gear[1]&&kind>=3)&&shDir&&SHIELD_VIS_META[shId]){
+ if(atk)shFrame='A'+(3+col);
+ else if(!act)shFrame=walk?['W1','W3','W5','W7'][p]:'I1';
+ if(shFrame){if(!male)shFit=shieldVisFit('sw_f',shDir,shFrame);shUse=!!(shieldVisReady(shId)&&(male||shFit))}
+}
 let f=swords[group+'_'+index], [hx,hy,h,wx,wy,bx,by]=keysS[group][row][col]
 // Projected head span (without ponytail) and belt-to-boot proportions calibrated against guard, by direction and pose.
 if(group===30||group===31){
@@ -308,7 +315,7 @@ ellipse(0,0,54,16,'#46253355')
 if(group===30||group===31){g.restore();g.translate(v*shift*.5,0)}else g.translate(v*shift,l*shift*.53)
 if(act==='시전'){g.save();g.scale(1,.39);g.rotate(elapsed*2);g.strokeStyle='#b2ffff';g.lineWidth=3;g.beginPath();g.arc(0,0,74,0,7);g.stroke();for(let j=0;j<8;j++){g.rotate(pi/4);shape('M0 -81L7 -70L0 -58L-7 -70Z','#e0fcff','#44eaff')}g.restore()}
 let visible=display&&group!==42&&Number.isFinite(handX),shieldFront=r===0||r===1&&!atk
-if(visible&&gear[2]&&offhandId&&kind===1){const i=racks[1].findIndex(o=>idOf(o)===offhandId);if(i>=0)stamp(1,i,shX,shY,2.38-(atk?.76*Math.sin(pi*a/duration()):0),1,.91)}else if(visible&&gear[2]&&!shieldFront)shield(shX,shY,r)
+if(visible&&gear[2]&&offhandId&&kind===1){const i=racks[1].findIndex(o=>idOf(o)===offhandId);if(i>=0)stamp(1,i,shX,shY,2.38-(atk?.76*Math.sin(pi*a/duration()):0),1,.91)}else if(visible&&gear[2]&&!shieldFront){if(!(shUse&&shieldVisDraw(g,shId,shDir,shFrame,'B',p1sx,1.16,shFit&&shFit[0],shFit&&shFit[1])))shield(shX,shY,r)}
 let socket=sockets[group]?.[index]
 function orient(){
 let [sx,sy,tx,ty]=socket
@@ -346,7 +353,7 @@ if(p1){
 weaponVisLayers(g,p1id,p1dir,p1frame,['weapon_front'],p1sx,1.16,p1fit&&p1fit[0],p1fit&&p1fit[1]);
 if(visible&&!atk){const gr=weaponVisGrip(p1id,p1dir,p1frame,p1sx,1.16);if(gr){g.save();g.beginPath();g.arc(gr[0]+(p1fit?p1fit[0]:0),gr[1]+(p1fit?p1fit[1]:0),9,0,7);g.clip();figure();g.restore()}}
 weaponVisLayers(g,p1id,p1dir,p1frame,['fx_front'],p1sx,1.16,p1fit&&p1fit[0],p1fit&&p1fit[1])}
-if(visible&&gear[2]&&!offhandId&&shieldFront)shield(shX+5,shY,r)
+if(visible&&gear[2]&&!offhandId&&shieldFront){if(!(shUse&&shieldVisDraw(g,shId,shDir,shFrame,'F',p1sx,1.16,shFit&&shFit[0],shFit&&shFit[1])))shield(shX+5,shY,r)}
 if(act==='피격'&&elapsed<.14){g.save();g.translate(4,-94);shape('M-24 -26L2 -6L20 -36L13 -4L41 2L14 8L20 40L-6 10L-38 14L-12 -4Z','#fff8bb','#ef8c29');g.restore()}
 if(act==='줍기'&&elapsed>.41&&elapsed<.72)gem(28,-34-(elapsed-.41)*185)
 if(atk){
@@ -894,15 +901,23 @@ let grip={...f.grip,angle,len:len/size}
 // 2027-01-02(v1.46): 노비스(남/여) 단검·둔기 공격 외형 — 아틀라스 공격 프레임 grip(손 앵커) 기준 dx,dy 를 런타임 계산해 평행이동
 let nvUse=false,nvId='',nvDir=weaponVisDir(d),nvSx=(d===0||d===4)?1:-1,nvFrame=null,nvDx=0,nvDy=0,nvWX=sin(r*pi/4)*shift,nvWY=cos(r*pi/4)*shift*.57;
 if(jobClass==='novice'&&gear[1]&&kind<=2){nvId=idOf(weaponItem());if(nvId&&WEAPON_VIS_META[nvId]&&nvDir){nvFrame=(quick?['A3','A3','A4','A4','A5','A5','A6']:['A3','A3','A4','A4','A4','A5','A5','A5','A6','A6'])[p]||'A3';const nm=weaponVisMetaOf(nvId,nvDir,nvFrame);if(nm&&weaponVisReady(nvId)){nvDx=(nvWX+size*(grip.ax-center))-nvSx*(nm[2]-256)/1.16;nvDy=(nvWY+size*(grip.ay-floor))-(nm[3]-374)/1.16;nvUse=true}}}
+// 2027-01-02(v1.47): 노비스(남/여) 공격 방패 9종 착용 외형 — 레거시 shield() 자리(본문 로컬 좌표) 기준 dx,dy 런타임 계산. NE/NW는 레거시 폴백
+let shx=quick?[26,33,15,-24,15,29,25][p]:[28,37,38,35,35,-12,-20,-25,14,26][p],shy=quick?[70,58,62,54,62,59,63][p]:[73,76,78,74,73,66,62,50,59,69][p];
+let shId='shield'+buck,shDir=weaponVisDir(d),shFrame=null,shUse=false,shDx=0,shDy=0,shLay=null;
+if(gear[2]&&!offhandId&&!(gear[1]&&kind>=3)&&jobClass==='novice'&&shDir&&SHIELD_VIS_META[shId]){
+ shFrame=(quick?['A3','A3','A4','A4','A5','A5','A6']:['A3','A3','A4','A4','A4','A5','A5','A5','A6','A6'])[p]||'A3';
+ const am=shieldVisMetaOf(shId,shDir,shFrame);
+ if(am&&shieldVisReady(shId)){shDx=(nvWX+(r>=3?-1:1)*shx)-nvSx*(am[2]-256)/1.16;shDy=(nvWY-shy)-(am[3]-374)/1.16;shUse=true;shLay=am[4]}
+}
 g.save();g.translate(nvWX,nvWY);g.scale(size,size);g.translate(-center,-floor)
-let shx=quick?[26,33,15,-24,15,29,25][p]:[28,37,38,35,35,-12,-20,-25,14,26][p]
-if(gear[2])shield(center+(r>=3?-1:1)*shx/size,floor-(quick?[70,58,62,54,62,59,63][p]:[73,76,78,74,73,66,62,50,59,69][p])/size,r)
+if(gear[2]){if(shUse){if(shLay==='B'){g.save();g.translate(center-nvWX/size,floor-nvWY/size);g.scale(1/size,1/size);shieldVisDraw(g,shId,shDir,shFrame,'B',nvSx,1.16,shDx,shDy);g.restore()}}else shield(center+(r>=3?-1:1)*shx/size,floor-shy/size,r)}
 capBack(r,f.hat,f)
 if(nvUse){g.save();g.translate(center-nvWX/size,floor-nvWY/size);g.scale(1/size,1/size);weaponVisLayers(g,nvId,nvDir,nvFrame,['trail_back','weapon_back'],nvSx,1.16,nvDx,nvDy);g.restore()}
 blit(g,f.m,0,0)
 if(gear[0]){wear(r,f.hat,f)
 if(!quick&&p>=2&&p<=4&&r!==4){g.save();g.beginPath();g.ellipse(grip.ax,grip.ay+10,13,22,.24,0,7);g.clip();blit(g,f.m,0,0);g.restore()}}
 if(nvUse){g.save();g.translate(center-nvWX/size,floor-nvWY/size);g.scale(1/size,1/size);weaponVisLayers(g,nvId,nvDir,nvFrame,['weapon_front','fx_front'],nvSx,1.16,nvDx,nvDy);g.restore()}
+if(shUse&&shLay==='F'){g.save();g.translate(center-nvWX/size,floor-nvWY/size);g.scale(1/size,1/size);shieldVisDraw(g,shId,shDir,shFrame,'F',nvSx,1.16,shDx,shDy);g.restore()}
 if(gear[1]&&!nvUse){
 let dx=grip.ax+sin(angle)*(grip.len+(quick?12:0)),dy=grip.ay-cos(angle)*(grip.len+(quick?12:0))
 if(kind===1&&quick&&p===3){g.save();g.translate(dx,dy);g.rotate(angle);let l=g.createLinearGradient(0,0,0,112);l.addColorStop(0,'#e0ffff');l.addColorStop(1,'#bcffff00');shape('M0 -18 L16 102 L-16 102Z',l,null);g.restore()}
@@ -932,14 +947,22 @@ let worldX=forward*shift,worldY=depth*shift*.54
 // 2027-01-02(v1.46): 노비스(남/여) 한손검 공격 외형 — 아틀라스 공격 프레임 grip(손 앵커) 기준 dx,dy 를 런타임 계산해 평행이동
 let nvUse=false,nvId='',nvDir=weaponVisDir(d),nvSx=(d===0||d===4)?1:-1,nvFrame=null,nvDx=0,nvDy=0;
 if(jobClass==='novice'&&gear[1]&&kind===0){nvId=idOf(weaponItem());if(nvId&&WEAPON_VIS_META[nvId]&&nvDir){nvFrame=['A3','A3','A4','A4','A4','A5','A5','A5','A6','A6'][p]||'A3';const nm=weaponVisMetaOf(nvId,nvDir,nvFrame);if(nm&&weaponVisReady(nvId)){nvDx=(worldX+size*(f.grip.ax-center))-nvSx*(nm[2]-256)/1.16;nvDy=(worldY+size*(f.grip.ay-floor))-(nm[3]-374)/1.16;nvUse=true}}}
+// 2027-01-02(v1.47): 노비스(남/여) 한손검 공격 방패 9종 착용 외형 — 레거시 shield() 자리(본문 로컬 좌표) 기준 dx,dy 런타임 계산. NE/NW는 레거시 폴백
+let shieldX=(r>=3?-1:1)*[29,34,34,37,35,29,r===2?41:20,25,29,28][p],shy=[77,78,78,80,76,70,69,73,76,72][p];
+let shId='shield'+buck,shDir=weaponVisDir(d),shFrame=null,shUse=false,shDx=0,shDy=0,shLay=null;
+if(gear[2]&&!offhandId&&!(gear[1]&&kind>=3)&&jobClass==='novice'&&shDir&&SHIELD_VIS_META[shId]){
+ shFrame=['A3','A3','A4','A4','A4','A5','A5','A5','A6','A6'][p]||'A3';
+ const am=shieldVisMetaOf(shId,shDir,shFrame);
+ if(am&&shieldVisReady(shId)){shDx=(worldX+shieldX)-nvSx*(am[2]-256)/1.16;shDy=(worldY-shy)-(am[3]-374)/1.16;shUse=true;shLay=am[4]}
+}
 g.save();g.translate(worldX,worldY);g.scale(size,size);g.translate(-center,-floor)
-let shieldX=(r>=3?-1:1)*[29,34,34,37,35,29,r===2?41:20,25,29,28][p]
-if(gear[2])shield(center+shieldX/size,floor-[77,78,78,80,76,70,69,73,76,72][p]/size,r)
+if(gear[2]){if(shUse){if(shLay==='B'){g.save();g.translate(center-worldX/size,floor-worldY/size);g.scale(1/size,1/size);shieldVisDraw(g,shId,shDir,shFrame,'B',nvSx,1.16,shDx,shDy);g.restore()}}else shield(center+shieldX/size,floor-shy/size,r)}
 capBack(r,f.hat,f)
 if(nvUse){g.save();g.translate(center-worldX/size,floor-worldY/size);g.scale(1/size,1/size);weaponVisLayers(g,nvId,nvDir,nvFrame,['trail_back','weapon_back'],nvSx,1.16,nvDx,nvDy);g.restore()}
 blit(g,f.m,0,0)
 if(gear[0])wear(r,f.hat,f)
 if(nvUse){g.save();g.translate(center-worldX/size,floor-worldY/size);g.scale(1/size,1/size);weaponVisLayers(g,nvId,nvDir,nvFrame,['weapon_front','fx_front'],nvSx,1.16,nvDx,nvDy);g.restore()}
+if(shUse&&shLay==='F'){g.save();g.translate(center-worldX/size,floor-worldY/size);g.scale(1/size,1/size);shieldVisDraw(g,shId,shDir,shFrame,'F',nvSx,1.16,shDx,shDy);g.restore()}
 if(gear[1]&&!nvUse){
 if(p>=5&&p<=7){
 g.save();g.translate(center,floor-111/size);g.scale(1/size,1/size)
@@ -1332,6 +1355,12 @@ function drawJob(){
    p1=!!(p1frame&&p1fit&&weaponVisReady(p1id))
   }
  }
+ // 2027-01-02(v1.47): 상인·복사(남/여) 방패 9종 착용 외형 — 공용 spareGrip 왼손 앵커 보정(job). act·성수 시전(holy)·NE/NW·양손무기는 레거시 shield() 폴백
+ let shId='shield'+buck,shDir=weaponVisDir(d),shFrame=null,shUse=false,shFit=null,shLay=null;
+ if(gear[2]&&second<0&&!holy&&showGear&&!act&&!(gear[1]&&kind>=3)&&shDir&&SHIELD_VIS_META[shId]){
+  shFrame=f===0?'I1':f===1?'W1':f===2?'W3':f===3?'W5':f===4?'W7':f===5?'A3':f===6?'A4':null;
+  if(shFrame){shFit=shieldVisFit('job',shDir,shFrame);if(shFit&&shieldVisReady(shId)){shUse=true;shLay=shieldVisMetaOf(shId,shDir,shFrame)[4]}}
+ }
  function sprite(){if(row===3&&male)return merchantSprite(g,r,f||2);g.drawImage(classArt(),tileX*poseUnit,tileY*poseUnit,128*poseUnit,144*poseUnit,-85.33,-186.67,170.66,192)}
  function fingers(x,y){g.save();g.beginPath();g.ellipse(x,y,6,5.6,0,0,pi*2);g.clip();sprite();g.restore()}
  const near=phase>=0?phase===0||r<3:r!==4||k===6;
@@ -1360,7 +1389,7 @@ function drawJob(){
  }
  function left(){
  if(!showGear)return;
- if(gear[2]&&second<0&&!holy)shield(lx,ly,r);
+ if(gear[2]&&second<0&&!holy){if(!shUse)shield(lx,ly,r)}
  else if(second>=0){
  stamp(1,second,lx,ly,phase===2?1.57+.49*c:phase===3?-.88:phase>=0?2.59:r===4?-2.61:r===0?2.31:k===6?2.64:2.23-.12*stride,.84,.84);
  if(frontLeft)fingers(lx,ly)
@@ -1369,10 +1398,12 @@ function drawJob(){
  const hatY=acolyteHatY[f]+(row===3&&!male?10:0); // 2026-12-29: 여 상인(cap4·cap1) 투구 y +10(×0.61=+6.1px) — 남 상인·타 직업 불변
  if(gear[0])capBack(r,[acolyteHatX[male?0:1][f][r],hatY,0,.98],atlas[r+'a0']);
  if(!near)hand();if(!frontLeft)left();
+ if(shUse&&shLay==='B')shieldVisDraw(g,shId,shDir,shFrame,'B',p1sx,1.22,shFit[0],shFit[1]);
  if(p1)weaponVisLayers(g,p1id,p1dir,p1frame,['trail_back','weapon_back'],p1sx,1.22,p1fit[0],p1fit[1]);
  sprite();
  if(gear[0])wear(r,[acolyteHatX[male?0:1][f][r],hatY,0,.98],atlas[r+'a0']);
  if(p1){weaponVisLayers(g,p1id,p1dir,p1frame,['weapon_front','fx_front'],p1sx,1.22,p1fit[0],p1fit[1]);if(!atk){const gr=weaponVisGrip(p1id,p1dir,p1frame,p1sx,1.22);if(gr){g.save();g.beginPath();g.arc(gr[0]+p1fit[0],gr[1]+p1fit[1],6.5,0,7);g.clip();sprite();g.restore()}}}
+ if(shUse&&shLay==='F')shieldVisDraw(g,shId,shDir,shFrame,'F',p1sx,1.22,shFit[0],shFit[1]);
  if(near)hand();if(frontLeft)left();
  g.restore()
 }
@@ -1638,6 +1669,13 @@ let scale=H/(f.bot-f.top),xx=(k==2?18:0)-(r==1||r==2?5:0)
 let nvid='',nvdir=null,nvframe=null,nvfit=null,nvsx=(d===0||d===4)?1:-1,nvp=false;
 if(jobClass==='novice'&&gear[1]&&kind<=2&&!act&&!(a<duration())){nvid=idOf(weaponItem());nvdir=weaponVisDir(d);if(nvid&&WEAPON_VIS_META[nvid]&&nvdir){nvframe=walk?['W1','W3','W5','W7'][Math.floor(walk*6.85)%4]:'I1';nvfit=weaponVisFit(male?'novice_m':'novice_f',nvid,nvdir,nvframe);nvp=!!(nvfit&&weaponVisReady(nvid))}}
 if(nvp)weaponVisLayers(g,nvid,nvdir,nvframe,['trail_back','weapon_back'],nvsx,1.16,nvfit[0],nvfit[1]);
+// 2027-01-02(v1.47): 노비스(남/여) 대기/보행 방패 9종 착용 외형 — novice_m/f 보정(아틀라스 bx,by 왼손 앵커). act·NE/NW·양손무기는 레거시 shield() 폴백
+let shId='shield'+buck,shDir=shieldVisDir(d),shFrame=null,shUse=false,shFit=null,shLay=null;
+if(gear[2]&&!offhandId&&!(gear[1]&&kind>=3)&&jobClass==='novice'&&shDir&&SHIELD_VIS_META[shId]&&!act&&!(a<duration())){
+ shFrame=walk?['W1','W3','W5','W7'][Math.floor(walk*6.85)%4]:'I1';shFit=shieldVisFit(male?'novice_m':'novice_f',shDir,shFrame);
+ if(shFit&&shieldVisReady(shId)){shUse=true;shLay=shieldVisMetaOf(shId,shDir,shFrame)[4]}
+}
+if(shUse&&shLay==='B')shieldVisDraw(g,shId,shDir,shFrame,'B',nvsx,1.16,shFit[0],shFit[1]);
 g.translate(xx,-H)
 let sx=(f.sx-f.hx)*scale,sy=(f.sy-f.top)*scale,bx=(f.bx-f.hx)*scale,by=(f.by-f.top)*scale
 let ang=[
@@ -1646,11 +1684,12 @@ let ang=[
 [1.99,1.79,1.55,1.30,1.11],
 [2.14,2.08,1.97,1.74,1.61]
 ][k][r]
-if(gear[2]&&r>0)shield(bx+(r>2||k?-8:10),by,r)
+if(!shUse&&gear[2]&&r>0)shield(bx+(r>2||k?-8:10),by,r)
 if(gear[0])capBack(r,[0,walk?[34,36,34,34,32][r]:[35,36,33,34,34][r],walk?.055:.02,walk?[1,1.02,1.04,1.06,1][r]:1.03],f)
 blit(g,f.m,-f.hx*scale,-f.top*scale,scale)
 if(gear[0])wear(r,[0,walk?[34,36,34,34,32][r]:[35,36,33,34,34][r],walk?.055:.02,walk?[1,1.02,1.04,1.06,1][r]:1.03],f)
 if(nvp){g.save();g.translate(-xx,H);weaponVisLayers(g,nvid,nvdir,nvframe,['weapon_front','fx_front'],nvsx,1.16,nvfit[0],nvfit[1]);g.restore();const nvgr=weaponVisGrip(nvid,nvdir,nvframe,nvsx,1.16);if(nvgr){g.save();g.beginPath();g.arc(xx+nvgr[0]+nvfit[0],-H+nvgr[1]+nvfit[1],9,0,7);g.clip();blit(g,f.m,-f.hx*scale,-f.top*scale,scale);g.restore()}}
+if(shUse&&shLay==='F'){g.save();g.translate(-xx,H);shieldVisDraw(g,shId,shDir,shFrame,'F',nvsx,1.16,shFit[0],shFit[1]);g.restore()}
 if(gear[1]&&!nvp){
 g.save();g.translate(sx,sy)
 if(kind!==5&&k===2&&a<.235){
@@ -1678,7 +1717,7 @@ g.globalAlpha=Math.min(1,(.255-a)*14)
 shape('M-28 0 L-5 -4 L1 -26 L4 -4 L26 0 L5 4 L0 24 L-4 4Z','#fffadc','#ffcb5f',1)
 }
 g.restore()}
-if(gear[2]&&!r)shield(bx+(k?-5:5),by,r)
+if(!shUse&&gear[2]&&!r)shield(bx+(k?-5:5),by,r)
 g.restore()
 
 }
@@ -1888,7 +1927,7 @@ function enterField(mapId){
  for(const k in warpGateState)delete warpGateState[k];
  mapClearTransient();
  if(mapId===MAP_SOUTH){if(!southMonsters)buildSouthMonsters();monsters.splice(0,monsters.length,...southMonsters)}
- else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20270102v146').then(im=>{if(im)westBg=im})}
+ else{if(!westMonsters)buildWestMonsters();monsters.splice(0,monsters.length,...westMonsters);if(!westBg)loadImg('assets/ac_w01/overview.webp?v=20270102v147').then(im=>{if(im)westBg=im})}
  const fd=fieldDef();
  X=fd.spawn[0];Y=fd.spawn[1];d=0;
  fieldGateLock=false;
@@ -5314,8 +5353,8 @@ function drawGearGlyph(q,slot,cx,cy,size,it){
 // ── 2026-12-31(items6): 소비 아이템 파일럿 01~06 clean 정리본 → 256×256 RGBA WebP 아이콘 (assets/items/) ──
 //   01 포션(item_potion)은 현재 게임에 정의된 유일한 소비 아이템(potN) — 퀵바 E칸·가방·상점 구매/판매에 연결.
 //   02~06은 게임에 아직 아이템 정의가 없어 아이콘만 등록·프리로드해 두고(미연결), 상점/가방 표시는 01만 사용.
-const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20270102v146',mpPotion:'assets/items/item_mana_potion.webp?v=20270102v146',antidote:'assets/items/item_antidote.webp?v=20270102v146',whitePotion:'assets/items/item_white_potion.webp?v=20270102v146',elixir:'assets/items/item_elixir.webp?v=20270102v146',herb:'assets/items/item_herb.webp?v=20270102v146',apple:'assets/items/item_apple.webp?v=20270102v146',bread:'assets/items/item_bread.webp?v=20270102v146',cheese:'assets/items/item_cheese.webp?v=20270102v146',meat:'assets/items/item_meat.webp?v=20270102v146',honey:'assets/items/item_honey.webp?v=20270102v146',soup:'assets/items/item_soup.webp?v=20270102v146',stone0:'assets/items/item_stone0.webp?v=20270102v146',holywater0:'assets/items/item_holywater0.webp?v=20270102v146',// 2027-01-02(v1.45): 외형 미적용 장비 17종 WebP 아이콘
-armor0:'assets/items/equip/armor0.webp?v=20270102v146',armor1:'assets/items/equip/armor1.webp?v=20270102v146',armor2:'assets/items/equip/armor2.webp?v=20270102v146',armor3:'assets/items/equip/armor3.webp?v=20270102v146',cape0:'assets/items/equip/cape0.webp?v=20270102v146',cape1:'assets/items/equip/cape1.webp?v=20270102v146',cape2:'assets/items/equip/cape2.webp?v=20270102v146',shoes0:'assets/items/equip/shoes0.webp?v=20270102v146',shoes1:'assets/items/equip/shoes1.webp?v=20270102v146',shoes2:'assets/items/equip/shoes2.webp?v=20270102v146',acc0:'assets/items/equip/acc0.webp?v=20270102v146',acc1:'assets/items/equip/acc1.webp?v=20270102v146',acc2:'assets/items/equip/acc2.webp?v=20270102v146',acc3:'assets/items/equip/acc3.webp?v=20270102v146',acc4:'assets/items/equip/acc4.webp?v=20270102v146',acc5:'assets/items/equip/acc5.webp?v=20270102v146',acc6:'assets/items/equip/acc6.webp?v=20270102v146',sword0:'assets/items/weapons/sword0.webp?v=20270102v146',sword1:'assets/items/weapons/sword1.webp?v=20270102v146',sword2:'assets/items/weapons/sword2.webp?v=20270102v146',sword3:'assets/items/weapons/sword3.webp?v=20270102v146',sword4:'assets/items/weapons/sword4.webp?v=20270102v146',sword5:'assets/items/weapons/sword5.webp?v=20270102v146',sword6:'assets/items/weapons/sword6.webp?v=20270102v146',sword7:'assets/items/weapons/sword7.webp?v=20270102v146',dagger0:'assets/items/weapons/dagger0.webp?v=20270102v146',dagger1:'assets/items/weapons/dagger1.webp?v=20270102v146',dagger2:'assets/items/weapons/dagger2.webp?v=20270102v146',dagger3:'assets/items/weapons/dagger3.webp?v=20270102v146',dagger4:'assets/items/weapons/dagger4.webp?v=20270102v146',dagger5:'assets/items/weapons/dagger5.webp?v=20270102v146',dagger6:'assets/items/weapons/dagger6.webp?v=20270102v146',dagger7:'assets/items/weapons/dagger7.webp?v=20270102v146',dagger8:'assets/items/weapons/dagger8.webp?v=20270102v146',dagger9:'assets/items/weapons/dagger9.webp?v=20270102v146',mace0:'assets/items/weapons/mace0.webp?v=20270102v146',mace1:'assets/items/weapons/mace1.webp?v=20270102v146',mace2:'assets/items/weapons/mace2.webp?v=20270102v146',mace3:'assets/items/weapons/mace3.webp?v=20270102v146',mace4:'assets/items/weapons/mace4.webp?v=20270102v146',mace5:'assets/items/weapons/mace5.webp?v=20270102v146',mace6:'assets/items/weapons/mace6.webp?v=20270102v146',mace7:'assets/items/weapons/mace7.webp?v=20270102v146',mace8:'assets/items/weapons/mace8.webp?v=20270102v146',mace9:'assets/items/weapons/mace9.webp?v=20270102v146',great0:'assets/items/weapons/great0.webp?v=20270102v146',great1:'assets/items/weapons/great1.webp?v=20270102v146',great2:'assets/items/weapons/great2.webp?v=20270102v146',pike0:'assets/items/weapons/pike0.webp?v=20270102v146',pike1:'assets/items/weapons/pike1.webp?v=20270102v146',pike2:'assets/items/weapons/pike2.webp?v=20270102v146',bow0:'assets/items/weapons/bow0.webp?v=20270102v146',bow1:'assets/items/weapons/bow1.webp?v=20270102v146',bow2:'assets/items/weapons/bow2.webp?v=20270102v146',bow3:'assets/items/weapons/bow3.webp?v=20270102v146',bow4:'assets/items/weapons/bow4.webp?v=20270102v146',bow5:'assets/items/weapons/bow5.webp?v=20270102v146',bow6:'assets/items/weapons/bow6.webp?v=20270102v146',bow7:'assets/items/weapons/bow7.webp?v=20270102v146',bow8:'assets/items/weapons/bow8.webp?v=20270102v146',bow9:'assets/items/weapons/bow9.webp?v=20270102v146',staff0:'assets/items/weapons/staff0.webp?v=20270102v146',staff1:'assets/items/weapons/staff1.webp?v=20270102v146',staff2:'assets/items/weapons/staff2.webp?v=20270102v146',staff3:'assets/items/weapons/staff3.webp?v=20270102v146',staff4:'assets/items/weapons/staff4.webp?v=20270102v146',staff5:'assets/items/weapons/staff5.webp?v=20270102v146',staff6:'assets/items/weapons/staff6.webp?v=20270102v146',staff7:'assets/items/weapons/staff7.webp?v=20270102v146',staff8:'assets/items/weapons/staff8.webp?v=20270102v146',staff9:'assets/items/weapons/staff9.webp?v=20270102v146',pistol0:'assets/items/weapons/pistol0.webp?v=20270102v146',pistol1:'assets/items/weapons/pistol1.webp?v=20270102v146',pistol2:'assets/items/weapons/pistol2.webp?v=20270102v146',pistol3:'assets/items/weapons/pistol3.webp?v=20270102v146',rifle0:'assets/items/weapons/rifle0.webp?v=20270102v146',rifle1:'assets/items/weapons/rifle1.webp?v=20270102v146',rifle2:'assets/items/weapons/rifle2.webp?v=20270102v146',rifle3:'assets/items/weapons/rifle3.webp?v=20270102v146',rifle4:'assets/items/weapons/rifle4.webp?v=20270102v146',rifle5:'assets/items/weapons/rifle5.webp?v=20270102v146',rifle6:'assets/items/weapons/rifle6.webp?v=20270102v146',rifle7:'assets/items/weapons/rifle7.webp?v=20270102v146',rifle8:'assets/items/weapons/rifle8.webp?v=20270102v146',rifle9:'assets/items/weapons/rifle9.webp?v=20270102v146'};
+const ITEM_ICON_SRC={potion:'assets/items/item_potion.webp?v=20270102v147',mpPotion:'assets/items/item_mana_potion.webp?v=20270102v147',antidote:'assets/items/item_antidote.webp?v=20270102v147',whitePotion:'assets/items/item_white_potion.webp?v=20270102v147',elixir:'assets/items/item_elixir.webp?v=20270102v147',herb:'assets/items/item_herb.webp?v=20270102v147',apple:'assets/items/item_apple.webp?v=20270102v147',bread:'assets/items/item_bread.webp?v=20270102v147',cheese:'assets/items/item_cheese.webp?v=20270102v147',meat:'assets/items/item_meat.webp?v=20270102v147',honey:'assets/items/item_honey.webp?v=20270102v147',soup:'assets/items/item_soup.webp?v=20270102v147',stone0:'assets/items/item_stone0.webp?v=20270102v147',holywater0:'assets/items/item_holywater0.webp?v=20270102v147',// 2027-01-02(v1.45): 외형 미적용 장비 17종 WebP 아이콘
+armor0:'assets/items/equip/armor0.webp?v=20270102v147',armor1:'assets/items/equip/armor1.webp?v=20270102v147',armor2:'assets/items/equip/armor2.webp?v=20270102v147',armor3:'assets/items/equip/armor3.webp?v=20270102v147',cape0:'assets/items/equip/cape0.webp?v=20270102v147',cape1:'assets/items/equip/cape1.webp?v=20270102v147',cape2:'assets/items/equip/cape2.webp?v=20270102v147',shoes0:'assets/items/equip/shoes0.webp?v=20270102v147',shoes1:'assets/items/equip/shoes1.webp?v=20270102v147',shoes2:'assets/items/equip/shoes2.webp?v=20270102v147',acc0:'assets/items/equip/acc0.webp?v=20270102v147',acc1:'assets/items/equip/acc1.webp?v=20270102v147',acc2:'assets/items/equip/acc2.webp?v=20270102v147',acc3:'assets/items/equip/acc3.webp?v=20270102v147',acc4:'assets/items/equip/acc4.webp?v=20270102v147',acc5:'assets/items/equip/acc5.webp?v=20270102v147',acc6:'assets/items/equip/acc6.webp?v=20270102v147',sword0:'assets/items/weapons/sword0.webp?v=20270102v147',sword1:'assets/items/weapons/sword1.webp?v=20270102v147',sword2:'assets/items/weapons/sword2.webp?v=20270102v147',sword3:'assets/items/weapons/sword3.webp?v=20270102v147',sword4:'assets/items/weapons/sword4.webp?v=20270102v147',sword5:'assets/items/weapons/sword5.webp?v=20270102v147',sword6:'assets/items/weapons/sword6.webp?v=20270102v147',sword7:'assets/items/weapons/sword7.webp?v=20270102v147',dagger0:'assets/items/weapons/dagger0.webp?v=20270102v147',dagger1:'assets/items/weapons/dagger1.webp?v=20270102v147',dagger2:'assets/items/weapons/dagger2.webp?v=20270102v147',dagger3:'assets/items/weapons/dagger3.webp?v=20270102v147',dagger4:'assets/items/weapons/dagger4.webp?v=20270102v147',dagger5:'assets/items/weapons/dagger5.webp?v=20270102v147',dagger6:'assets/items/weapons/dagger6.webp?v=20270102v147',dagger7:'assets/items/weapons/dagger7.webp?v=20270102v147',dagger8:'assets/items/weapons/dagger8.webp?v=20270102v147',dagger9:'assets/items/weapons/dagger9.webp?v=20270102v147',mace0:'assets/items/weapons/mace0.webp?v=20270102v147',mace1:'assets/items/weapons/mace1.webp?v=20270102v147',mace2:'assets/items/weapons/mace2.webp?v=20270102v147',mace3:'assets/items/weapons/mace3.webp?v=20270102v147',mace4:'assets/items/weapons/mace4.webp?v=20270102v147',mace5:'assets/items/weapons/mace5.webp?v=20270102v147',mace6:'assets/items/weapons/mace6.webp?v=20270102v147',mace7:'assets/items/weapons/mace7.webp?v=20270102v147',mace8:'assets/items/weapons/mace8.webp?v=20270102v147',mace9:'assets/items/weapons/mace9.webp?v=20270102v147',great0:'assets/items/weapons/great0.webp?v=20270102v147',great1:'assets/items/weapons/great1.webp?v=20270102v147',great2:'assets/items/weapons/great2.webp?v=20270102v147',pike0:'assets/items/weapons/pike0.webp?v=20270102v147',pike1:'assets/items/weapons/pike1.webp?v=20270102v147',pike2:'assets/items/weapons/pike2.webp?v=20270102v147',bow0:'assets/items/weapons/bow0.webp?v=20270102v147',bow1:'assets/items/weapons/bow1.webp?v=20270102v147',bow2:'assets/items/weapons/bow2.webp?v=20270102v147',bow3:'assets/items/weapons/bow3.webp?v=20270102v147',bow4:'assets/items/weapons/bow4.webp?v=20270102v147',bow5:'assets/items/weapons/bow5.webp?v=20270102v147',bow6:'assets/items/weapons/bow6.webp?v=20270102v147',bow7:'assets/items/weapons/bow7.webp?v=20270102v147',bow8:'assets/items/weapons/bow8.webp?v=20270102v147',bow9:'assets/items/weapons/bow9.webp?v=20270102v147',staff0:'assets/items/weapons/staff0.webp?v=20270102v147',staff1:'assets/items/weapons/staff1.webp?v=20270102v147',staff2:'assets/items/weapons/staff2.webp?v=20270102v147',staff3:'assets/items/weapons/staff3.webp?v=20270102v147',staff4:'assets/items/weapons/staff4.webp?v=20270102v147',staff5:'assets/items/weapons/staff5.webp?v=20270102v147',staff6:'assets/items/weapons/staff6.webp?v=20270102v147',staff7:'assets/items/weapons/staff7.webp?v=20270102v147',staff8:'assets/items/weapons/staff8.webp?v=20270102v147',staff9:'assets/items/weapons/staff9.webp?v=20270102v147',pistol0:'assets/items/weapons/pistol0.webp?v=20270102v147',pistol1:'assets/items/weapons/pistol1.webp?v=20270102v147',pistol2:'assets/items/weapons/pistol2.webp?v=20270102v147',pistol3:'assets/items/weapons/pistol3.webp?v=20270102v147',rifle0:'assets/items/weapons/rifle0.webp?v=20270102v147',rifle1:'assets/items/weapons/rifle1.webp?v=20270102v147',rifle2:'assets/items/weapons/rifle2.webp?v=20270102v147',rifle3:'assets/items/weapons/rifle3.webp?v=20270102v147',rifle4:'assets/items/weapons/rifle4.webp?v=20270102v147',rifle5:'assets/items/weapons/rifle5.webp?v=20270102v147',rifle6:'assets/items/weapons/rifle6.webp?v=20270102v147',rifle7:'assets/items/weapons/rifle7.webp?v=20270102v147',rifle8:'assets/items/weapons/rifle8.webp?v=20270102v147',rifle9:'assets/items/weapons/rifle9.webp?v=20270102v147'};
 const ITEM_ICON={};
 // 2027-01-01(v1.36): 무기 68종 WebP 아이콘 ID — 기존 게임 무기 46종 + 신규 22종(bow3~9·staff3~9·rifle2~9)
 const WEAPON_ICON_IDS='sword0 sword1 sword2 sword3 sword4 sword5 sword6 sword7 dagger0 dagger1 dagger2 dagger3 dagger4 dagger5 dagger6 dagger7 dagger8 dagger9 mace0 mace1 mace2 mace3 mace4 mace5 mace6 mace7 mace8 mace9 great0 great1 great2 pike0 pike1 pike2 bow0 bow1 bow2 bow3 bow4 bow5 bow6 bow7 bow8 bow9 staff0 staff1 staff2 staff3 staff4 staff5 staff6 staff7 staff8 staff9 pistol0 pistol1 pistol2 pistol3 rifle0 rifle1 rifle2 rifle3 rifle4 rifle5 rifle6 rifle7 rifle8 rifle9'.split(' ');
@@ -5704,18 +5743,18 @@ async function boot(){
  const savedJob=saved?saved.job:'',savedGunSex=saved&&!saved.male?1:0;
  // 1차(필수) — 첫 화면에 바로 필요한 28장(그랜드시티 개요도+남문 광장 청크 7 2장, 나머지 청크 7장은 진입 시 지연 로드. 저장 직업이 도둑·궁수·마법사면 그 시트 2장 추가,
  //   2026-12-29(top3): 저장 직업이 거너면 gunReady()가 요구하는 성별 시트 7장+f0 8장을 우선 로드해 #busy 해제 전에 거너 외형을 확정)
- const core=['assets/grandcity/overview.webp?v=20270102v146','assets/grandcity/chunk-7.webp?v=20270102v146'];
+ const core=['assets/grandcity/overview.webp?v=20270102v147','assets/grandcity/chunk-7.webp?v=20270102v147'];
  // 2026-12-31(npc4·items6): NPC v3(006·012)는 그대로 + 파일럿 4종 Idle/Talk 8장 · 소비 아이템 아이콘 6장을 코어 프리로드에 추가
- const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20270102v146','assets/npc/npc-006-merchant-talk.webp?v=20270102v146','assets/npc/npc-012-guard-walk.webp?v=20270102v146',
-  'assets/npc/npc-001-guide-idle.webp?v=20270102v146','assets/npc/npc-001-guide-talk.webp?v=20270102v146',
-  'assets/npc/npc-002-receptionist-idle.webp?v=20270102v146','assets/npc/npc-002-receptionist-talk.webp?v=20270102v146',
-  'assets/npc/npc-005-blacksmith-idle.webp?v=20270102v146','assets/npc/npc-005-blacksmith-talk.webp?v=20270102v146',
-  'assets/npc/npc-032-village_chief-idle.webp?v=20270102v146','assets/npc/npc-032-village_chief-talk.webp?v=20270102v146',
-  'assets/npc/npc-003-leon-idle.webp?v=20270102v146','assets/npc/npc-003-leon-talk.webp?v=20270102v146',
-  'assets/npc/npc-004-miriel-idle.webp?v=20270102v146','assets/npc/npc-004-miriel-talk.webp?v=20270102v146',
-  'assets/npc/npc-007-robin-idle.webp?v=20270102v146','assets/npc/npc-007-robin-talk.webp?v=20270102v146',
-  'assets/npc/npc-008-nick-idle.webp?v=20270102v146','assets/npc/npc-008-nick-talk.webp?v=20270102v146',
-  'assets/npc/npc-009-vera-idle.webp?v=20270102v146','assets/npc/npc-009-vera-talk.webp?v=20270102v146'];
+ const npcUrls=['assets/npc/npc-006-merchant-idle.webp?v=20270102v147','assets/npc/npc-006-merchant-talk.webp?v=20270102v147','assets/npc/npc-012-guard-walk.webp?v=20270102v147',
+  'assets/npc/npc-001-guide-idle.webp?v=20270102v147','assets/npc/npc-001-guide-talk.webp?v=20270102v147',
+  'assets/npc/npc-002-receptionist-idle.webp?v=20270102v147','assets/npc/npc-002-receptionist-talk.webp?v=20270102v147',
+  'assets/npc/npc-005-blacksmith-idle.webp?v=20270102v147','assets/npc/npc-005-blacksmith-talk.webp?v=20270102v147',
+  'assets/npc/npc-032-village_chief-idle.webp?v=20270102v147','assets/npc/npc-032-village_chief-talk.webp?v=20270102v147',
+  'assets/npc/npc-003-leon-idle.webp?v=20270102v147','assets/npc/npc-003-leon-talk.webp?v=20270102v147',
+  'assets/npc/npc-004-miriel-idle.webp?v=20270102v147','assets/npc/npc-004-miriel-talk.webp?v=20270102v147',
+  'assets/npc/npc-007-robin-idle.webp?v=20270102v147','assets/npc/npc-007-robin-talk.webp?v=20270102v147',
+  'assets/npc/npc-008-nick-idle.webp?v=20270102v147','assets/npc/npc-008-nick-talk.webp?v=20270102v147',
+  'assets/npc/npc-009-vera-idle.webp?v=20270102v147','assets/npc/npc-009-vera-talk.webp?v=20270102v147'];
  const itemUrls=[ITEM_ICON_SRC.potion,ITEM_ICON_SRC.mpPotion,ITEM_ICON_SRC.antidote,ITEM_ICON_SRC.whitePotion,ITEM_ICON_SRC.elixir,ITEM_ICON_SRC.herb,ITEM_ICON_SRC.apple,ITEM_ICON_SRC.bread,ITEM_ICON_SRC.cheese,ITEM_ICON_SRC.meat,ITEM_ICON_SRC.honey,ITEM_ICON_SRC.soup,ITEM_ICON_SRC.stone0,ITEM_ICON_SRC.holywater0];
  const weaponUrls=WEAPON_ICON_IDS.map(k=>ITEM_ICON_SRC[k]); // 2027-01-01(v1.36): 무기 68종 아이콘 코어 프리로드
  const equipUrls=EQUIP_ICON_IDS.map(k=>ITEM_ICON_SRC[k]); // 2027-01-02(v1.45): 외형 미적용 장비 17종 아이콘 코어 프리로드
@@ -5749,7 +5788,7 @@ async function boot(){
  const BLANK=(()=>{const bc=document.createElement('canvas');bc.width=bc.height=2;return bc})();
  let p=0;
  bg=imgs[p++]||null;cityChunkPrime(7,imgs[p++]||null);
- loadImg('assets/ac_s01/overview.webp?v=20270102v146').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
+ loadImg('assets/ac_s01/overview.webp?v=20270102v147').then(im=>{if(im)southBg=im}); // 남녘 들판 미니맵 개요도
  // 개요도(768×512) + 남문 광장 청크 7(1536×1024) — 나머지 청크는 cityChunksDraw가 진입 시 지연 로드
  NPC_ART.merchantIdle.im=imgs[p++]||null;NPC_ART.merchantTalk.im=imgs[p++]||null;NPC_ART.guardWalk.im=imgs[p++]||null; // 2026-12-30(npcv3)
  NPC_ART.guideIdle.im=imgs[p++]||null;NPC_ART.guideTalk.im=imgs[p++]||null;NPC_ART.receptionistIdle.im=imgs[p++]||null;NPC_ART.receptionistTalk.im=imgs[p++]||null; // 2026-12-31(npc4)
@@ -5777,6 +5816,7 @@ async function boot(){
  const bootEl=$('bootLoad');
  if(bootEl){bootEl.classList.add('bl-out');setTimeout(()=>{if(bootEl.parentNode)bootEl.remove()},520)}else if(busyEl)busyEl.remove();
  weaponVisPreload(); // 2027-01-02(v1.43): P1+P2+P3 무기 68종 착용 외형 816장(68×12, 8.79MB) 부팅 뒤 백그라운드 프리로드
+ shieldVisPreload(); // 2027-01-02(v1.47): 방패 9종 착용 외형 54장(9×6, 1.69MB) 부팅 뒤 백그라운드 프리로드
  loop(0);
  cityPreloadChunks(X,Y);
  bootRest(savedJob,gunKeys).catch(e=>console.warn('[boot] 백그라운드 에셋 로드 오류',e));
