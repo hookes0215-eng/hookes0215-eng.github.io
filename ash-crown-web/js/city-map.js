@@ -89,7 +89,7 @@ function cityBfs(si,ei){
  path.push(si);path.reverse();
  return path;
 }
-function cityRoute(x,y,u,v){
+function cityRouteRaw(x,y,u,v){
  if(!cityGrid)cityGridBuild();
  if(cityLine(x,y,u,v))return [u,v];
  const si=cityNearestWalk(x,y);if(si<0)return [u,v];
@@ -120,9 +120,19 @@ function cityRoute(x,y,u,v){
  const c=path[best];
  return [(c%CITY_GW)*CITY_CELL,Math.floor(c/CITY_GW)*CITY_CELL];
 }
+
+// 2027-01-02(v1.44): route() 반환 웨이포인트 안전 보장 — 현재 위치에서 직선 통행(cityLine)이 안 되는
+// 웨이포인트(미검증 path[k]·이동 불가 목표 원좌표)는 현재 칸 중심으로 폴백한다.
+function cityRoute(x,y,u,v){
+ const r=cityRouteRaw(x,y,u,v);
+ if(r&&cityFree(r[0],r[1])&&cityLine(x,y,r[0],r[1]))return r;
+ const si=cityNearestWalk(x,y);
+ if(si>=0){const cx=(si%CITY_GW)*CITY_CELL,cy=Math.floor(si/CITY_GW)*CITY_CELL;if(cityFree(cx,cy)&&cityLine(x,y,cx,cy))return [cx,cy]}
+ return [x,y];
+}
 // ── 그리기: 3×3 청크(원본 1536×1024 → 3,072×2,048) · 가시 영역만 잘라 그리고 먼 청크는 해제 ──
 const cityChunks=new Map();
-const CITY_CHUNK_VER='?v=20270102v143';
+const CITY_CHUNK_VER='?v=20270102v144';
 function cityChunkLoad(i){
  let a=cityChunks.get(i);
  if(!a){a=new Image();a.decoding='async';a.ready=false;a.onload=()=>{a.ready=true};a.src='assets/grandcity/chunk-'+i+'.webp'+CITY_CHUNK_VER;cityChunks.set(i,a)}
